@@ -150,3 +150,16 @@ dialog::backdrop{background:rgba(30,43,58,.45)}
 .small-icons{font-size:48px}
 .arrowic{display:inline-flex;color:var(--sun-d);font-size:72px;transition:transform .2s}
 .ic.fill path{fill:currentColor;fill-opacity:.35}
+
+/* zëri */
+.ztabs { flex-wrap: wrap; }
+.ztabs button { flex: 1 1 40%; }
+.zlist { padding: 4px 12px; }
+.zrow { display: flex; align-items: center; gap: 10px; padding: 10px 0; border-bottom: 1px solid var(--line, #E6E1D6); font-weight: 700; }
+.zrow:last-child { border-bottom: 0; }
+.zrow.rec { background: #FDECEA; margin: 0 -12px; padding: 10px 12px; }
+.zdot { width: 12px; height: 12px; border-radius: 6px; background: #D8D2C4; flex: none; }
+.zdot.ok { background: var(--teal); }
+.zrec { width: 48px; height: 48px; border-radius: 24px; border: 2px solid #C0392B; background: #fff; color: #C0392B; font-size: 20px; flex: none; cursor: pointer; }
+.zrec.on { background: #C0392B; color: #fff; animation: zpulse 1s infinite; }
+@keyframes zpulse { 50% { box-shadow: 0 0 0 8px rgba(192, 57, 43, .18); } }

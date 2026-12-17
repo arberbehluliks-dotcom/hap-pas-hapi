@@ -33,14 +33,13 @@ const ERR = [
 ];
 const errText = (e) => { const m = (e && (e.message || e.error_description)) || String(e); for (const [r, t] of ERR) if (r.test(m)) return t; return m; };
 
+const VOICE = window.HPH_VOICE;
 function speak(t) {
   if (S.child && S.child.sound_on === false) return false;
-  if (!('speechSynthesis' in window)) return false;
-  const v = speechSynthesis.getVoices().find((x) => /^sq/i.test(x.lang));
-  if (!v) return false;
-  const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = 0.9;
-  speechSynthesis.cancel(); speechSynthesis.speak(u); return true;
+  if (!VOICE.hasVoice()) return false;
+  VOICE.say(t); return true;
 }
+const fx = (k) => { if (!S.child || S.child.sound_on !== false) VOICE.fx[k](); };
 
 /* ---------- gjendja ---------- */
 const S = {
@@ -121,6 +120,7 @@ async function loadChild() {
   store.set('hph-child', S.childId);
   S.child = S.children.find((c) => c.id === S.childId);
   document.body.classList.toggle('no-anim', S.child.animations_on === false);
+  VOICE.setChild(sb, S.childId, S.child.sound_on).then(() => { if (S.view === 'zeri' || (S.view === 'parent' && S.tab === 'profili')) render(); }).catch(() => {});
   const id = S.childId, today = ymd();
   const [dp, sp, rep, tok, sched, log, tasks, cons] = await Promise.all([
     sb.from('domain_progress').select('*').eq('child_id', id),
@@ -155,7 +155,7 @@ function render() {
   const v = S.view;
   if (v !== lastView) { lastView = v; window.scrollTo(0, 0); }
   const html = v === 'auth' ? vAuth() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
-    : v === 'parent' ? vParent() : v === 'kid' ? vKid() : v === 'report' ? vReport()
+    : v === 'parent' ? vParent() : v === 'zeri' ? vZeri() : v === 'kid' ? vKid() : v === 'report' ? vReport()
     : v === 'waiting' ? `<div class="auth stack"><div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div><div class="card stack"><h2>Ende asnjë fëmijë</h2><p class="muted">Si terapist, i shihni fëmijët kur prindi ju fton. Hapni lidhjen e ftesës që ju dërgoi prindi, pastaj hyni me këtë llogari.</p></div><button class="btn btn-g" data-a="signOut">Dil nga llogaria</button></div>`
     : `<div class="boot"><p>Po hapet…</p></div>`;
   $app.innerHTML = html;
@@ -298,6 +298,8 @@ function tProfili() {
   const inv = S.invite ? `<div class="stack"><p class="small"><b>Lidhja e ftesës</b> (vlen 14 ditë). Dërgojeni vetë te personi:</p><div class="linkbox">${esc(S.invite)}</div><button type="button" class="btn btn-s" data-a="copyInvite">Kopjo lidhjen</button></div>` : '';
   const mem = S.members.length ? S.members.map((m) => `<div class="gamerow"><span class="spacer">${esc(m.full_name || m.email || 'Përdorues')}${m.id === S.user.id ? ' (ju)' : ''}</span><span class="badge b-none">${m.role === 'therapist' ? 'Terapist' : 'Prind'}</span></div>`).join('') : '<p class="muted small">Po ngarkohet…</p>';
   return `${vChildForm(c)}
+    <div class="card stack"><h2>Zëri në lojëra</h2><p class="muted small">${VOICE.recorded.size ? `Keni regjistruar ${VOICE.recorded.size} fraza me zërin tuaj.` : VOICE.hasVoice() ? 'Lojërat përdorin zërin shqip të gatshëm. Mund ta zëvendësoni me zërin tuaj.' : 'Ky telefon nuk ka zë shqip. Regjistroni udhëzimet me zërin tuaj, që fëmija t\u2019i dëgjojë.'}</p>
+      <button class="btn btn-p" data-a="zeri">${icon('speaker')} Regjistro zërin tim</button></div>
     <div class="card stack"><h2>Kush e sheh këtë fëmijë</h2>${mem}</div>
     <form class="card stack" data-f="invite"><h2>Fto terapistin ose prindin tjetër</h2>
       <label class="f">Email-i i tij/saj<input type="email" name="email" required></label>
@@ -510,7 +512,7 @@ async function finishGame() {
     S.game = null; S.report = { ...rep, created_at: new Date().toISOString() }; S.reports.unshift(S.report); S.view = 'report'; render();
     return;
   }
-  g.done = true; render();
+  g.done = true; fx('win'); speak('E përfundove lojën dhe fitove një fytyrë'); render();
 }
 function vGame() {
   const g = S.game;
@@ -554,16 +556,16 @@ function vGame() {
 }
 function onPick(key) {
   const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx];
-  if (g.mode === 'test') { g.picked = key; record(key === it.ans, 0); g.fb = 'n'; nextItem(700); g.picked = null; return; }
-  if (key === it.ans) { if (g.attempt === 0) record(true, 0); g.fb = 'ok'; g.picked = key; speak('Bravo!'); nextItem(900); setTimeout(() => { g.picked = null; }, 900); return; }
+  if (g.mode === 'test') { g.picked = key; record(key === it.ans, 0); g.fb = 'n'; fx('tap'); nextItem(700); g.picked = null; return; }
+  if (key === it.ans) { if (g.attempt === 0) record(true, 0); g.fb = 'ok'; g.picked = key; fx('ok'); speak('Bravo!'); nextItem(1300); setTimeout(() => { g.picked = null; }, 900); return; }
   if (g.attempt === 0) record(false, 2);
-  g.attempt++; g.fb = 'try'; g.hint = it.ans; render();
+  g.attempt++; g.fb = 'try'; g.hint = it.ans; fx('try'); speak('Provo përsëri'); render();
 }
 function onGoNoGo(tapped) {
   const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx]; if (it.type !== 'gonogo') return;
   clearTimeout(g.tmo); g.tmo = null;
   const ok = tapped === it.go; record(ok, 0);
-  g.fb = g.mode === 'test' ? 'n' : ok ? 'ok' : 'try'; nextItem(ok ? 600 : 1000);
+  g.fb = g.mode === 'test' ? 'n' : ok ? 'ok' : 'try'; fx(g.mode === 'test' ? 'tap' : ok ? 'ok' : 'try'); nextItem(ok ? 600 : 1000);
 }
 function setupTrace(it) {
   const svg = $app.querySelector('svg.trace'); if (!svg || svg.dataset.ready) return; svg.dataset.ready = '1';
@@ -582,11 +584,11 @@ function setupTrace(it) {
   const end = () => {
     if (!down) return; down = false; const g = S.game; if (!g || g.lock) return;
     const cover = seen.size / (N + 1), offShare = moves ? off / moves : 1;
-    if (cover >= 0.85) { if (g.attempt === 0) record(true, offShare < 0.35 ? 0 : 1); g.fb = g.mode === 'test' ? 'n' : 'ok'; nextItem(900); return; }
+    if (cover >= 0.85) { if (g.attempt === 0) record(true, offShare < 0.35 ? 0 : 1); g.fb = g.mode === 'test' ? 'n' : 'ok'; if (g.mode === 'test') fx('tap'); else { fx('ok'); speak('Bravo!'); } nextItem(1300); return; }
     if (moves < 5) return;
     if (g.mode === 'test') { record(false, 0); g.fb = 'n'; nextItem(700); return; }
     if (g.attempt === 0) record(false, 2);
-    g.attempt++; g.fb = 'try'; const fbEl = $app.querySelector('.feedback'); if (fbEl) fbEl.innerHTML = '<span class="fb-try">Provo përsëri, deri në fund!</span>';
+    g.attempt++; g.fb = 'try'; fx('try'); speak('Provo përsëri, deri në fund!'); const fbEl = $app.querySelector('.feedback'); if (fbEl) fbEl.innerHTML = '<span class="fb-try">Provo përsëri, deri në fund!</span>';
   };
   svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
 }
@@ -595,12 +597,12 @@ function onOrder(key) {
   const expect = it.steps[it.chosen.length].key;
   if (key === expect) {
     it.chosen.push(key); g.hint = null;
-    if (it.chosen.length === it.steps.length) { if (g.attempt === 0) record(true, 0); g.fb = g.mode === 'test' ? 'n' : 'ok'; nextItem(900); return; }
-    render(); return;
+    if (it.chosen.length === it.steps.length) { if (g.attempt === 0) record(true, 0); g.fb = g.mode === 'test' ? 'n' : 'ok'; if (g.mode === 'test') fx('tap'); else { fx('ok'); speak('Bravo!'); } nextItem(1300); return; }
+    fx('tap'); render(); return;
   }
   if (g.mode === 'test') { record(false, 0); g.fb = 'n'; nextItem(700); return; }
   if (g.attempt === 0) record(false, 2);
-  g.attempt++; g.fb = 'try'; g.hint = expect; render();
+  g.attempt++; g.fb = 'try'; g.hint = expect; fx('try'); speak('Provo përsëri'); render();
 }
 
 /* ---------- ngjarjet ---------- */
@@ -620,13 +622,13 @@ const A = {
   seqNext() { const s = D.SEQS[S.kid.seq]; S.kid.step++; if (S.kid.step >= s.steps.length) addToken('hapat:' + S.kid.seq); else speak(s.steps[S.kid.step][0]); render(); },
   play(v) { startGame(v, 'loje'); },
   quitGame() { const test = S.game && S.game.mode === 'test'; if (S.game) clearTimeout(S.game.tmo); S.game = null; if (test) { S.view = 'parent'; } else S.kid = { screen: 'lojera' }; render(); },
-  say() { if (!S.game || !speak(S.game.items[S.game.idx].prompt)) toast('Ky telefon nuk ka zë në shqip. Lexojeni udhëzimin ju me zë.'); },
+  say() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; const t = it.type === 'memory' && it.phase === 'ask' ? it.ask : it.prompt; if (!speak(t)) toast('Ende pa zë. Prindi mund ta regjistrojë zërin te Profili → Zëri në lojëra.'); },
   pick(v) { onPick(v); },
   gonogo() { onGoNoGo(true); },
   order(v) { onOrder(v); },
-  score(v) { const g = S.game; if (!g || g.lock) return; const p = Number(v); record(p < 3, p); g.fb = g.mode === 'test' ? 'n' : (p === 0 ? 'ok' : ''); nextItem(500); },
-  aac(v) { const x = D.AAC[Number(v)]; S.aac = [...S.aac, x.t].slice(-6); render(); if (!speak(x.t)) { /* pa zë: figura mbetet në shirit */ } },
-  aacSay() { if (!S.aac.length) return; if (!speak(S.aac.join(' '))) toast('Ky telefon nuk ka zë në shqip.'); },
+  score(v) { const g = S.game; if (!g || g.lock) return; const p = Number(v); record(p < 3, p); g.fb = g.mode === 'test' ? 'n' : (p === 0 ? 'ok' : ''); if (p === 0 && g.mode !== 'test') fx('ok'); nextItem(500); },
+  aac(v) { const x = D.AAC[Number(v)]; S.aac = [...S.aac, x.t].slice(-6); render(); if (!speak(x.t)) fx('tap'); },
+  async aacSay() { if (!S.aac.length) return; if (!speak(S.aac[0])) { toast('Ende pa zë. Prindi mund ta regjistrojë te Profili → Zëri në lojëra.'); return; } for (const w of S.aac) { await VOICE.say(w); await new Promise((r) => setTimeout(r, 150)); } },
   aacClear() { S.aac = []; render(); },
   async reward(v) {
     S.kid.picked = v; render();
@@ -655,8 +657,49 @@ const A = {
     if (error) { toast(errText(error)); return; } toast('Fëmija dhe të dhënat e tij u fshinë.'); store.set('hph-child', null); await loadChildren();
   },
   async leave() { if (!await ask('Të hiqeni nga ky fëmijë? Nuk do t\u2019i shihni më të dhënat e tij.', 'Hiqu')) return; const { error } = await sb.from('child_members').delete().eq('child_id', S.childId).eq('user_id', S.user.id); if (error) toast(errText(error)); else await loadChildren(); },
-  cancelNew() { S.view = 'parent'; render(); }
+  cancelNew() { S.view = 'parent'; render(); },
+  async zeri() { S.view = 'zeri'; render(); await loadFrazat(); render(); },
+  zeriBack() { VOICE.stop(); if (VOICE.recording()) VOICE.stopRec().catch(() => {}); S.view = 'parent'; S.tab = 'profili'; render(); },
+  zeriTab(v) { S.zeriTab = v; render(); },
+  async zPlay(v) { const t = S.frazat[Number(v)].t; if (!await VOICE.say(t)) toast('Kjo frazë nuk ka ende zë.'); },
+  async zRec(v) {
+    const t = S.frazat[Number(v)].t;
+    if (VOICE.recording() === t) {
+      S.zRec = null; render(); try { await VOICE.stopRec(); toast('U ruajt.'); } catch (e) { toast(errText(e)); } render();
+      return;
+    }
+    if (VOICE.recording()) { try { await VOICE.stopRec(); } catch (e) {} }
+    try { await VOICE.startRec(t); S.zRec = t; render(); } catch (e) { S.zRec = null; toast(/Permission|NotAllowed/i.test(e.name + e.message) ? 'Lejoni mikrofonin te shfletuesi që të regjistroni.' : errText(e)); render(); }
+  },
+  async zDel(v) { const t = S.frazat[Number(v)].t; try { await VOICE.remove(t); render(); } catch (e) { toast(errText(e)); } },
+  async zNext() { const list = zeriList(); const n = list.find((x) => !VOICE.recorded.has(VOICE.key(x.t))); if (!n) { toast('Të gjitha janë regjistruar.'); return; } const el = document.getElementById('z' + n.n); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 };
+async function loadFrazat() {
+  if (S.frazat) return;
+  try { const r = await fetch('frazat.json', { cache: 'no-cache' }); S.frazat = (await r.json()).map((x, n) => ({ ...x, n })); } catch (e) { S.frazat = []; toast('Lista e frazave nuk u hap. Provoni përsëri.'); }
+}
+const ZTABS = [['udhezime', 'Udhëzimet'], ['fjale', 'Fjalët'], ['lavderime', 'Lavdërimet'], ['aac', 'Fol me figura']];
+function zeriList() { return (S.frazat || []).filter((x) => x.g === (S.zeriTab || 'udhezime')); }
+function vZeri() {
+  const all = S.frazat || []; const recN = all.filter((x) => VOICE.recorded.has(VOICE.key(x.t))).length;
+  const head = `<div class="top"><button class="iconbtn" aria-label="Kthehu" data-a="zeriBack">${icon('back')}</button><b class="spacer" style="font-size:19px">Zëri në lojëra</b></div>`;
+  if (!S.frazat) return head + '<div class="content"><p class="muted">Po hapet…</p></div>';
+  const src = VOICE.ready.size ? 'Ka zë të gatshëm shqip për frazat që nuk i keni regjistruar.' : VOICE.deviceVoice ? `Kjo pajisje ka zë shqip (${esc(VOICE.deviceVoice.name)}). Përdoret kur nuk ka regjistrim.` : 'Kjo pajisje nuk ka zë shqip. Frazat pa regjistrim do të dalin pa zë, vetëm me tinguj.';
+  const intro = `<div class="card stack"><p>Regjistroni me zërin tuaj udhëzimet dhe fjalët. Fëmija i dëgjon gjatë lojës, në çdo pajisje ku hyni me këtë llogari.</p>
+    <div class="bar"><i style="width:${all.length ? Math.round(100 * recN / all.length) : 0}%;background:var(--teal)"></i></div>
+    <span class="muted small"><b>${recN}</b> nga ${all.length} fraza të regjistruara · ${src}</span>
+    ${VOICE.canRecord() ? '' : '<p class="err">Ky shfletues nuk lejon regjistrim zëri. Provoni Chrome ose Safari të përditësuar.</p>'}
+    ${isParent() ? `<button class="btn btn-s" data-a="zNext">Shko te fraza e parë pa zë</button>` : '<p class="muted small">Zërin e regjistron prindi.</p>'}</div>`;
+  const tabs = `<div class="tabs2 ztabs" role="tablist">${ZTABS.map(([k, l]) => `<button role="tab" class="${(S.zeriTab || 'udhezime') === k ? 'on' : ''}" data-a="zeriTab" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const rows = zeriList().map((x) => {
+    const has = VOICE.recorded.has(VOICE.key(x.t)); const on = S.zRec === x.t;
+    return `<div class="zrow ${on ? 'rec' : ''}" id="z${x.n}"><span class="zdot ${has ? 'ok' : ''}" aria-hidden="true"></span><span class="spacer">${esc(x.t)}</span>
+      <button class="iconbtn" aria-label="Dëgjo" data-a="zPlay" data-v="${x.n}">${icon('speaker')}</button>
+      ${isParent() ? `<button class="zrec ${on ? 'on' : ''}" aria-label="${on ? 'Ndalo dhe ruaje' : 'Regjistro'}" data-a="zRec" data-v="${x.n}">${on ? '■' : '●'}</button>
+      ${has && !on ? `<button class="iconbtn" aria-label="Fshi regjistrimin" data-a="zDel" data-v="${x.n}">✕</button>` : ''}` : ''}</div>`;
+  }).join('');
+  return `${head}<div class="content stack">${intro}${tabs}<p class="muted small">Prekni ● dhe lexoni frazën qartë e ngadalë. Prekni ■ kur të mbaroni (ndalet vetë pas 8 sekondash).</p><div class="card zlist">${rows}</div></div>`;
+}
 async function loadMembers() {
   const { data: mem } = await sb.from('child_members').select('user_id,role').eq('child_id', S.childId);
   const ids = (mem || []).map((m) => m.user_id);
@@ -790,6 +833,5 @@ document.addEventListener('submit', async (e) => {
 });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-if ('speechSynthesis' in window) speechSynthesis.getVoices();
 boot();
 }

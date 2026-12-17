@@ -1,0 +1,137 @@
+// Zëri i app-it. Radha: 1) zëri i regjistruar nga prindi, 2) zëri i gatshëm shqip (skedarët audio/),
+// 3) zëri shqip i pajisjes, nëse ka. Tingujt e shkurtër (bravo, provo përsëri) dalin gjithmonë.
+(function () {
+  const norm = (t) => String(t || '').trim().replace(/\s+/g, ' ');
+  const key = (t) => { // FNV-1a, i njëjti edhe në tools/zeri.js
+    t = norm(t); let h = 0x811c9dc5;
+    for (let i = 0; i < t.length; i++) { h ^= t.charCodeAt(i); h = Math.imul(h, 0x01000193) >>> 0; }
+    return ('0000000' + h.toString(16)).slice(-8);
+  };
+
+  /* ---- ruajtja lokale (IndexedDB) ---- */
+  let dbp = null;
+  const db = () => dbp || (dbp = new Promise((ok, no) => {
+    const r = indexedDB.open('hph-zeri', 1);
+    r.onupgradeneeded = () => r.result.createObjectStore('clips');
+    r.onsuccess = () => ok(r.result); r.onerror = () => no(r.error);
+  }));
+  const idb = async (mode, fn) => { const d = await db(); return new Promise((ok, no) => { const tx = d.transaction('clips', mode); const q = fn(tx.objectStore('clips')); tx.oncomplete = () => ok(q && q.result); tx.onerror = () => no(tx.error); }); };
+  const local = { get: (k) => idb('readonly', (s) => s.get(k)).catch(() => null), put: (k, v) => idb('readwrite', (s) => s.put(v, k)).catch(() => {}), del: (k) => idb('readwrite', (s) => s.delete(k)).catch(() => {}) };
+
+  /* ---- gjendja ---- */
+  const V = {
+    childId: null, sb: null, enabled: true,
+    recorded: new Set(),   // çelësat që ka regjistruar prindi për këtë fëmijë
+    ready: new Set(),      // çelësat e zërit të gatshëm (audio/index.json)
+    deviceVoice: null,
+    key, norm
+  };
+  let audio = null, ctx = null;
+
+  fetch('audio/index.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.keys) j.keys.forEach((k) => V.ready.add(k)); }).catch(() => {});
+  const pickVoice = () => { if ('speechSynthesis' in window) V.deviceVoice = speechSynthesis.getVoices().find((x) => /^sq/i.test(x.lang)) || null; };
+  if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+
+  /* ---- tingujt (pa skedarë) ---- */
+  function tone(notes) {
+    if (!V.enabled) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      if (ctx.state === 'suspended') ctx.resume();
+      let t = ctx.currentTime + 0.02;
+      for (const [f, d, type = 'sine', vol = 0.18] of notes) {
+        const o = ctx.createOscillator(), g = ctx.createGain();
+        o.type = type; o.frequency.value = f;
+        g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.02); g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+        o.connect(g).connect(ctx.destination); o.start(t); o.stop(t + d + 0.05); t += d * 0.8;
+      }
+    } catch (e) { /* pa audio */ }
+  }
+  V.fx = {
+    ok: () => tone([[660, 0.12], [880, 0.12], [1320, 0.22]]),
+    try: () => tone([[392, 0.16, 'triangle', 0.14], [330, 0.22, 'triangle', 0.12]]),
+    tap: () => tone([[740, 0.06, 'sine', 0.08]]),
+    win: () => tone([[523, 0.12], [659, 0.12], [784, 0.12], [1047, 0.3], [784, 0.1], [1047, 0.4]])
+  };
+  // iPhone e lejon zërin vetëm pas prekjes së parë
+  const unlock = () => { try { ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); ctx.resume(); } catch (e) {} document.removeEventListener('pointerdown', unlock, true); };
+  document.addEventListener('pointerdown', unlock, true);
+
+  /* ---- regjistrimet në Supabase Storage ---- */
+  V.setChild = async (sb, childId, enabled) => {
+    V.sb = sb; V.enabled = enabled !== false;
+    if (V.childId === childId) return; V.childId = childId; V.recorded = new Set();
+    if (!childId) return;
+    const { data } = await sb.storage.from('zeri').list(childId, { limit: 1000 });
+    if (V.childId !== childId) return;
+    (data || []).forEach((f) => V.recorded.add(f.name));
+    // shkarko paraprakisht ato që mungojnë, që loja të mos presë
+    for (const k of V.recorded) { if (!(await local.get(childId + '/' + k))) fetchClip(k); }
+  };
+  async function fetchClip(k) {
+    const id = V.childId + '/' + k;
+    const hit = await local.get(id); if (hit) return hit;
+    if (!V.sb) return null;
+    const { data } = await V.sb.storage.from('zeri').download(id);
+    if (data) await local.put(id, data);
+    return data || null;
+  }
+
+  function stop() { if (audio) { audio.pause(); audio = null; } if ('speechSynthesis' in window) speechSynthesis.cancel(); }
+  function playUrl(url, revoke) {
+    return new Promise((ok) => {
+      stop(); const a = new Audio(url); audio = a;
+      const done = (r) => { if (revoke) URL.revokeObjectURL(url); ok(r); };
+      a.onended = () => done(true); a.onerror = () => done(false);
+      a.play().then(() => {}, () => done(false));
+    });
+  }
+  V.source = (t) => { const k = key(t); return V.recorded.has(k) ? 'prindi' : V.ready.has(k) ? 'gati' : V.deviceVoice ? 'pajisja' : null; };
+  V.hasVoice = () => V.recorded.size > 0 || V.ready.size > 0 || !!V.deviceVoice;
+
+  // Thotë tekstin. Kthen true nëse u dëgjua diçka.
+  V.say = async (t) => {
+    if (!V.enabled || !norm(t)) return false;
+    const k = key(t);
+    if (V.recorded.has(k)) { const b = await fetchClip(k); if (b) return playUrl(URL.createObjectURL(b), true); }
+    if (V.ready.has(k)) return playUrl('audio/' + k + '.mp3');
+    if (V.deviceVoice) {
+      stop(); const u = new SpeechSynthesisUtterance(norm(t)); u.voice = V.deviceVoice; u.lang = V.deviceVoice.lang; u.rate = 0.9;
+      speechSynthesis.speak(u); return true;
+    }
+    return false;
+  };
+  V.stop = stop;
+
+  /* ---- regjistrimi nga prindi ---- */
+  let rec = null;
+  const mime = () => ['audio/webm;codecs=opus', 'audio/webm', 'audio/mp4', 'audio/ogg'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+  V.canRecord = () => !!(navigator.mediaDevices && window.MediaRecorder);
+  V.recording = () => rec && rec.text;
+  V.startRec = async (t) => {
+    if (rec) await V.stopRec();
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
+    const m = mime(); const mr = new MediaRecorder(stream, m ? { mimeType: m } : undefined); const parts = [];
+    mr.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+    const done = new Promise((ok) => { mr.onstop = () => { stream.getTracks().forEach((x) => x.stop()); ok(new Blob(parts, { type: (mr.mimeType || m || 'audio/webm').split(';')[0] })); }; });
+    rec = { text: t, mr, done, timer: setTimeout(() => V.stopRec(), 8000) };
+    mr.start(); return true;
+  };
+  V.stopRec = async () => {
+    if (!rec) return null; const r = rec; rec = null; clearTimeout(r.timer);
+    if (r.mr.state !== 'inactive') r.mr.stop();
+    const blob = await r.done; if (blob.size < 1500) throw new Error('Regjistrimi doli bosh. Provoni përsëri dhe flisni pak më fort.');
+    const k = key(r.text), id = V.childId + '/' + k;
+    const { error } = await V.sb.storage.from('zeri').upload(id, blob, { upsert: true, contentType: blob.type });
+    if (error) throw error;
+    await local.put(id, blob); V.recorded.add(k);
+    return k;
+  };
+  V.remove = async (t) => {
+    const k = key(t), id = V.childId + '/' + k;
+    const { error } = await V.sb.storage.from('zeri').remove([id]); if (error) throw error;
+    await local.del(id); V.recorded.delete(k);
+  };
+
+  window.HPH_VOICE = V;
+})();
