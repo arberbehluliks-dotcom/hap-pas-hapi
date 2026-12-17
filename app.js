@@ -51,6 +51,11 @@ const S = {
 };
 const role = () => S.roles[S.childId] || 'parent';
 const isParent = () => role() === 'parent';
+const ageMonths = (b) => { if (!b) return null; const d = new Date(b), n = new Date(); let m = (n.getFullYear() - d.getFullYear()) * 12 + n.getMonth() - d.getMonth(); if (n.getDate() < d.getDate()) m--; return m; };
+const bandByAge = (c) => { const m = ageMonths(c && c.birth_date); if (m == null) return null; return (D.BANDS.find((b) => m >= b.min && m <= b.max) || D.BANDS[1]).id; };
+const bandOf = (c = S.child) => (c && c.track) || bandByAge(c) || 'b2';
+const bandInfo = (id = bandOf()) => D.BANDS.find((b) => b.id === id);
+const bandGames = (band = bandOf()) => S.games.filter((g) => GEN[g.id] && (D.GAME_BANDS[g.id] || []).includes(band));
 
 /* ---------- kutia e daljes: provat ruhen edhe pa internet ---------- */
 let outbox = store.get('hph-outbox', []);
@@ -206,6 +211,8 @@ function vChildForm(c) {
       <div class="card stack">
         <label class="f">Emri i fëmijës<input type="text" name="name" value="${esc(c?.name)}" required ${first ? 'autofocus' : ''}></label>
         <label class="f">Data e lindjes<input type="date" name="birth" value="${esc(c?.birth_date)}" max="${ymd()}"></label>
+        <label class="f">Lojërat për moshën<select name="track"><option value="">Sipas datës së lindjes</option>${D.BANDS.map((b) => `<option value="${b.id}" ${c?.track === b.id ? 'selected' : ''}>${esc(b.n)}</option>`).join('')}</select></label>
+        <p class="muted small">Nëse fëmija ka vonesë në të folur, zgjidhni grupin që i përshtatet më shumë, edhe nëse është më i ri se mosha e tij.</p>
       </div>
       <div class="card stack"><h2>Si komunikon?</h2>${chips('comm', COMM, c?.communication || [])}</div>
       <div class="card stack"><h2>Çfarë i pëlqen?</h2>${chips('likes', LIKES, c?.likes || [])}</div>
@@ -254,7 +261,7 @@ function tEcuria() {
       <span class="badge ${cls}">${lab}</span></div>
       <div class="bar"><i style="width:${pct == null ? 0 : Math.max(4, pct)}%;background:${st.c}"></i></div></div>`;
   }).join('');
-  const games = S.games.slice().sort((a, b) => (S.domains.findIndex((d) => d.id === a.domain_id) - S.domains.findIndex((d) => d.id === b.domain_id))).map((g) => {
+  const games = S.games.filter((g) => (D.GAME_BANDS[g.id] || []).includes(bandOf()) || spBy[g.id]).sort((a, b) => (S.domains.findIndex((d) => d.id === a.domain_id) - S.domains.findIndex((d) => d.id === b.domain_id))).map((g) => {
     const p = spBy[g.id]; const playable = !!GEN[g.id];
     const b = !playable ? ['Së shpejti', 'b-none'] : p ? (p.mastered ? ['E përvetësuar', 'b-ok'] : [`${p.recent_pct ?? 0}%`, Number(p.recent_pct) >= 50 ? 'b-mid' : 'b-low']) : ['Pa filluar', 'b-none'];
     return `<div class="gamerow"><span class="spacer">${esc(g.name)}${g.parent_scored ? ' <span class="muted small">· me prindin</span>' : ''}</span><span class="badge ${b[1]}">${b[0]}</span></div>`;
@@ -266,7 +273,7 @@ function tEcuria() {
     <h2 style="margin-top:6px">Ecuria sipas fushave</h2>
     <p class="muted small">Një lojë quhet e përvetësuar kur fëmija arrin të paktën 80% pa ndihmë në 3 seancat e fundit.</p>
     ${doms}
-    <div class="card"><h2 style="margin-bottom:6px">Lojërat</h2>${games}</div>
+    <div class="card"><h2 style="margin-bottom:2px">Lojërat për ${esc(bandInfo().n)}</h2><p class="muted small" style="margin-bottom:6px">${esc(bandInfo().note)}${S.child.track ? ' Grupi është zgjedhur te Profili.' : ''}</p>${games}</div>
     <div class="card"><h2 style="margin-bottom:6px">Raportet</h2>${reps}</div>`;
 }
 function tDetyrat() {
@@ -480,7 +487,7 @@ function vKid() {
       <div class="row" style="margin-top:auto">${k.step > 0 ? `<button class="btn btn-s btn-big" style="flex:1" data-a="seqPrev">Prapa</button>` : ''}<button class="btn btn-p btn-big" style="flex:2" data-a="seqNext">${k.step === s.steps.length - 1 ? 'Mbarova' : 'Tjetri'}</button></div></div>`;
   }
   if (k.screen === 'lojera') {
-    const list = S.games.filter((g) => GEN[g.id]).sort((a, b) => S.domains.findIndex((d) => d.id === a.domain_id) - S.domains.findIndex((d) => d.id === b.domain_id));
+    const list = bandGames().sort((a, b) => S.domains.findIndex((d) => d.id === a.domain_id) - S.domains.findIndex((d) => d.id === b.domain_id));
     return kidTop('Lojërat') + `<div class="grid2">${list.map((g) => { const st = D.DOMAIN_STYLE[g.domain_id]; return `<button class="tile" style="background:${st.t};height:170px;font-size:18px;padding:8px" data-a="play" data-v="${g.id}"><span class="circ" style="color:${st.c};width:68px;height:68px;font-size:40px">${icon(st.i)}</span>${esc(g.name)}${g.parent_scored ? '<span class="small muted">me prindin</span>' : ''}</button>`; }).join('')}</div>`;
   }
   if (k.screen === 'aac') {
@@ -562,14 +569,14 @@ Object.assign(GEN, {
   'bej-te-kunderten': () => D.OPPOSITE.map(([t, i]) => parentItem('bej-te-kunderten', 'ekzekutive', t, i, 'Jepni urdhrin pa e bërë vetë lëvizjen. A bëri fëmija të kundërtën?')),
   'prit-sinjalin': (lvl, n = 10) => shuffle(Array.from({ length: n }, (_, k) => ({ type: 'gonogo', game: 'prit-sinjalin', dom: 'ekzekutive', prompt: 'Prek vetëm kur del DIELLI!', go: k < Math.round(n * 0.7), ms: lvl >= 3 ? 1600 : lvl === 2 ? 2000 : 2500 }))),
   'rrokjet': (lvl, n = 6) => pickN(D.SYLL, n).map(([w, s, i]) => pickItem('rrokjet', 'fonologjia', `Duartrokit: ${w}. Sa herë?`, Array.from({ length: Math.max(lvl >= 2 ? 4 : 3, s) }, (_, k) => ({ key: String(k + 1), txt: String(k + 1), label: (k + 1) + ' herë' })), String(s), { show: { i, label: w, txt: w }, noShuffle: true })),
-  'rimat': (lvl, n = 5) => pickN(D.RHYMES, n).map(([w, r, no]) => pickItem('rimat', 'fonologjia', `Cila tingëllon si "${w}" në fund?`, [{ key: r, txt: r, label: r }, ...no.slice(0, lvl >= 2 ? 2 : 1).map((x) => ({ key: x, txt: x, label: x }))], r, { show: { txt: w, label: w } })),
+  'rimat': (lvl, n = 5) => pickN(D.RHYMES, n).map(([w, r, no]) => pickItem('rimat', 'fonologjia', `Cila tingëllon si «${w}» në fund?`, [{ key: r, txt: r, label: r }, ...no.slice(0, lvl >= 2 ? 2 : 1).map((x) => ({ key: x, txt: x, label: x }))], r, { show: { txt: w, label: w } })),
   'tingulli-pare': (lvl, n = 6) => {
     const ids = Object.keys(D.FIRST); const obj = (id) => D.OBJ.find((o) => o.id === id);
     return Array.from({ length: n }, () => {
       const ref = obj(pickN(ids, 1)[0]); const s = D.FIRST[ref.id];
       const same = ids.filter((x) => x !== ref.id && D.FIRST[x] === s); if (!same.length) return null;
       const t = obj(pickN(same, 1)[0]); const other = pickN(ids.filter((x) => D.FIRST[x] !== s), lvl).map(obj);
-      return pickItem('tingulli-pare', 'fonologjia', `Cila fillon si "${ref.n.toLowerCase()}"?`, [O(t), ...other.map(O)], t.id, { show: { i: ref.i, label: ref.n } });
+      return pickItem('tingulli-pare', 'fonologjia', `Cila fillon si «${ref.n.toLowerCase()}»?`, [O(t), ...other.map(O)], t.id, { show: { i: ref.i, label: ref.n } });
     }).filter(Boolean);
   },
   'ku-po-shikon': (lvl, n = 6) => Array.from({ length: n }, () => {
@@ -587,6 +594,14 @@ Object.assign(GEN, {
   'ndiq-vijen': (lvl) => [
     'M40 150 L260 150', 'M40 230 C100 60 200 60 260 230', 'M30 200 L90 100 L150 200 L210 100 L270 200', 'M150 60 a90 90 0 1 1 -0.1 0'
   ].slice(0, lvl >= 2 ? 4 : 3).map((d) => ({ type: 'trace', game: 'ndiq-vijen', dom: 'motorika', prompt: 'Ndiq vijën me gisht, nga pika e gjelbër!', d })),
+  'prek-e-shiko': (lvl, n = 6) => pickN(D.REVEAL, n).map((id) => { const o = D.OBJ.find((x) => x.id === id); return { type: 'reveal', game: 'prek-e-shiko', dom: 'vemendja', prompt: 'Prek kutinë!', obj: O(o), name: o.n, open: false, target: o.n }; }),
+  'nje-shume': (lvl, n = 6) => pickN(D.PLURAL, n).map(([id, one, many]) => { const o = D.OBJ.find((x) => x.id === id); const pl = Math.random() < 0.5; return pickItem('nje-shume', 'gramatika', pl ? many : one, [{ key: '1', count: 1, ci: o.i, label: 'Një' }, { key: 'n', count: 3, ci: o.i, label: 'Shumë' }], pl ? 'n' : '1', { target: pl ? 'shumësi' : 'njëjësi' }); }),
+  'tingulli-fundit': (lvl, n = 6) => pickN(D.LAST, n).map(([w, i, snd]) => { const pool = [...new Set(D.LAST.map((x) => x[2]))].filter((x) => x !== snd); return pickItem('tingulli-fundit', 'fonologjia', `Me çka mbaron «${w}»?`, [snd, ...pickN(pool, lvl >= 2 ? 2 : 1)].map((x) => ({ key: x, txt: x, label: x })), snd, { show: { i, label: w, txt: w }, target: w }); }),
+  'bashko-tingujt': (lvl, n = 6) => pickN(D.BLEND, n).map(([ph, i]) => { const w = ph.join(''); const others = pickN(D.BLEND.filter((b) => b[1] !== i), lvl >= 2 ? 2 : 1); return pickItem('bashko-tingujt', 'fonologjia', `Dëgjo: ${ph.join(' – ')}. Cila fjalë është?`, [{ key: w, i, label: w }, ...others.map(([p2, i2]) => ({ key: p2.join(''), i: i2, label: p2.join('') }))], w, { target: w }); }),
+  'shkronja-e-pare': (lvl, n = 6) => pickN(D.LETTER, n).map(([w, i, L]) => pickItem('shkronja-e-pare', 'leximi', `Me cilën shkronjë fillon «${w}»?`, [L, ...pickN(D.ALPHA.filter((x) => x !== L), lvl >= 2 ? 2 : 1)].map((x) => ({ key: x, txt: `${x} ${x.toLowerCase()}`, label: x })), L, { show: { i, label: w }, target: w })),
+  'cfare-eshte': (lvl, n = 5) => pickN(D.DEFS, n).map(([w, i, ok, no]) => pickItem('cfare-eshte', 'kuptimi', `Çfarë është ${w}?`, [ok, ...no.slice(0, lvl >= 2 ? 2 : 1)].map((x) => ({ key: x, txt: x, label: x, long: true })), ok, { show: { i, label: w }, target: w })),
+  'kupto-tregimin': (lvl, n = 4) => pickN(D.STORIES, n).map((st) => pickItem('kupto-tregimin', 'tregimi', st.q, st.o.map(([k, i, l]) => ({ key: k, i, label: l })), st.a, { story: st.t, say: `${st.t} ${st.q}`, target: st.q })),
+  'shprehjet': (lvl, n = 5) => pickN(D.IDIOMS, n).map(([q, ok, no]) => pickItem('shprehjet', 'folurit', q, [ok, ...no.slice(0, lvl >= 2 ? 2 : 1)].map((x) => ({ key: x, txt: x, label: x, long: true })), ok, { target: q })),
   'trego-historine': () => Object.values(D.SEQS).slice(0, 3).map((s) => ({ ...parentItem('trego-historine', 'tregimi', `Trego: ${s.title}`, s.i, 'Tregojini fëmijës fotot dhe pyesni: çka ndodhi së pari, pastaj, në fund? A e tregoi me radhë?'), steps: s.steps.slice(0, 3) }))
 });
 function testItems() {
@@ -594,13 +609,13 @@ function testItems() {
   return [...one('me-trego', 2), ...one('pjeset-trupit', 1), ...one('madh-vogel', 2), ...one('pak-shume', 1), ...one('cka-nuk-shkon', 1), ...one('loja-motit', 1), ...one('radhit-hapat', 1, 1), ...one('si-ndihet', 1), ...one('emerto', 2), ...one('bej-si-une', 2), ...one('ciftet-fjaleve', 1), ...one('rrokjet', 1), ...one('cfare-u-zhduk', 1, 1), ...one('ku-po-shikon', 1, 1), ...one('prit-sinjalin', 3)];
 }
 function startGame(gid, mode = 'loje') {
-  const items = mode === 'test' ? testItems() : GEN[gid](levelOf(gid));
+  const items = mode === 'test' ? testItems() : GEN[gid](bandOf() === 'b1' ? 1 : levelOf(gid));
   const sessionId = uuid();
   enqueue('sessions', { id: sessionId, child_id: S.childId, kind: mode === 'test' ? 'test' : 'loje' });
   S.game = { gid, mode, items, idx: 0, sessionId, results: [], attempt: 0, fb: '', hint: null, lock: false, t0: Date.now(), lvl: mode === 'test' ? 2 : levelOf(gid) };
   S.view = 'kid'; render(); sayPrompt();
 }
-function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (it) speak(it.prompt); }
+function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (it) speak(it.say || it.prompt); }
 function record(correct, prompt) {
   const g = S.game, it = g.items[g.idx];
   g.results.push({ dom: it.dom, game: it.game, correct, prompt });
@@ -643,13 +658,16 @@ function vGame() {
   const prompt = `<div class="prompt"><button class="say" aria-label="Dëgjo udhëzimin" data-a="say">${icon('speaker')}</button><span>${esc(it.type === 'memory' && it.phase === 'ask' ? it.ask : it.prompt)}</span></div>`;
   const fb = g.mode === 'test' ? (g.fb ? '<span>Faleminderit!</span>' : '') : g.fb === 'ok' ? '<span class="fb-ok">Bravo!</span>' : g.fb === 'try' ? '<span class="fb-try">Provo përsëri</span>' : '';
   let body = '';
-  const optInner = (o) => o.count ? `<span class="apples">${Array.from({ length: o.count }, () => icon('apple')).join('')}</span>`
-    : o.txt ? `<span class="optxt">${esc(o.txt)}</span>` : o.color ? `<span style="color:${o.color}">${icon(o.i, 'fill')}</span>` : icon(o.i);
-  const opts = (list, act = 'pick') => `<div class="opts">${list.map((o) => `<button class="opt ${o.sm ? 'sm' : ''} ${g.hint === o.key ? 'hint' : ''} ${g.picked === o.key ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="${act}" data-v="${esc(o.key)}">${optInner(o)}</button>`).join('')}</div>`;
+  const optInner = (o) => o.count ? `<span class="apples">${Array.from({ length: o.count }, () => icon(o.ci || 'apple')).join('')}</span>`
+    : o.long ? `<span class="optlong">${esc(o.txt)}</span>` : o.txt ? `<span class="optxt">${esc(o.txt)}</span>` : o.color ? `<span style="color:${o.color}">${icon(o.i, 'fill')}</span>` : icon(o.i);
+  const opts = (list, act = 'pick') => `<div class="opts ${list.some((o) => o.long) ? 'optslong' : ''}">${list.map((o) => `<button class="opt ${o.sm ? 'sm' : ''} ${g.hint === o.key ? 'hint' : ''} ${g.picked === o.key ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="${act}" data-v="${esc(o.key)}">${optInner(o)}</button>`).join('')}</div>`;
   const show = (sh) => !sh ? '' : `<div class="card showcard">${sh.i ? `<span style="color:${sh.color || 'var(--ink)'}">${icon(sh.i, sh.color ? 'fill' : '')}</span>` : ''}${sh.txt ? `<span class="optxt">${esc(sh.txt)}</span>` : ''}</div>`;
   if (it.type === 'pick') {
     const arrow = it.arrow == null ? '' : `<div class="card showcard"><span style="color:var(--sun-d)">${icon('face')}</span><span class="arrowic" style="transform:rotate(${it.arrow}deg)">${icon('point')}</span></div>`;
-    body = `${show(it.show)}${arrow}${opts(it.opts)}`;
+    body = `${it.story ? `<div class="card story">${esc(it.story)}</div>` : ''}${show(it.show)}${arrow}${opts(it.opts)}`;
+  } else if (it.type === 'reveal') {
+    body = it.open ? `<div class="bigpic reveal open" aria-live="polite">${icon(it.obj.i)}<span>${esc(it.name)}</span></div>`
+      : `<button class="bigpic reveal" aria-label="Hape kutinë" data-a="reveal">${icon('gift')}</button>`;
   } else if (it.type === 'order') {
     body = `<div class="opts">${it.opts.map((o) => { const n = it.chosen.indexOf(o.key); return `<button class="opt ${g.hint === o.key ? 'hint' : ''} ${n >= 0 ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="order" data-v="${o.key}" ${n >= 0 ? 'disabled' : ''}>${n >= 0 ? `<span class="num">${n + 1}</span>` : ''}${icon(o.i)}</button>`; }).join('')}</div>
       <p class="muted small" style="text-align:center">Prek fotot me radhë: çka vjen së pari, pastaj…</p>`;
@@ -741,10 +759,11 @@ const A = {
   seqNext() { const s = D.SEQS[S.kid.seq]; S.kid.step++; if (S.kid.step >= s.steps.length) addToken('hapat:' + S.kid.seq); else speak(s.steps[S.kid.step][0]); render(); },
   play(v) { startGame(v, 'loje'); },
   quitGame() { const test = S.game && S.game.mode === 'test'; if (S.game) clearTimeout(S.game.tmo); S.game = null; if (test) { S.view = 'parent'; } else S.kid = { screen: 'lojera' }; render(); },
-  say() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; const t = it.type === 'memory' && it.phase === 'ask' ? it.ask : it.prompt; if (!speak(t)) toast('Ende pa zë. Prindi mund ta regjistrojë zërin te Profili → Zëri në lojëra.'); },
+  say() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; const t = it.type === 'memory' && it.phase === 'ask' ? it.ask : (it.say || it.prompt); if (!speak(t)) toast('Ende pa zë. Prindi mund ta regjistrojë zërin te Profili → Zëri në lojëra.'); },
   pick(v) { onPick(v); },
   gonogo() { onGoNoGo(true); },
   order(v) { onOrder(v); },
+  reveal() { const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx]; if (it.type !== 'reveal' || it.open) return; it.open = true; record(true, 0); fx('ok'); speak(it.name); nextItem(2200); },
   score(v) { const g = S.game; if (!g || g.lock) return; const p = Number(v); record(p < 3, p); g.fb = g.mode === 'test' ? 'n' : (p === 0 ? 'ok' : ''); if (p === 0 && g.mode !== 'test') fx('ok'); nextItem(500); },
   aac(v) { const x = D.AAC[Number(v)]; S.aac = [...S.aac, x.t].slice(-6); render(); if (!speak(x.t)) fx('tap'); },
   async aacSay() { if (!S.aac.length) return; if (!speak(S.aac[0])) { toast('Ende pa zë. Prindi mund ta regjistrojë te Profili → Zëri në lojëra.'); return; } for (const w of S.aac) { await VOICE.say(w); await new Promise((r) => setTimeout(r, 150)); } },
@@ -915,7 +934,7 @@ document.addEventListener('submit', async (e) => {
     }
     if (k === 'childNew' || k === 'childEdit') {
       const name = String(fd.get('name') || '').trim(); if (!name) return fail('Shkruani emrin e fëmijës.');
-      const row = { name, birth_date: fd.get('birth') || null, communication: fd.getAll('comm'), likes: fd.getAll('likes'), motivators: fd.getAll('motiv') };
+      const row = { name, birth_date: fd.get('birth') || null, track: fd.get('track') || null, communication: fd.getAll('comm'), likes: fd.getAll('likes'), motivators: fd.getAll('motiv') };
       busy(true);
       if (k === 'childNew') {
         if (!fd.get('consent')) return fail('Pa pëlqimin nuk mund t\u2019i ruajmë të dhënat e fëmijës.');

@@ -1,6 +1,6 @@
 // Ruan skeletin e app-it që të hapet edhe pa internet. Të dhënat shkojnë gjithmonë në databazë.
-const CACHE = 'hph-v4';
-const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'data.js', 'voice.js', 'frazat.json', 'config.js', 'icon.svg', 'manifest.webmanifest'];
+const CACHE = 'hph-v5';
+const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'data.js', 'mosha.js', 'voice.js', 'frazat.json', 'config.js', 'icon.svg', 'manifest.webmanifest'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener('fetch', (e) => {
