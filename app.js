@@ -155,7 +155,7 @@ function render() {
   const v = S.view;
   if (v !== lastView) { lastView = v; window.scrollTo(0, 0); }
   const html = v === 'auth' ? vAuth() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
-    : v === 'parent' ? vParent() : v === 'zeri' ? vZeri() : v === 'kid' ? vKid() : v === 'report' ? vReport()
+    : v === 'parent' ? vParent() : v === 'zeri' ? vZeri() : v === 'logoform' ? vLogoForm() : v === 'kid' ? vKid() : v === 'report' ? vReport()
     : v === 'waiting' ? `<div class="auth stack"><div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div><div class="card stack"><h2>Ende asnjë fëmijë</h2><p class="muted">Si terapist, i shihni fëmijët kur prindi ju fton. Hapni lidhjen e ftesës që ju dërgoi prindi, pastaj hyni me këtë llogari.</p></div><button class="btn btn-g" data-a="signOut">Dil nga llogaria</button></div>`
     : `<div class="boot"><p>Po hapet…</p></div>`;
   $app.innerHTML = html;
@@ -259,9 +259,10 @@ function tEcuria() {
     const b = !playable ? ['Së shpejti', 'b-none'] : p ? (p.mastered ? ['E përvetësuar', 'b-ok'] : [`${p.recent_pct ?? 0}%`, Number(p.recent_pct) >= 50 ? 'b-mid' : 'b-low']) : ['Pa filluar', 'b-none'];
     return `<div class="gamerow"><span class="spacer">${esc(g.name)}${g.parent_scored ? ' <span class="muted small">· me prindin</span>' : ''}</span><span class="badge ${b[1]}">${b[0]}</span></div>`;
   }).join('');
-  const reps = S.reports.length ? S.reports.map((r) => `<button class="gamerow" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;padding:10px 0" data-a="openReport" data-v="${r.id}"><span class="spacer"><b>Loja e kontrollit</b> · ${dmy(r.created_at)}</span><span class="badge b-none">${esc(r.summary?.total_pct ?? '')}%</span>${icon('next')}</button>`).join('') : '<p class="muted small">Ende asnjë raport. Luani lojën e kontrollit për të parin.</p>';
+  const reps = S.reports.length ? S.reports.map((r) => `<button class="gamerow" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;padding:10px 0" data-a="openReport" data-v="${r.id}"><span class="spacer">${r.summary?.kind === 'logoped' ? `<b>Raport për logopedin</b> · ${dmy(r.summary.from)} – ${dmy(r.summary.to)}` : `<b>Loja e kontrollit</b> · ${dmy(r.created_at)}`}</span>${r.summary?.kind === 'logoped' ? '' : `<span class="badge b-none">${esc(r.summary?.total_pct ?? '')}%</span>`}${icon('next')}</button>`).join('') : '<p class="muted small">Ende asnjë raport. Luani lojën e kontrollit për të parin.</p>';
   return `<div class="card row"><div class="dom-ic" style="background:var(--teal-l);color:var(--teal)">${icon('face')}</div><div class="spacer"><b style="font-size:19px">${esc(c.name)}</b><div class="muted small">${esc(ageText(c.birth_date))}${role() === 'therapist' ? ' · ju jeni terapist' : ''}</div></div><span class="badge b-mid">${smile('ic')} ${S.tokens}</span></div>
     <button class="cta" data-a="startTest">${icon('test')}<span class="spacer"><b style="font-size:18px">Loja e kontrollit</b><br><span class="small" style="opacity:.9">${testItems().length} lojëra · rreth 12 minuta · raport në fund</span></span>${icon('next')}</button>
+    <button class="btn btn-s" data-a="logoForm">${icon('chart')} Raport për logopedin</button>
     <h2 style="margin-top:6px">Ecuria sipas fushave</h2>
     <p class="muted small">Një lojë quhet e përvetësuar kur fëmija arrin të paktën 80% pa ndihmë në 3 seancat e fundit.</p>
     ${doms}
@@ -316,6 +317,7 @@ function gameIcon(gid) { const g = S.games.find((x) => x.id === gid); return g ?
 /* ---- raporti ---- */
 function vReport() {
   const r = S.report; const s = r.summary || {};
+  if (s.kind === 'logoped') return vLogoReport(r);
   const doms = (s.domains || []).map((d) => {
     const st = D.DOMAIN_STYLE[d.id] || {}; const [lab, cls] = statusOf(d.pct);
     return `<div class="card dom"><div class="row"><div class="dom-ic" style="background:${st.t};color:${st.c}">${icon(st.i)}</div><b class="spacer">${esc(d.name)}</b><span class="badge ${cls}">${lab}</span></div>
@@ -332,6 +334,123 @@ function vReport() {
     ${doms}
     <div class="card"><h2>Çfarë të ushtrojmë këtë javë</h2><ul style="margin:8px 0 0;padding-left:20px">${tips}</ul></div>
     <p class="muted small">Ky raport tregon çfarë bëri fëmija gjatë lojës. Nuk është diagnozë. Për një vlerësim të plotë ndajeni me logopedin.</p>
+  </div>`;
+}
+
+/* ---------- raporti për logopedin ---------- */
+const HELP = ['Vetë', 'Me nxitje me gojë', 'Me ndihmë të pjesshme', 'Me ndihmë të plotë'];
+function vLogoForm() {
+  const to = ymd(), from = addDays(to, -29);
+  return `<div class="top"><button class="iconbtn" aria-label="Kthehu" data-a="logoBack">${icon('back')}</button><b class="spacer" style="font-size:19px">Raport për logopedin</b></div>
+  <div class="content stack"><form class="card stack" data-f="logo">
+    <p class="muted">Raporti përmbledh çfarë bëri ${esc(S.child.name)} në lojëra dhe detyra gjatë periudhës që zgjidhni. Mund ta printoni ose ta ruani si PDF dhe t\u2019ia jepni logopedit.</p>
+    <label class="f">Periudha<select name="per"><option value="7">7 ditët e fundit</option><option value="30" selected>30 ditët e fundit</option><option value="90">3 muajt e fundit</option><option value="x">Zgjidh datat</option></select></label>
+    <div class="row logodates"><label class="f spacer">Nga<input type="date" name="from" value="${from}"></label><label class="f spacer">Deri<input type="date" name="to" value="${to}"></label></div>
+    <label class="f">Çfarë keni vënë re në shtëpi? <span class="muted small">(opsionale)</span><textarea name="notes" rows="4" placeholder="p.sh. fjalë të reja, si e kërkon atë që do, situata ku e ka të vështirë"></textarea></label>
+    <label class="f">Pyetje për logopedin <span class="muted small">(opsionale)</span><textarea name="qs" rows="3" placeholder="p.sh. a duhet të ushtrojmë më shumë tingullin «r»?"></textarea></label>
+    <button class="btn btn-p">Krijo raportin</button>
+  </form></div>`;
+}
+const pctOf = (a, b) => b ? Math.round(100 * a / b) : null;
+const catOf = (t) => t.correct && t.prompt_level === 0 ? 0 : (t.prompt_level === 1 || t.prompt_level === 2) ? 1 : 2; // 0 vetë, 1 me ndihmë, 2 ende jo
+async function buildLogo(from, to, notes, qs) {
+  const id = S.childId, end = addDays(to, 1);
+  const tFrom = new Date(from + 'T00:00:00').toISOString(), tTo = new Date(end + 'T00:00:00').toISOString();
+  const all = []; let off = 0;
+  for (;;) {
+    const { data, error } = await sb.from('trials').select('game_id,level,correct,prompt_level,created_at,session_id').eq('child_id', id).gte('created_at', tFrom).lt('created_at', tTo).order('created_at').range(off, off + 999);
+    if (error) throw error; all.push(...data); if (data.length < 1000) break; off += 1000;
+  }
+  const [ses, reps, tasks, sched] = await Promise.all([
+    sb.from('sessions').select('id,kind,started_at').eq('child_id', id).gte('started_at', tFrom).lt('started_at', tTo),
+    sb.from('reports').select('created_at,summary').eq('child_id', id).gte('created_at', tFrom).lt('created_at', tTo).order('created_at'),
+    sb.from('tasks').select('id,title,game_id,week_start').eq('child_id', id).gte('week_start', addDays(from, -6)).lte('week_start', to),
+    sb.from('schedule_log').select('day').eq('child_id', id).gte('day', from).lte('day', to)
+  ]);
+  for (const r of [ses, reps, tasks, sched]) if (r.error) throw r.error;
+  const tids = tasks.data.map((t) => t.id);
+  const marks = tids.length ? (await sb.from('task_marks').select('task_id,day').in('task_id', tids).gte('day', from).lte('day', to)).data || [] : [];
+  const testIds = new Set(ses.data.filter((s) => s.kind === 'test').map((s) => s.id));
+  const gm = Object.fromEntries(S.games.map((g) => [g.id, g]));
+  const count = (list) => { const c = [0, 0, 0]; list.forEach((t) => c[catOf(t)]++); return c; };
+  const days = new Set(all.map((t) => ymd(new Date(t.created_at))));
+  const mid = new Date((new Date(tFrom).getTime() + new Date(tTo).getTime()) / 2).toISOString();
+  const half = (list) => { const a = list.filter((t) => t.created_at < mid), b = list.filter((t) => t.created_at >= mid); return [a.length >= 5 ? pctOf(count(a)[0], a.length) : null, b.length >= 5 ? pctOf(count(b)[0], b.length) : null]; };
+  const helpLv = [0, 0, 0, 0]; all.forEach((t) => { if (t.prompt_level >= 0 && t.prompt_level <= 3) helpLv[t.prompt_level]++; });
+  // sipas lojës
+  const byGame = {}; all.forEach((t) => (byGame[t.game_id] = byGame[t.game_id] || []).push(t));
+  const spBy = Object.fromEntries(S.sp.map((x) => [x.game_id, x]));
+  const games = Object.entries(byGame).map(([gid, l]) => {
+    const c = count(l); const [h1, h2] = half(l);
+    return { id: gid, name: gm[gid]?.name || gid, dom: gm[gid]?.domain_id || '', n: l.length, solo: pctOf(c[0], l.length), help: pctOf(c[1], l.length), no: pctOf(c[2], l.length), lvl: Math.max(...l.map((t) => t.level || 1)), days: new Set(l.map((t) => ymd(new Date(t.created_at)))).size, h1, h2, mastered: !!spBy[gid]?.mastered, parent: !!gm[gid]?.parent_scored, last: l[l.length - 1].created_at };
+  }).sort((a, b) => S.domains.findIndex((d) => d.id === a.dom) - S.domains.findIndex((d) => d.id === b.dom) || b.n - a.n);
+  const domains = S.domains.map((d) => {
+    const l = all.filter((t) => gm[t.game_id]?.domain_id === d.id); if (!l.length) return null;
+    const c = count(l); const [h1, h2] = half(l);
+    return { id: d.id, name: d.name, n: l.length, solo: pctOf(c[0], l.length), help: pctOf(c[1], l.length), h1, h2, games: new Set(l.map((t) => t.game_id)).size };
+  }).filter(Boolean);
+  // javët
+  const wk = (s) => { const d = new Date(s); const k = (d.getDay() + 6) % 7; d.setDate(d.getDate() - k); return ymd(d); };
+  const weeks = {}; all.forEach((t) => { const w = wk(t.created_at); (weeks[w] = weeks[w] || []).push(t); });
+  const weekly = Object.keys(weeks).sort().map((w) => ({ w, n: weeks[w].length, solo: pctOf(count(weeks[w])[0], weeks[w].length) }));
+  const c = count(all); const [h1, h2] = half(all);
+  const tests = reps.data.filter((r) => r.summary?.kind === 'test').map((r) => ({ at: r.created_at, total: r.summary.total_pct, items: r.summary.items, domains: (r.summary.domains || []).map((d) => ({ name: d.name, pct: d.pct })) }));
+  const taskRows = tasks.data.map((t) => ({ title: t.title, week: t.week_start, done: marks.filter((m) => m.task_id === t.id).length }));
+  const ch = S.child;
+  return {
+    kind: 'logoped', from, to, made_by: S.profile?.full_name || '', made_role: role(),
+    child: { name: ch.name, age: ageText(ch.birth_date), birth: ch.birth_date, comm: ch.communication || [], likes: ch.likes || [], motiv: ch.motivators || [] },
+    total: { trials: all.length, sessions: ses.data.length, tests: testIds.size, days: days.size, solo: pctOf(c[0], all.length), help: pctOf(c[1], all.length), no: pctOf(c[2], all.length), h1, h2 },
+    helpLv, domains, games, weekly, testsList: tests, tasks: taskRows, schedDays: new Set(sched.data.map((x) => x.day)).size,
+    mastered: games.filter((g) => g.mastered).map((g) => g.name),
+    notes: notes || '', qs: qs || ''
+  };
+}
+const trend = (a, b) => a == null || b == null ? '<span class="muted">—</span>' : b - a >= 10 ? `<b style="color:var(--ok)">↑ ${a}% → ${b}%</b>` : a - b >= 10 ? `<b style="color:#B03A2E">↓ ${a}% → ${b}%</b>` : `<span>≈ ${a}% → ${b}%</span>`;
+const stOf = (g) => g.mastered ? ['E përvetësuar', 'b-ok'] : g.solo >= 80 ? ['E sigurt', 'b-ok'] : g.solo >= 50 ? ['Në zhvillim', 'b-mid'] : ['Për ushtrim', 'b-low'];
+function weekChart(wk) {
+  if (wk.length < 2) return '';
+  const W = 320, H = 130, bw = Math.min(36, (W - 20) / wk.length - 6);
+  const bars = wk.map((x, i) => { const h = Math.round((x.solo || 0) * 0.9); const xx = 10 + i * ((W - 20) / wk.length); return `<rect x="${xx}" y="${H - 22 - h}" width="${bw}" height="${h}" rx="4" fill="var(--teal)"/><text x="${xx + bw / 2}" y="${H - 26 - h}" font-size="10" text-anchor="middle" fill="var(--ink)">${x.solo ?? ''}%</text><text x="${xx + bw / 2}" y="${H - 8}" font-size="9" text-anchor="middle" fill="var(--muted)">${x.w.slice(8, 10)}.${x.w.slice(5, 7)}</text>`; }).join('');
+  return `<div class="card"><h2>Ecuria javë pas jave</h2><p class="muted small">Përqindja e përgjigjeve pa ndihmë, sipas javës (data = e hëna e javës).</p><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:520px;display:block" role="img" aria-label="Ecuria javore"><line x1="6" x2="${W - 6}" y1="${H - 22}" y2="${H - 22}" stroke="var(--line)"/>${bars}</svg></div>`;
+}
+function vLogoReport(r) {
+  const s = r.summary; const t = s.total; const ch = s.child;
+  const list = (a) => a && a.length ? a.map(esc).join(', ') : '—';
+  const doms = s.domains.map((d) => `<tr><td>${esc(d.name)}</td><td>${d.n}</td><td><b>${d.solo}%</b></td><td>${d.help}%</td><td>${trend(d.h1, d.h2)}</td></tr>`).join('');
+  const games = s.games.map((g) => { const [l, c] = stOf(g); return `<tr><td>${esc(g.name)}${g.parent ? ' <span class="muted small">(vëzhgim i prindit)</span>' : ''}</td><td>${g.n}</td><td>${g.days}</td><td><b>${g.solo}%</b></td><td>${g.help}%</td><td>${g.lvl}</td><td>${trend(g.h1, g.h2)}</td><td><span class="badge ${c}">${l}</span></td></tr>`; }).join('');
+  const help = s.helpLv.map((n, k) => `<tr><td>${HELP[k]}</td><td>${n}</td><td>${pctOf(n, t.trials) ?? 0}%</td></tr>`).join('');
+  const tests = s.testsList.length ? s.testsList.map((x) => `<div class="gamerow"><span class="spacer"><b>${dmy(x.at)}</b> · ${x.items} pyetje<div class="muted small">${x.domains.map((d) => `${esc(d.name)} ${d.pct}%`).join(' · ')}</div></span><span class="badge b-none">${x.total}%</span></div>`).join('') : '<p class="muted small">Nuk u luajt loja e kontrollit në këtë periudhë.</p>';
+  const tasks = s.tasks.length ? s.tasks.map((x) => `<tr><td>${esc(x.title)}</td><td>${dmy(x.week)}</td><td>${x.done} ditë</td></tr>`).join('') : '';
+  const strong = s.games.filter((g) => g.n >= 5 && (g.mastered || g.solo >= 80)).map((g) => g.name);
+  const weak = s.games.filter((g) => g.n >= 5 && !g.mastered && g.solo < 50).map((g) => g.name);
+  return `<div class="report logo stack">
+    <div class="row noprint"><button class="iconbtn" aria-label="Kthehu" data-a="closeReport">${icon('back')}</button><span class="spacer"></span><button class="btn btn-s" style="min-height:44px" data-a="print">Printo / PDF</button></div>
+    <h1>Raport për logopedin</h1>
+    <p class="muted">Hap pas Hapi · periudha <b>${dmy(s.from)} – ${dmy(s.to)}</b> · krijuar më ${dmy(r.created_at)}${s.made_by ? ` nga ${esc(s.made_by)} (${s.made_role === 'therapist' ? 'terapist' : 'prind'})` : ''}</p>
+    <div class="card stack"><h2>Fëmija</h2>
+      <table class="lt"><tr><th>Emri</th><td>${esc(ch.name)}</td></tr><tr><th>Mosha</th><td>${esc(ch.age || '—')}${ch.birth ? ` (lindur ${dmy(ch.birth)})` : ''}</td></tr>
+      <tr><th>Si komunikon</th><td>${list(ch.comm)}</td></tr><tr><th>Çfarë i pëlqen</th><td>${list(ch.likes)}</td></tr><tr><th>Çfarë e motivon</th><td>${list(ch.motiv)}</td></tr></table></div>
+    ${t.trials ? `
+    <div class="card stack"><h2>Përmbledhje</h2>
+      <div class="kpis"><div><b>${t.days}</b><span>ditë me ushtrime</span></div><div><b>${t.sessions}</b><span>seanca loje</span></div><div><b>${t.trials}</b><span>përgjigje gjithsej</span></div><div><b>${t.solo}%</b><span>pa ndihmë</span></div></div>
+      <p>Pa ndihmë: <b>${t.solo}%</b> · me ndihmë: <b>${t.help}%</b> · ende jo / gabim: <b>${t.no}%</b>. Ndryshimi nga gjysma e parë në të dytën e periudhës: ${trend(t.h1, t.h2)}.</p>
+      ${strong.length ? `<p><b>Më të sigurtat:</b> ${strong.map(esc).join(', ')}.</p>` : ''}
+      ${weak.length ? `<p><b>Kanë nevojë për më shumë ushtrim:</b> ${weak.map(esc).join(', ')}.</p>` : ''}
+      ${s.mastered.length ? `<p><b>Të përvetësuara</b> (≥80% pa ndihmë në 3 seancat e fundit): ${s.mastered.map(esc).join(', ')}.</p>` : ''}</div>
+    ${weekChart(s.weekly)}
+    <div class="card stack"><h2>Sipas fushave</h2><div class="tw"><table class="lt"><thead><tr><th>Fusha</th><th>Përgj.</th><th>Pa ndihmë</th><th>Me ndihmë</th><th>Ndryshimi</th></tr></thead><tbody>${doms}</tbody></table></div></div>
+    <div class="card stack"><h2>Sipas lojërave</h2><div class="tw"><table class="lt"><thead><tr><th>Loja</th><th>Përgj.</th><th>Ditë</th><th>Pa ndihmë</th><th>Me ndihmë</th><th>Niveli</th><th>Ndryshimi</th><th>Gjendja</th></tr></thead><tbody>${games}</tbody></table></div></div>
+    <div class="card stack"><h2>Sa ndihmë iu dha</h2><table class="lt"><thead><tr><th>Lloji i ndihmës</th><th>Herë</th><th>Pjesa</th></tr></thead><tbody>${help}</tbody></table></div>`
+    : '<div class="card"><p>Në këtë periudhë nuk ka lojëra të regjistruara.</p></div>'}
+    <div class="card stack"><h2>Loja e kontrollit</h2>${tests}</div>
+    <div class="card stack"><h2>Detyrat e shtëpisë dhe orari</h2>${tasks ? `<table class="lt"><thead><tr><th>Detyra</th><th>Java</th><th>U krye</th></tr></thead><tbody>${tasks}</tbody></table>` : '<p class="muted small">Nuk kishte detyra në këtë periudhë.</p>'}<p class="small">Orari i ditës u përdor <b>${s.schedDays}</b> ditë.</p></div>
+    ${s.notes ? `<div class="card stack"><h2>Vëzhgimet e prindit</h2><p style="white-space:pre-wrap">${esc(s.notes)}</p></div>` : ''}
+    ${s.qs ? `<div class="card stack"><h2>Pyetje për logopedin</h2><p style="white-space:pre-wrap">${esc(s.qs)}</p></div>` : ''}
+    <div class="card stack small"><h2>Si u mblodhën të dhënat</h2>
+      <p>Të dhënat vijnë nga lojërat në app, të luajtura në shtëpi me prindin. Në lojërat në ekran, përgjigja e parë e gabuar shënohet "me ndihmë", sepse app-i pastaj e tregon përgjigjen. Në lojërat "vëzhgim i prindit" (imitimi, të folurit, artikulimi), prindi shënon nëse fëmija e bëri vetë, me ndihmë ose ende jo.</p>
+      <p>Një lojë quhet e përvetësuar kur fëmija arrin të paktën 80% pa ndihmë në 3 seancat e fundit. "Ndryshimi" krahason gjysmën e parë me gjysmën e dytë të periudhës (kur ka të paktën 5 përgjigje në secilën).</p>
+      <p><b>Ky raport nuk është vlerësim i standardizuar dhe as diagnozë.</b> Shërben si informacion shtesë për logopedin, krahas vlerësimit të tij.</p></div>
   </div>`;
 }
 
@@ -638,6 +757,8 @@ const A = {
     S.tokens = Math.max(0, S.tokens - 5); setTimeout(() => { if (S.kid.screen === 'shperblime') { S.kid.picked = null; render(); } }, 6000);
   },
   startTest() { startGame(null, 'test'); },
+  logoForm() { S.view = 'logoform'; render(); },
+  logoBack() { S.view = 'parent'; render(); },
   openReport(id) { const r = S.reports.find((x) => x.id === id); if (r) { S.report = r; S.view = 'report'; render(); window.scrollTo(0, 0); } },
   async closeReport() { S.view = 'parent'; render(); await flush(); await loadChild(); },
   print() { window.print(); },
@@ -811,6 +932,16 @@ document.addEventListener('submit', async (e) => {
     if (k === 'consent') {
       const { error } = await sb.from('consents').insert({ child_id: S.childId, version: C.consentVersion }); if (error) throw error;
       S.hasConsent = true; S.view = 'parent'; render(); return;
+    }
+    if (k === 'logo') {
+      const per = fd.get('per'); let from, to = ymd();
+      if (per === 'x') { from = String(fd.get('from') || ''); to = String(fd.get('to') || ''); if (!from || !to || from > to) return fail('Zgjidhni datat: "Nga" duhet të jetë para "Deri".'); }
+      else from = addDays(to, 1 - Number(per));
+      busy(true); await flush();
+      const summary = await buildLogo(from, to, String(fd.get('notes') || '').trim(), String(fd.get('qs') || '').trim());
+      const rep = { id: uuid(), child_id: S.childId, period_start: from, period_end: to, summary };
+      const { error } = await sb.from('reports').insert(rep); busy(false); if (error) throw error;
+      S.report = { ...rep, created_at: new Date().toISOString() }; S.reports.unshift(S.report); S.view = 'report'; render(); return;
     }
     if (k === 'task') {
       const game = fd.get('game') || null; const g = S.games.find((x) => x.id === game);

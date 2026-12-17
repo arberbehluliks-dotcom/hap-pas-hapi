@@ -163,3 +163,31 @@ dialog::backdrop{background:rgba(30,43,58,.45)}
 .zrec { width: 48px; height: 48px; border-radius: 24px; border: 2px solid #C0392B; background: #fff; color: #C0392B; font-size: 20px; flex: none; cursor: pointer; }
 .zrec.on { background: #C0392B; color: #fff; animation: zpulse 1s infinite; }
 @keyframes zpulse { 50% { box-shadow: 0 0 0 8px rgba(192, 57, 43, .18); } }
+
+/* raporti për logopedin */
+.logodates{gap:10px}
+.lt{width:100%;border-collapse:collapse;font-size:14px}
+.lt th,.lt td{text-align:left;padding:7px 6px;border-bottom:1px solid var(--line);vertical-align:top}
+.lt thead th{font-size:12px;color:var(--muted);text-transform:uppercase;letter-spacing:.02em}
+.lt tr>th:first-child{white-space:nowrap}
+.tw{overflow-x:auto}
+.kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.kpis div{background:var(--teal-l);border-radius:14px;padding:10px;text-align:center}
+.kpis b{display:block;font-size:22px;color:var(--teal)}
+.kpis span{font-size:12px;color:var(--muted);font-weight:700}
+@media (max-width:420px){.kpis{grid-template-columns:repeat(2,1fr)}}
+@media print{.report.logo .card{border:1px solid #ccc}.tw{overflow:visible}.lt{font-size:11px}.report.logo h1{font-size:22px}}
+.logodates{display:none}
+form:has(select[name=per] option[value=x]:checked) .logodates{display:flex}
+.report.logo{min-width:0;max-width:100%}
+.report.logo .card{min-width:0;max-width:100%;overflow:hidden}
+.report.logo p{font-size:15px;font-weight:500;line-height:1.5}
+.report.logo .card h2{font-size:18px}
+.report.logo>p.muted{font-size:14px}
+.tw{max-width:100%;-webkit-overflow-scrolling:touch}
+.tw .lt{min-width:560px}
+@media print{.tw .lt{min-width:0}}
+.report.logo .card{width:100%;box-sizing:border-box}
+.report.logo .gamerow{font-size:15px}
+.report.logo .gamerow b{font-size:15px}
+@media print{#toast{display:none!important}.report.logo svg{max-width:360px!important}}
