@@ -1,0 +1,795 @@
+/* Hap pas Hapi — app-i për prindërit dhe fëmijët */
+{
+const D = window.HPH_DATA;
+const C = window.HPH_CONFIG;
+const I = D.I;
+const $app = document.getElementById('app');
+let sb = null;
+
+/* ---------- ndihmës ---------- */
+const esc = (s) => String(s ?? '').replace(/[&<>"']/g, (c) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const icon = (n, cls = '') => `<svg class="ic ${cls}" viewBox="0 0 48 48" aria-hidden="true"><path d="${I[n] || I.star}"/></svg>`;
+const smile = (cls = '') => `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="11" fill="#F2B33D"/><circle cx="8.5" cy="10" r="1.4" fill="#1E2B3A"/><circle cx="15.5" cy="10" r="1.4" fill="#1E2B3A"/><path d="M7.5 14c2.5 3 6.5 3 9 0" stroke="#1E2B3A" stroke-width="1.6" fill="none" stroke-linecap="round"/></svg>`;
+const pad = (n) => (n < 10 ? '0' : '') + n;
+const ymd = (d = new Date()) => `${d.getFullYear()}-${pad(d.getMonth() + 1)}-${pad(d.getDate())}`;
+const dmy = (s) => { if (!s) return ''; const d = new Date(s); return `${pad(d.getDate())}.${pad(d.getMonth() + 1)}.${d.getFullYear()}`; };
+const weekStart = (d = new Date()) => { const x = new Date(d); const k = (x.getDay() + 6) % 7; x.setDate(x.getDate() - k); return ymd(x); };
+const addDays = (s, n) => { const [y, m, dd] = s.split('-').map(Number); const d = new Date(y, m - 1, dd + n); return ymd(d); };
+const shuffle = (a) => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const pickN = (a, n, not = []) => shuffle(a.filter((x) => !not.includes(x))).slice(0, n);
+const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xxx-yxxx-xxxxxxxxxxxx'.replace(/[xy]/g, (c) => { const r = Math.random() * 16 | 0; return (c === 'x' ? r : (r & 3 | 8)).toString(16); }));
+const ageText = (b) => { if (!b) return ''; const d = new Date(b), n = new Date(); let m = (n.getFullYear() - d.getFullYear()) * 12 + n.getMonth() - d.getMonth(); if (n.getDate() < d.getDate()) m--; return m < 0 ? '' : `${Math.floor(m / 12)} vjeç e ${m % 12} muaj`; };
+const store = { get(k, f) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* pa hapësirë */ } } };
+
+function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3200); }
+
+const ERR = [
+  [/invalid login credentials/i, 'Email-i ose fjalëkalimi nuk është i saktë.'],
+  [/email not confirmed/i, 'Konfirmoni email-in para se të hyni: hapni lidhjen që ju dërguam.'],
+  [/already registered|already been registered/i, 'Ky email ka tashmë llogari. Hyni me fjalëkalimin tuaj.'],
+  [/password should be at least|at least 6/i, 'Fjalëkalimi duhet të ketë të paktën 8 shenja.'],
+  [/rate limit|too many/i, 'Shumë përpjekje. Provoni pas pak minutash.'],
+  [/fetch|network/i, 'Nuk ka lidhje me internetin. Provoni përsëri.']
+];
+const errText = (e) => { const m = (e && (e.message || e.error_description)) || String(e); for (const [r, t] of ERR) if (r.test(m)) return t; return m; };
+
+function speak(t) {
+  if (S.child && S.child.sound_on === false) return false;
+  if (!('speechSynthesis' in window)) return false;
+  const v = speechSynthesis.getVoices().find((x) => /^sq/i.test(x.lang));
+  if (!v) return false;
+  const u = new SpeechSynthesisUtterance(t); u.voice = v; u.lang = v.lang; u.rate = 0.9;
+  speechSynthesis.cancel(); speechSynthesis.speak(u); return true;
+}
+
+/* ---------- gjendja ---------- */
+const S = {
+  view: 'loading', authTab: 'login', authMsg: '', authErr: '', busy: false,
+  user: null, profile: null, children: [], roles: {}, childId: null, child: null,
+  tab: 'ecuria', domains: [], games: [], dp: [], sp: [], reports: [], tokens: 0,
+  sched: [], schedDone: [], week: weekStart(), tasks: [], marks: [], members: [], hasConsent: true,
+  kid: { screen: 'home' }, game: null, report: null, invite: null, aac: []
+};
+const role = () => S.roles[S.childId] || 'parent';
+const isParent = () => role() === 'parent';
+
+/* ---------- kutia e daljes: provat ruhen edhe pa internet ---------- */
+let outbox = store.get('hph-outbox', []);
+let flushing = false;
+function enqueue(t, row) { outbox.push({ t, row }); store.set('hph-outbox', outbox); flush(); }
+async function flush() {
+  if (flushing || !sb || !S.user) return; flushing = true;
+  try {
+    while (outbox.length) {
+      const { t, row } = outbox[0];
+      const { error } = await sb.from(t).insert(row);
+      if (error && (/fetch|network/i.test(error.message) || !navigator.onLine)) break;
+      if (error && !/duplicate key/i.test(error.message)) console.warn('U hodh një rresht që databaza nuk e pranoi:', t, error.message);
+      outbox.shift(); store.set('hph-outbox', outbox);
+    }
+  } finally { flushing = false; }
+}
+addEventListener('online', flush);
+
+/* ---------- nisja ---------- */
+async function boot() {
+  if (!window.supabase || !window.supabase.createClient) { $app.innerHTML = `<div class="boot"><p>Nuk u ngarkua lidhja me databazën. Kontrolloni internetin dhe rifreskoni faqen.</p></div>`; return; }
+  sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  const q = new URLSearchParams(location.search);
+  if (q.get('ftesa')) { sessionStorage.setItem('hph-ftesa', q.get('ftesa')); history.replaceState(null, '', location.pathname + location.hash); }
+  sb.auth.onAuthStateChange((ev, session) => {
+    if (ev === 'PASSWORD_RECOVERY') { S.view = 'newpass'; render(); }
+    if (ev === 'SIGNED_OUT') { Object.assign(S, { user: null, children: [], child: null, childId: null }); S.view = 'auth'; render(); }
+  });
+  const { data } = await sb.auth.getSession();
+  if (data.session) await afterLogin(data.session); else { S.view = 'auth'; render(); }
+}
+
+async function afterLogin(session) {
+  S.user = session.user;
+  const tok = sessionStorage.getItem('hph-ftesa');
+  if (tok) {
+    const { error } = await sb.rpc('accept_invitation', { p_token: tok });
+    sessionStorage.removeItem('hph-ftesa');
+    toast(error ? errText(error) : 'Ftesa u pranua. Tani e shihni fëmijën.');
+  }
+  const [{ data: prof }, { data: doms }, { data: games }] = await Promise.all([
+    sb.from('profiles').select('*').eq('id', S.user.id).maybeSingle(),
+    sb.from('domains').select('*').order('sort'),
+    sb.from('games').select('*').eq('active', true)
+  ]);
+  S.profile = prof; S.domains = doms || []; S.games = games || [];
+  await loadChildren();
+  flush();
+}
+
+async function loadChildren(selectId) {
+  const [{ data: kids, error }, { data: mem }] = await Promise.all([
+    sb.from('children').select('*').order('created_at'),
+    sb.from('child_members').select('child_id,role').eq('user_id', S.user.id)
+  ]);
+  if (error) { toast(errText(error)); }
+  S.children = kids || [];
+  S.roles = Object.fromEntries((mem || []).map((m) => [m.child_id, m.role]));
+  if (!S.children.length) { S.view = S.profile?.role === 'therapist' ? 'waiting' : 'newchild'; render(); return; }
+  const last = selectId || store.get('hph-child', null);
+  S.childId = S.children.some((c) => c.id === last) ? last : S.children[0].id;
+  await loadChild();
+}
+
+async function loadChild() {
+  store.set('hph-child', S.childId);
+  S.child = S.children.find((c) => c.id === S.childId);
+  document.body.classList.toggle('no-anim', S.child.animations_on === false);
+  const id = S.childId, today = ymd();
+  const [dp, sp, rep, tok, sched, log, tasks, cons] = await Promise.all([
+    sb.from('domain_progress').select('*').eq('child_id', id),
+    sb.from('skill_progress').select('*').eq('child_id', id),
+    sb.from('reports').select('id,created_at,period_end,summary').eq('child_id', id).order('created_at', { ascending: false }).limit(12),
+    sb.from('tokens').select('id', { count: 'exact', head: true }).eq('child_id', id).is('redeemed_at', null),
+    sb.from('schedule_items').select('*').eq('child_id', id).eq('active', true).order('sort'),
+    sb.from('schedule_log').select('item_id').eq('child_id', id).eq('day', today),
+    sb.from('tasks').select('*').eq('child_id', id).eq('week_start', S.week).order('created_at'),
+    sb.from('consents').select('id', { count: 'exact', head: true }).eq('child_id', id)
+  ]);
+  S.dp = dp.data || []; S.sp = sp.data || []; S.reports = rep.data || [];
+  S.tokens = tok.count || 0; S.sched = sched.data || []; S.schedDone = (log.data || []).map((x) => x.item_id);
+  S.tasks = tasks.data || [];
+  S.hasConsent = role() !== 'parent' || (cons.count || 0) > 0;
+  const ids = S.tasks.map((t) => t.id);
+  S.marks = ids.length ? ((await sb.from('task_marks').select('*').in('task_id', ids)).data || []) : [];
+  if (S.view !== 'kid') S.view = S.hasConsent ? 'parent' : 'consent';
+  render();
+}
+
+/* ---------- vizatimi ---------- */
+let lastView = '';
+function afterRender() {
+  const g = S.game; if (!g || g.done || S.view !== 'kid') return;
+  const it = g.items[g.idx]; if (!it || g.lock) return;
+  if (it.type === 'gonogo' && !g.tmo) g.tmo = setTimeout(() => onGoNoGo(false), it.ms);
+  if (it.type === 'memory' && it.phase === 'show' && !g.tmo) g.tmo = setTimeout(() => { g.tmo = null; it.phase = 'ask'; render(); speak(it.ask); }, it.ms);
+  if (it.type === 'trace') setupTrace(it);
+}
+function render() {
+  const v = S.view;
+  if (v !== lastView) { lastView = v; window.scrollTo(0, 0); }
+  const html = v === 'auth' ? vAuth() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
+    : v === 'parent' ? vParent() : v === 'kid' ? vKid() : v === 'report' ? vReport()
+    : v === 'waiting' ? `<div class="auth stack"><div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div><div class="card stack"><h2>Ende asnjë fëmijë</h2><p class="muted">Si terapist, i shihni fëmijët kur prindi ju fton. Hapni lidhjen e ftesës që ju dërgoi prindi, pastaj hyni me këtë llogari.</p></div><button class="btn btn-g" data-a="signOut">Dil nga llogaria</button></div>`
+    : `<div class="boot"><p>Po hapet…</p></div>`;
+  $app.innerHTML = html;
+  $app.className = v === 'kid' ? 'kid' : '';
+  const f = $app.querySelector('[autofocus]'); if (f) f.focus();
+  afterRender();
+}
+
+/* hyrja */
+function vAuth() {
+  const login = S.authTab === 'login', reset = S.authTab === 'reset';
+  return `<div class="auth stack">
+    <div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div>
+    <p class="muted">Lojëra, orari i ditës dhe ecuria e fëmijës, në një vend.</p>
+    ${reset ? '' : `<div class="tabs2" role="tablist"><button role="tab" class="${login ? 'on' : ''}" data-a="authTab" data-v="login">Hyr</button><button role="tab" class="${!login ? 'on' : ''}" data-a="authTab" data-v="signup">Hap llogari</button></div>`}
+    <form class="card stack" data-f="${reset ? 'reset' : login ? 'login' : 'signup'}" novalidate>
+      ${reset ? '<h2>Rivendos fjalëkalimin</h2><p class="muted small">Shkruani email-in. Do t\u2019ju dërgojmë një lidhje për fjalëkalim të ri.</p>' : ''}
+      ${!login && !reset ? `<label class="f">Emri juaj<input type="text" name="name" autocomplete="name" required></label>
+        <label class="f">Jam<select name="role"><option value="parent">Prind</option><option value="therapist">Terapist / logoped</option></select></label>` : ''}
+      <label class="f">Email<input type="email" name="email" autocomplete="email" required autofocus></label>
+      ${reset ? '' : `<label class="f">Fjalëkalimi<input type="password" name="password" autocomplete="${login ? 'current-password' : 'new-password'}" minlength="8" required></label>`}
+      ${S.authErr ? `<p class="err">${esc(S.authErr)}</p>` : ''}
+      ${S.authMsg ? `<p class="muted" style="font-weight:800">${esc(S.authMsg)}</p>` : ''}
+      <button class="btn btn-p" ${S.busy ? 'disabled' : ''}>${reset ? 'Dërgo lidhjen' : login ? 'Hyr' : 'Hap llogarinë'}</button>
+      ${login ? '<button type="button" class="btn btn-g" data-a="authTab" data-v="reset">Kam harruar fjalëkalimin</button>' : ''}
+      ${reset ? '<button type="button" class="btn btn-g" data-a="authTab" data-v="login">Kthehu te hyrja</button>' : ''}
+    </form>
+  </div>`;
+}
+function vNewPass() {
+  return `<div class="auth stack"><div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div>
+    <form class="card stack" data-f="newpass"><h2>Fjalëkalimi i ri</h2>
+    <label class="f">Fjalëkalimi i ri<input type="password" name="password" minlength="8" autocomplete="new-password" required autofocus></label>
+    ${S.authErr ? `<p class="err">${esc(S.authErr)}</p>` : ''}
+    <button class="btn btn-p">Ruaje</button></form></div>`;
+}
+
+/* profili i fëmijës */
+const COMM = ['Me fjalë', 'Me gjeste', 'Tregon me gisht', 'Me figura', 'Merr për dore', 'Ende nuk komunikon qartë'];
+const LIKES = ['Kafshët', 'Muzika', 'Puzzle', 'Topat', 'Makinat', 'Librat', 'Lodrat me zë', 'Vizatimi'];
+const MOTIV = ['Lodër', 'Muzikë', 'Pushim', 'Ushqim', 'Video e shkurtër', 'Lojë me prindin'];
+const chips = (name, list, on = []) => `<div class="chips">${list.map((x) => `<label class="pill ${on.includes(x) ? 'on' : ''}"><input type="checkbox" name="${name}" value="${esc(x)}" ${on.includes(x) ? 'checked' : ''}>${esc(x)}</label>`).join('')}</div>`;
+function vChildForm(c) {
+  const first = !c;
+  return `<div class="stack" style="padding:8px 0 24px">
+    ${first ? `<div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div><h1>Le ta njohim fëmijën</h1><p class="muted">Këto të dhëna i përshtatin lojërat. Mund t\u2019i ndryshoni kur të doni.</p>` : ''}
+    <form class="stack" data-f="${first ? 'childNew' : 'childEdit'}">
+      <div class="card stack">
+        <label class="f">Emri i fëmijës<input type="text" name="name" value="${esc(c?.name)}" required ${first ? 'autofocus' : ''}></label>
+        <label class="f">Data e lindjes<input type="date" name="birth" value="${esc(c?.birth_date)}" max="${ymd()}"></label>
+      </div>
+      <div class="card stack"><h2>Si komunikon?</h2>${chips('comm', COMM, c?.communication || [])}</div>
+      <div class="card stack"><h2>Çfarë i pëlqen?</h2>${chips('likes', LIKES, c?.likes || [])}</div>
+      <div class="card stack"><h2>Çfarë e motivon?</h2><p class="muted small">Këto dalin si shpërblime pas 5 fytyrave të qeshura.</p>${chips('motiv', MOTIV, c?.motivators || [])}</div>
+      ${first ? '' : `<div class="card stack"><h2>Ndjeshmëria</h2>
+        <label class="check"><input type="checkbox" name="sound" ${c.sound_on !== false ? 'checked' : ''}>Zëri që lexon udhëzimet</label>
+        <label class="check"><input type="checkbox" name="anim" ${c.animations_on !== false ? 'checked' : ''}>Lëvizjet dhe animacionet</label></div>`}
+      ${first ? `<div class="card stack"><h2>Pëlqimi</h2><label class="check"><input type="checkbox" name="consent" required>${esc(D.CONSENT)}</label></div>` : ''}
+      ${S.authErr ? `<p class="err">${esc(S.authErr)}</p>` : ''}
+      <button class="btn btn-p btn-big" ${S.busy ? 'disabled' : ''}>${first ? 'Vazhdo' : 'Ruaj ndryshimet'}</button>
+      ${first && S.children.length ? '<button type="button" class="btn btn-g" data-a="cancelNew">Anulo</button>' : ''}
+      ${first && !S.children.length ? '<button type="button" class="btn btn-g" data-a="signOut">Dil nga llogaria</button>' : ''}
+    </form></div>`;
+}
+function vConsent() {
+  return `<div class="auth stack"><h1>Pëlqimi për të dhënat</h1>
+    <form class="card stack" data-f="consent"><label class="check"><input type="checkbox" name="consent" required>${esc(D.CONSENT)}</label>
+    <button class="btn btn-p">Pranoj</button></form></div>`;
+}
+
+/* ---- pjesa e prindit ---- */
+function statusOf(pct) {
+  if (pct == null) return ['Pa të dhëna', 'b-none'];
+  return pct >= 80 ? ['E sigurt', 'b-ok'] : pct >= 50 ? ['Në zhvillim', 'b-mid'] : ['Për ushtrim', 'b-low'];
+}
+function vParent() {
+  const c = S.child;
+  const sel = S.children.length > 1 || isParent()
+    ? `<select aria-label="Zgjidh fëmijën" data-ch="child">${S.children.map((k) => `<option value="${k.id}" ${k.id === S.childId ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}${S.profile?.role !== 'therapist' ? '<option value="__new">+ Shto fëmijë</option>' : ''}</select>` : `<h2>${esc(c.name)}</h2>`;
+  const body = S.tab === 'ecuria' ? tEcuria() : S.tab === 'detyrat' ? tDetyrat() : tProfili();
+  return `<div class="top">${sel}<span class="spacer"></span><button class="btn btn-p" style="min-height:44px;font-size:16px" data-a="kidMode">${icon('face')} Fëmija</button></div>
+    <div class="content">${body}</div>
+    <nav class="tabbar">${[['ecuria', 'Ecuria', 'chart'], ['detyrat', 'Detyrat', 'list'], ['profili', 'Profili', 'user']].map(([k, l, i]) => `<button class="${S.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${icon(i)}${l}</button>`).join('')}</nav>`;
+}
+function tEcuria() {
+  const c = S.child;
+  const spBy = Object.fromEntries(S.sp.map((x) => [x.game_id, x]));
+  const doms = S.domains.map((d) => {
+    const st = D.DOMAIN_STYLE[d.id] || { i: 'star', c: '#1F7A80', t: '#E3F1F1' };
+    const row = S.dp.find((x) => x.domain_id === d.id);
+    const pct = row ? Number(row.avg_pct) : null;
+    const [lab, cls] = statusOf(pct);
+    const total = S.games.filter((g) => g.domain_id === d.id).length;
+    return `<div class="card dom"><div class="row"><div class="dom-ic" style="background:${st.t};color:${st.c}">${icon(st.i)}</div>
+      <div class="spacer"><b>${esc(d.name)}</b><div class="muted small">${row ? `${row.games_mastered} nga ${total} lojëra të përvetësuara` : 'Ende pa lojëra'}</div></div>
+      <span class="badge ${cls}">${lab}</span></div>
+      <div class="bar"><i style="width:${pct == null ? 0 : Math.max(4, pct)}%;background:${st.c}"></i></div></div>`;
+  }).join('');
+  const games = S.games.slice().sort((a, b) => (S.domains.findIndex((d) => d.id === a.domain_id) - S.domains.findIndex((d) => d.id === b.domain_id))).map((g) => {
+    const p = spBy[g.id]; const playable = !!GEN[g.id];
+    const b = !playable ? ['Së shpejti', 'b-none'] : p ? (p.mastered ? ['E përvetësuar', 'b-ok'] : [`${p.recent_pct ?? 0}%`, Number(p.recent_pct) >= 50 ? 'b-mid' : 'b-low']) : ['Pa filluar', 'b-none'];
+    return `<div class="gamerow"><span class="spacer">${esc(g.name)}${g.parent_scored ? ' <span class="muted small">· me prindin</span>' : ''}</span><span class="badge ${b[1]}">${b[0]}</span></div>`;
+  }).join('');
+  const reps = S.reports.length ? S.reports.map((r) => `<button class="gamerow" style="width:100%;background:none;border-left:0;border-right:0;border-bottom:0;text-align:left;padding:10px 0" data-a="openReport" data-v="${r.id}"><span class="spacer"><b>Loja e kontrollit</b> · ${dmy(r.created_at)}</span><span class="badge b-none">${esc(r.summary?.total_pct ?? '')}%</span>${icon('next')}</button>`).join('') : '<p class="muted small">Ende asnjë raport. Luani lojën e kontrollit për të parin.</p>';
+  return `<div class="card row"><div class="dom-ic" style="background:var(--teal-l);color:var(--teal)">${icon('face')}</div><div class="spacer"><b style="font-size:19px">${esc(c.name)}</b><div class="muted small">${esc(ageText(c.birth_date))}${role() === 'therapist' ? ' · ju jeni terapist' : ''}</div></div><span class="badge b-mid">${smile('ic')} ${S.tokens}</span></div>
+    <button class="cta" data-a="startTest">${icon('test')}<span class="spacer"><b style="font-size:18px">Loja e kontrollit</b><br><span class="small" style="opacity:.9">${testItems().length} lojëra · rreth 12 minuta · raport në fund</span></span>${icon('next')}</button>
+    <h2 style="margin-top:6px">Ecuria sipas fushave</h2>
+    <p class="muted small">Një lojë quhet e përvetësuar kur fëmija arrin të paktën 80% pa ndihmë në 3 seancat e fundit.</p>
+    ${doms}
+    <div class="card"><h2 style="margin-bottom:6px">Lojërat</h2>${games}</div>
+    <div class="card"><h2 style="margin-bottom:6px">Raportet</h2>${reps}</div>`;
+}
+function tDetyrat() {
+  const days = ['H', 'M', 'M', 'E', 'P', 'Sh', 'D'], full = ['E hënë', 'E martë', 'E mërkurë', 'E enjte', 'E premte', 'E shtunë', 'E diel'];
+  const today = ymd();
+  const list = S.tasks.map((t) => {
+    const on = days.map((_, n) => S.marks.some((m) => m.task_id === t.id && m.day === addDays(S.week, n)));
+    return `<div class="card stack"><div class="row"><div class="dom-ic" style="background:var(--sun-l);color:var(--sun-d)">${icon(gameIcon(t.game_id))}</div>
+      <div class="spacer"><b>${esc(t.title)}</b><div class="muted small">${esc(t.frequency || '')}</div></div><b style="color:var(--teal)">${on.filter(Boolean).length}/7</b>
+      ${isParent() ? `<button class="iconbtn" style="width:40px;height:40px;font-size:18px;box-shadow:none" aria-label="Fshi detyrën" data-a="delTask" data-v="${t.id}">${icon('no')}</button>` : ''}</div>
+      <div class="days">${days.map((d, n) => { const day = addDays(S.week, n); return `<button class="day ${on[n] ? 'on' : ''} ${day === today ? 'today' : ''}" aria-label="${full[n]}" aria-pressed="${on[n]}" data-a="mark" data-v="${t.id}|${day}">${d}</button>`; }).join('')}</div></div>`;
+  }).join('');
+  const opts = S.games.filter((g) => GEN[g.id]).map((g) => `<option value="${g.id}">${esc(g.name)}</option>`).join('');
+  return `<div class="row"><button class="iconbtn" aria-label="Java e kaluar" data-a="week" data-v="-7">${icon('back')}</button><div class="spacer" style="text-align:center"><b>Java ${dmy(S.week)} – ${dmy(addDays(S.week, 6))}</b></div><button class="iconbtn" aria-label="Java tjetër" data-a="week" data-v="7">${icon('next')}</button></div>
+    ${list || '<div class="card"><p class="muted">Asnjë detyrë këtë javë. Shtoni një më poshtë.</p></div>'}
+    <form class="card stack" data-f="task"><h2>Shto detyrë</h2>
+      <label class="f">Loja ose aftësia<select name="game"><option value="">— Detyrë e lirë —</option>${opts}</select></label>
+      <label class="f">Titulli<input type="text" name="title" placeholder="p.sh. Larja e duarve para ngrënies"></label>
+      <label class="f">Sa shpesh<input type="text" name="freq" placeholder="p.sh. Një herë në ditë"></label>
+      <button class="btn btn-s">Shto</button></form>`;
+}
+function tProfili() {
+  const c = S.child;
+  if (!isParent()) {
+    return `<div class="card stack"><h2>${esc(c.name)}</h2><p class="muted">Jeni lidhur si terapist. Ndryshimet e profilit i bën prindi.</p></div>
+      <button class="btn btn-s" data-a="export">Shkarko të dhënat (JSON)</button>
+      <button class="btn btn-g" data-a="leave">Hiqu nga ky fëmijë</button>
+      <button class="btn btn-g" data-a="signOut">Dil nga llogaria</button>`;
+  }
+  const inv = S.invite ? `<div class="stack"><p class="small"><b>Lidhja e ftesës</b> (vlen 14 ditë). Dërgojeni vetë te personi:</p><div class="linkbox">${esc(S.invite)}</div><button type="button" class="btn btn-s" data-a="copyInvite">Kopjo lidhjen</button></div>` : '';
+  const mem = S.members.length ? S.members.map((m) => `<div class="gamerow"><span class="spacer">${esc(m.full_name || m.email || 'Përdorues')}${m.id === S.user.id ? ' (ju)' : ''}</span><span class="badge b-none">${m.role === 'therapist' ? 'Terapist' : 'Prind'}</span></div>`).join('') : '<p class="muted small">Po ngarkohet…</p>';
+  return `${vChildForm(c)}
+    <div class="card stack"><h2>Kush e sheh këtë fëmijë</h2>${mem}</div>
+    <form class="card stack" data-f="invite"><h2>Fto terapistin ose prindin tjetër</h2>
+      <label class="f">Email-i i tij/saj<input type="email" name="email" required></label>
+      <label class="f">Roli<select name="role"><option value="therapist">Terapist / logoped</option><option value="parent">Prind</option></select></label>
+      <button class="btn btn-s">Krijo ftesën</button>${inv}</form>
+    <div class="card stack"><h2>Të dhënat tuaja</h2><p class="muted small">Të dhënat ruhen në databazën e Hap pas Hapi në BE. Mund t\u2019i shkarkoni kur t\u2019ju duhen.</p>
+      <button class="btn btn-s" data-a="export">Shkarko të gjitha të dhënat (JSON)</button>
+      <button class="btn btn-s" data-a="exportCsv">Shkarko rezultatet e lojërave (CSV)</button>
+      <button class="btn btn-d" data-a="delChild">Fshi fëmijën dhe të gjitha të dhënat e tij</button></div>
+    <button class="btn btn-g" data-a="signOut">Dil nga llogaria</button>`;
+}
+function gameIcon(gid) { const g = S.games.find((x) => x.id === gid); return g ? (D.DOMAIN_STYLE[g.domain_id] || {}).i || 'star' : 'check'; }
+
+/* ---- raporti ---- */
+function vReport() {
+  const r = S.report; const s = r.summary || {};
+  const doms = (s.domains || []).map((d) => {
+    const st = D.DOMAIN_STYLE[d.id] || {}; const [lab, cls] = statusOf(d.pct);
+    return `<div class="card dom"><div class="row"><div class="dom-ic" style="background:${st.t};color:${st.c}">${icon(st.i)}</div><b class="spacer">${esc(d.name)}</b><span class="badge ${cls}">${lab}</span></div>
+      <div class="bar"><i style="width:${Math.max(4, d.pct)}%;background:${st.c}"></i></div><span class="muted small">${d.pct}% · ${d.n} lojëra</span></div>`;
+  }).join('');
+  const weak = (s.domains || []).filter((d) => d.pct < 80);
+  const tips = (weak.length ? weak : []).map((d) => `<li>${esc(d.name)}: ${esc(D.PRACTICE_TIP[d.id] || '')}</li>`).join('') || '<li>Vazhdoni me lojërat e përditshme: sot shkoi shumë mirë.</li>';
+  return `<div class="report stack">
+    <div class="row noprint"><button class="iconbtn" aria-label="Kthehu" data-a="closeReport">${icon('back')}</button><span class="spacer"></span><button class="btn btn-s" style="min-height:44px" data-a="print">Printo / PDF</button></div>
+    <div class="row"><h1 class="spacer">Raporti i lojës së kontrollit</h1></div>
+    <p class="muted"><b>${esc(S.child.name)}</b>${S.child.birth_date ? ' · ' + esc(ageText(S.child.birth_date)) : ''} · ${dmy(r.created_at)}</p>
+    <div class="card row"><div style="width:84px;height:84px;border-radius:42px;background:var(--teal-l);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;flex:none">${s.total_pct}%</div>
+      <div><b style="font-size:18px">${s.total_pct >= 80 ? 'Shumë mirë sot!' : s.total_pct >= 50 ? 'Po përparon' : 'Ka fusha për ushtrim'}</b><div class="muted small">${s.items} lojëra · "Me ndihmë" llogaritet gjysmë pike</div></div></div>
+    ${doms}
+    <div class="card"><h2>Çfarë të ushtrojmë këtë javë</h2><ul style="margin:8px 0 0;padding-left:20px">${tips}</ul></div>
+    <p class="muted small">Ky raport tregon çfarë bëri fëmija gjatë lojës. Nuk është diagnozë. Për një vlerësim të plotë ndajeni me logopedin.</p>
+  </div>`;
+}
+
+/* ---- pjesa e fëmijës ---- */
+function kidTop(title, back = 'home') {
+  return `<div class="kid-top"><button class="iconbtn" aria-label="Kthehu" data-a="kid" data-v="${back}">${icon('back')}</button><h1 class="spacer" style="font-size:25px">${esc(title)}</h1><div class="tokpill">${smile('ic')} ${Math.min(S.tokens, 99)}</div></div>`;
+}
+function nowItem() { return S.sched.find((x) => !S.schedDone.includes(x.id)); }
+function vKid() {
+  const k = S.kid;
+  if (S.game) return vGame();
+  if (k.screen === 'orari') {
+    const now = nowItem();
+    return kidTop('Orari i ditës') + `<div class="stack">${S.sched.map((x) => { const done = S.schedDone.includes(x.id); return `<button class="sched ${done ? 'done' : ''} ${now && now.id === x.id ? 'now' : ''}" data-a="sched" data-v="${x.id}" aria-pressed="${done}"><span class="sq">${icon(x.icon)}</span><span class="spacer">${now && now.id === x.id ? '<span class="small" style="color:var(--teal);display:block">TANI</span>' : ''}${esc(x.label)}</span><span class="tick">${done ? icon('check') : ''}</span></button>`; }).join('') || '<p class="muted">Orari është bosh.</p>'}</div>`;
+  }
+  if (k.screen === 'hapat') {
+    return kidTop('Hapat') + `<div class="grid2">${Object.entries(D.SEQS).map(([id, s]) => `<button class="tile" style="background:#fff;height:200px" data-a="seq" data-v="${id}"><span class="circ" style="background:var(--sun-l);color:var(--sun-d)">${icon(s.i)}</span>${esc(s.title)}<span class="muted small">${s.steps.length} hapa</span></button>`).join('')}</div>`;
+  }
+  if (k.screen === 'seq') {
+    const s = D.SEQS[k.seq]; const st = s.steps[k.step];
+    if (k.step >= s.steps.length) return kidTop(s.title, 'hapat') + celebrate('Fitove një fytyrë të qeshur', 'hapat');
+    return kidTop(s.title, 'hapat') + `<div class="stack" style="flex:1;align-items:stretch;text-align:center">
+      <div class="stepdots">${s.steps.map((_, n) => `<i class="${n <= k.step ? 'on' : ''}"></i>`).join('')}</div>
+      <span class="muted" style="font-weight:800">Hapi ${k.step + 1} nga ${s.steps.length}</span>
+      <div class="bigpic">${icon(st[1])}</div>
+      <p style="font-size:34px;font-weight:900">${esc(st[0])}</p>
+      <div class="row" style="margin-top:auto">${k.step > 0 ? `<button class="btn btn-s btn-big" style="flex:1" data-a="seqPrev">Prapa</button>` : ''}<button class="btn btn-p btn-big" style="flex:2" data-a="seqNext">${k.step === s.steps.length - 1 ? 'Mbarova' : 'Tjetri'}</button></div></div>`;
+  }
+  if (k.screen === 'lojera') {
+    const list = S.games.filter((g) => GEN[g.id]).sort((a, b) => S.domains.findIndex((d) => d.id === a.domain_id) - S.domains.findIndex((d) => d.id === b.domain_id));
+    return kidTop('Lojërat') + `<div class="grid2">${list.map((g) => { const st = D.DOMAIN_STYLE[g.domain_id]; return `<button class="tile" style="background:${st.t};height:170px;font-size:18px;padding:8px" data-a="play" data-v="${g.id}"><span class="circ" style="color:${st.c};width:68px;height:68px;font-size:40px">${icon(st.i)}</span>${esc(g.name)}${g.parent_scored ? '<span class="small muted">me prindin</span>' : ''}</button>`; }).join('')}</div>`;
+  }
+  if (k.screen === 'aac') {
+    return kidTop('Fol me figura') + `<div class="stack"><div class="strip" aria-live="polite">${S.aac.map((w) => `<span>${esc(w)}</span>`).join(' ') || '<span class="muted small">Prek figurat</span>'}</div>
+      <div class="row"><button class="btn btn-p" style="flex:2" data-a="aacSay">${icon('speaker')} Fol</button><button class="btn btn-g" style="flex:1" data-a="aacClear">Fshi</button></div>
+      <div class="aac">${D.AAC.map((x, n) => `<button data-a="aac" data-v="${n}">${icon(x.i)}${esc(x.t)}</button>`).join('')}</div></div>`;
+  }
+  if (k.screen === 'shperblime') {
+    const full = S.tokens >= 5, rewards = (S.child.motivators && S.child.motivators.length ? S.child.motivators : ['Lodër', 'Muzikë', 'Pushim']);
+    const ri = { 'Lodër': 'blocks', 'Muzikë': 'music', 'Pushim': 'sofa', 'Ushqim': 'apple', 'Video e shkurtër': 'speaker', 'Lojë me prindin': 'hands' };
+    return kidTop('Shpërblimet') + `<div class="stack" style="align-items:center;text-align:center">
+      <div class="slots" style="width:100%">${[0, 1, 2, 3, 4].map((n) => n < S.tokens ? smile('slotf') : '<div class="slot"></div>').join('')}</div>
+      ${k.picked ? `<p class="muted" style="font-weight:800">Tani është koha për</p><p style="font-size:40px;font-weight:900;color:var(--teal)">${esc(k.picked)}</p>`
+        : full ? `<p style="font-size:28px;font-weight:900">Zgjidh shpërblimin!</p><div class="stack" style="width:100%">${rewards.map((r) => `<button class="sched" data-a="reward" data-v="${esc(r)}"><span class="sq" style="background:var(--sun-l);color:var(--sun-d)">${icon(ri[r] || 'star')}</span>${esc(r)}</button>`).join('')}</div>`
+        : `<p style="font-size:24px;font-weight:900">${5 - S.tokens === 1 ? 'Edhe 1 fytyrë' : `Edhe ${5 - S.tokens} fytyra`} për shpërblimin</p><p class="muted">Fytyrat fitohen me orarin, hapat dhe lojërat.</p>`}</div>`;
+  }
+  // kreu
+  const now = nowItem();
+  const tiles = [['orari', 'Orari', 'calendar', 'var(--teal-l)', 'var(--teal)'], ['hapat', 'Hapat', 'steps', 'var(--sun-l)', 'var(--sun-d)'], ['lojera', 'Lojërat', 'cards', 'var(--blue-l)', 'var(--blue)'], ['shperblime', 'Shpërblimet', 'star', 'var(--pink-l)', 'var(--pink)']];
+  return `<div class="kid-top"><h1 class="spacer">Përshëndetje${S.child.name ? ', ' + esc(S.child.name) : ''}!</h1>
+      <button class="btn btn-g gate" style="min-height:44px;font-size:15px" data-gate="1" aria-label="Për prindin: mbaje shtypur 3 sekonda">${icon('lock')} Prindi<i></i></button></div>
+    <div class="stack">
+    ${now ? `<button class="now" data-a="kid" data-v="orari"><span class="sq">${icon(now.icon)}</span><span><span class="small" style="color:var(--teal);font-weight:900;display:block">TANI</span><b style="font-size:24px">${esc(now.label)}</b></span></button>` : ''}
+    <div class="grid2 grid4">${tiles.map(([s, l, i, bg, fg]) => `<button class="tile" style="background:${bg}" data-a="kid" data-v="${s}"><span class="circ" style="color:${fg}">${icon(i)}</span>${l}</button>`).join('')}</div>
+    <button class="tile" style="background:#fff;height:96px;flex-direction:row;font-size:20px" data-a="kid" data-v="aac"><span class="circ" style="width:60px;height:60px;font-size:34px;background:var(--pink-l);color:var(--pink)">${icon('talkBoard')}</span>Fol me figura</button>
+    <div class="card"><p class="muted small" style="font-weight:800;margin-bottom:8px">Fytyrat e mia</p><div class="row" style="justify-content:space-between">${[0, 1, 2, 3, 4].map((n) => n < S.tokens ? smile('slotf') : '<div class="slot"></div>').join('')}</div></div>
+    </div>`;
+}
+function celebrate(text, back) {
+  return `<div class="celebrate">${smile('smile')}<p style="font-size:40px;font-weight:900">Bravo!</p><p class="muted" style="font-size:20px;font-weight:700">${esc(text)}</p><button class="btn btn-p btn-big" data-a="kid" data-v="${back}">Vazhdo</button></div>`;
+}
+
+/* ---------- lojërat ---------- */
+const levelOf = (gid) => { const p = S.sp.find((x) => x.game_id === gid); const v = p ? Number(p.recent_pct) : null; return v == null || v < 50 ? 1 : v < 80 ? 2 : 3; };
+const O = (o) => ({ key: o.id || o.key, i: o.i, label: o.n || o.label });
+const pickItem = (game, dom, prompt, opts, ans, extra = {}) => ({ type: 'pick', game, dom, prompt, opts: extra.noShuffle ? opts : shuffle(opts), ans, ...extra });
+const parentItem = (game, dom, prompt, i, hint) => ({ type: 'parent', game, dom, prompt, i, hint });
+const GEN = {
+  'me-trego': (lvl, n = 6) => pickN(D.OBJ, n).map((t) => pickItem('me-trego', 'kuptimi', `Më trego ${t.acc}`, [O(t), ...pickN(D.OBJ, lvl, [t]).map(O)], t.id)),
+  'pjeset-trupit': (lvl, n = 6) => Array.from({ length: n }, () => { const t = pickN(D.BODY, 1)[0]; return pickItem('pjeset-trupit', 'kuptimi', `Më trego ${t.acc}`, [O(t), ...pickN(D.BODY, lvl, [t]).map(O)], t.id); }),
+  'madh-vogel': (lvl, n = 6) => Array.from({ length: n }, (_, k) => {
+    const v = k % 3, flip = Math.random() < 0.5;
+    if (v === 0) return pickItem('madh-vogel', 'konceptet', flip ? 'Cili top është i madh?' : 'Cili top është i vogël?', [{ key: 'big', i: 'ball', label: 'Top i madh' }, { key: 'small', i: 'ball', label: 'Top i vogël', sm: true }], flip ? 'big' : 'small');
+    if (v === 1) return pickItem('madh-vogel', 'konceptet', flip ? 'Ku është topi brenda kutisë?' : 'Ku është topi jashtë kutisë?', [{ key: 'in', i: 'boxIn', label: 'Brenda' }, { key: 'out', i: 'boxOut', label: 'Jashtë' }], flip ? 'in' : 'out');
+    return pickItem('madh-vogel', 'konceptet', flip ? 'Cila gotë është plot?' : 'Cila gotë është bosh?', [{ key: 'full', i: 'cupFull', label: 'Plot' }, { key: 'empty', i: 'cup', label: 'Bosh' }], flip ? 'full' : 'empty');
+  }),
+  'pak-shume': (lvl, n = 6) => Array.from({ length: n }, () => {
+    const a = 1 + Math.floor(Math.random() * 5); let b = a; while (b === a) b = 1 + Math.floor(Math.random() * 5);
+    const more = Math.random() < 0.5;
+    return pickItem('pak-shume', 'konceptet', more ? 'Ku ka më shumë mollë?' : 'Ku ka më pak mollë?', [{ key: 'a', count: a, label: `${a} mollë` }, { key: 'b', count: b, label: `${b} mollë` }], (more ? a > b : a < b) ? 'a' : 'b');
+  }),
+  'loja-motit': (lvl, n = 6) => pickN(D.OBJ.filter((o) => o.weather), n).map((t) => pickItem('loja-motit', 'kategorite', `${t.n}: kur e përdorim?`, [{ key: 'sun', i: 'sun', label: 'Me diell' }, { key: 'rain', i: 'rain', label: 'Me shi' }], t.weather, { show: { i: t.i, label: t.n } })),
+  'cka-nuk-shkon': (lvl, n = 5) => Array.from({ length: n }, () => {
+    const cats = ['ushqim', 'veshje', 'lodra']; const c = pickN(cats, 1)[0];
+    const same = pickN(D.OBJ.filter((o) => o.cat === c), 3); const odd = pickN(D.OBJ.filter((o) => o.cat !== c && o.cat !== 'shtepia'), 1)[0];
+    return pickItem('cka-nuk-shkon', 'kategorite', 'Cila nuk shkon me të tjerat?', [...same.map(O), O(odd)], odd.id);
+  }),
+  'radhit-hapat': (lvl, n = 3) => pickN(Object.keys(D.SEQS), n).map((id) => {
+    const s = D.SEQS[id]; const k = lvl >= 2 ? 4 : 3; const steps = s.steps.slice(0, k).map(([t, i], j) => ({ key: 'k' + j, i, label: t }));
+    return { type: 'order', game: 'radhit-hapat', dom: 'kategorite', prompt: `${s.title}: çka bëjmë së pari?`, steps, opts: shuffle(steps), chosen: [] };
+  }),
+  'si-ndihet': (lvl, n = 6) => Array.from({ length: n }, () => { const t = pickN(D.FEEL, 1)[0]; return pickItem('si-ndihet', 'emocionet', t.q, [O(t), ...pickN(D.FEEL, lvl, [t]).map(O)], t.id); }),
+  'bej-si-une': (lvl, n = 4) => pickN(D.ACTIONS, n).map((a) => parentItem('bej-si-une', 'imitimi', `Bëj si unë: ${a.t}`, a.i, 'Bëjeni ju së pari. A e përsëriti fëmija?')),
+  'imitim-objekte': (lvl, n = 4) => pickN(D.OBJ_ACTIONS, n).map((a) => parentItem('imitim-objekte', 'imitimi', a.t, a.i, 'Bëjeni ju me sendin e vërtetë, pastaj jepjani fëmijës. A e bëri njësoj?')),
+  'zerat-kafsheve': (lvl, n = 4) => pickN(D.ANIMALS, n).map((a) => parentItem('zerat-kafsheve', 'imitimi', a.t, a.i, 'Bëni zërin ju së pari. A e përsëriti fëmija?')),
+  'emerto': (lvl, n = 5) => pickN(D.OBJ, n).map((o) => parentItem('emerto', 'folurit', 'Si quhet kjo?', o.i, `A e tha fëmija "${o.n.toLowerCase()}"? Pranohet edhe fjala e tij për këtë send.`)),
+  'ploteso-fjaline': (lvl, n = 4) => pickN(D.STEMS, n).map((s) => parentItem('ploteso-fjaline', 'folurit', s.t, s.i, `Përgjigja: ${s.a}. A e plotësoi fëmija?`)),
+  'ciftet-fjaleve': (lvl, n = 3) => pickN(D.PAIRS, n).map((p) => parentItem('ciftet-fjaleve', 'artikulimi', p.t, 'mouthSound', `Thoni të dy fjalët ngadalë (${p.note}). A i tha fëmija qartë dhe ndryshe nga njëra-tjetra?`)),
+  'kerko-me-figure': (lvl, n = 3) => Array.from({ length: n }, () => parentItem('kerko-me-figure', 'aac', 'Kërko me figurë', 'talkBoard', 'Vendoseni lodrën e preferuar larg, por në sy. A e kërkoi fëmija me figurë, me gjest ose me fjalë?'))
+};
+/* lojërat e reja */
+Object.assign(GEN, {
+  'rendit-dy-here': () => {
+    const T = [{ key: 'A', i: 'star', color: '#C0392B', label: 'Yll i kuq' }, { key: 'B', i: 'ball', color: '#2E5FA8', label: 'Top i kaltër' }];
+    const cards = [{ i: 'ball', color: '#C0392B', col: 'A', shp: 'B', label: 'Top i kuq' }, { i: 'star', color: '#2E5FA8', col: 'B', shp: 'A', label: 'Yll i kaltër' }];
+    const seq = (rule, n) => Array.from({ length: n }, () => { const c = pickN(cards, 1)[0]; return { type: 'pick', game: 'rendit-dy-here', dom: 'ekzekutive', prompt: rule === 'col' ? 'Sipas NGJYRËS: ku shkon kjo kartë?' : 'Tani sipas FORMËS: ku shkon kjo kartë?', opts: T, ans: c[rule], show: { i: c.i, color: c.color, label: c.label } }; });
+    return [...seq('col', 4), ...seq('shp', 4)];
+  },
+  'bej-te-kunderten': () => D.OPPOSITE.map(([t, i]) => parentItem('bej-te-kunderten', 'ekzekutive', t, i, 'Jepni urdhrin pa e bërë vetë lëvizjen. A bëri fëmija të kundërtën?')),
+  'prit-sinjalin': (lvl, n = 10) => shuffle(Array.from({ length: n }, (_, k) => ({ type: 'gonogo', game: 'prit-sinjalin', dom: 'ekzekutive', prompt: 'Prek vetëm kur del DIELLI!', go: k < Math.round(n * 0.7), ms: lvl >= 3 ? 1600 : lvl === 2 ? 2000 : 2500 }))),
+  'rrokjet': (lvl, n = 6) => pickN(D.SYLL, n).map(([w, s, i]) => pickItem('rrokjet', 'fonologjia', `Duartrokit: ${w}. Sa herë?`, Array.from({ length: Math.max(lvl >= 2 ? 4 : 3, s) }, (_, k) => ({ key: String(k + 1), txt: String(k + 1), label: (k + 1) + ' herë' })), String(s), { show: { i, label: w, txt: w }, noShuffle: true })),
+  'rimat': (lvl, n = 5) => pickN(D.RHYMES, n).map(([w, r, no]) => pickItem('rimat', 'fonologjia', `Cila tingëllon si "${w}" në fund?`, [{ key: r, txt: r, label: r }, ...no.slice(0, lvl >= 2 ? 2 : 1).map((x) => ({ key: x, txt: x, label: x }))], r, { show: { txt: w, label: w } })),
+  'tingulli-pare': (lvl, n = 6) => {
+    const ids = Object.keys(D.FIRST); const obj = (id) => D.OBJ.find((o) => o.id === id);
+    return Array.from({ length: n }, () => {
+      const ref = obj(pickN(ids, 1)[0]); const s = D.FIRST[ref.id];
+      const same = ids.filter((x) => x !== ref.id && D.FIRST[x] === s); if (!same.length) return null;
+      const t = obj(pickN(same, 1)[0]); const other = pickN(ids.filter((x) => D.FIRST[x] !== s), lvl).map(obj);
+      return pickItem('tingulli-pare', 'fonologjia', `Cila fillon si "${ref.n.toLowerCase()}"?`, [O(t), ...other.map(O)], t.id, { show: { i: ref.i, label: ref.n } });
+    }).filter(Boolean);
+  },
+  'ku-po-shikon': (lvl, n = 6) => Array.from({ length: n }, () => {
+    const k = lvl >= 2 ? 4 : 2; const opts = pickN(D.OBJ, k).map(O); const a = Math.floor(Math.random() * k);
+    const ang = k === 2 ? [180, 0][a] : [-135, -45, 135, 45][a];
+    return pickItem('ku-po-shikon', 'vemendja', 'Shiko ku tregon shigjeta. Prek atë!', opts, opts[a].key, { noShuffle: true, arrow: ang });
+  }),
+  'tregoja-mamit': () => [['Kur sheh diçka interesante, a ta tregon me gisht dhe pastaj të shikon?', 'point'], ['Kur i tregon ti diçka me gisht, a e shikon atë që tregon?', 'eye'], ['A ta sjell një lodër vetëm që ta shohësh?', 'ball']].map(([t, i]) => parentItem('tregoja-mamit', 'vemendja', t, i, 'Provojeni tani ose mendoni për ditët e fundit.')),
+  'perserit': () => D.WORD_LISTS.map((w) => parentItem('perserit', 'kujtesa', `Thuaji pas meje: ${w.join(', ')}`, 'memory', `Thoni ${w.length} fjalët ngadalë, një herë. A i përsëriti të gjitha me radhë?`)),
+  'cfare-u-zhduk': (lvl, n = 5) => Array.from({ length: n }, () => {
+    const k = lvl >= 2 ? 4 : 3; const shown = pickN(D.OBJ, k); const gone = pickN(shown, 1)[0];
+    const extra = pickN(D.OBJ, lvl >= 3 ? 2 : 1, shown);
+    return { type: 'memory', game: 'cfare-u-zhduk', dom: 'kujtesa', prompt: 'Mbaji mend këto sende!', ask: 'Cili send u zhduk?', shown: shown.map(O), left: shown.filter((x) => x !== gone).map(O), opts: shuffle([O(gone), ...extra.map(O)]), ans: gone.id, phase: 'show', ms: lvl >= 3 ? 2500 : 3500 };
+  }),
+  'ndiq-vijen': (lvl) => [
+    'M40 150 L260 150', 'M40 230 C100 60 200 60 260 230', 'M30 200 L90 100 L150 200 L210 100 L270 200', 'M150 60 a90 90 0 1 1 -0.1 0'
+  ].slice(0, lvl >= 2 ? 4 : 3).map((d) => ({ type: 'trace', game: 'ndiq-vijen', dom: 'motorika', prompt: 'Ndiq vijën me gisht, nga pika e gjelbër!', d })),
+  'trego-historine': () => Object.values(D.SEQS).slice(0, 3).map((s) => ({ ...parentItem('trego-historine', 'tregimi', `Trego: ${s.title}`, s.i, 'Tregojini fëmijës fotot dhe pyesni: çka ndodhi së pari, pastaj, në fund? A e tregoi me radhë?'), steps: s.steps.slice(0, 3) }))
+});
+function testItems() {
+  const one = (g, n, lvl = 2) => GEN[g](lvl, n);
+  return [...one('me-trego', 2), ...one('pjeset-trupit', 1), ...one('madh-vogel', 2), ...one('pak-shume', 1), ...one('cka-nuk-shkon', 1), ...one('loja-motit', 1), ...one('radhit-hapat', 1, 1), ...one('si-ndihet', 1), ...one('emerto', 2), ...one('bej-si-une', 2), ...one('ciftet-fjaleve', 1), ...one('rrokjet', 1), ...one('cfare-u-zhduk', 1, 1), ...one('ku-po-shikon', 1, 1), ...one('prit-sinjalin', 3)];
+}
+function startGame(gid, mode = 'loje') {
+  const items = mode === 'test' ? testItems() : GEN[gid](levelOf(gid));
+  const sessionId = uuid();
+  enqueue('sessions', { id: sessionId, child_id: S.childId, kind: mode === 'test' ? 'test' : 'loje' });
+  S.game = { gid, mode, items, idx: 0, sessionId, results: [], attempt: 0, fb: '', hint: null, lock: false, t0: Date.now(), lvl: mode === 'test' ? 2 : levelOf(gid) };
+  S.view = 'kid'; render(); sayPrompt();
+}
+function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (it) speak(it.prompt); }
+function record(correct, prompt) {
+  const g = S.game, it = g.items[g.idx];
+  g.results.push({ dom: it.dom, game: it.game, correct, prompt });
+  enqueue('trials', { session_id: g.sessionId, child_id: S.childId, game_id: it.game, level: g.lvl, correct, prompt_level: prompt, response_ms: Date.now() - g.t0 });
+}
+function nextItem(delay) {
+  const g = S.game; g.lock = true; render();
+  setTimeout(() => {
+    if (S.game !== g) return;
+    clearTimeout(g.tmo); g.tmo = null;
+    g.idx++; g.attempt = 0; g.fb = ''; g.hint = null; g.lock = false; g.t0 = Date.now();
+    if (g.idx >= g.items.length) finishGame(); else { render(); sayPrompt(); }
+  }, delay);
+}
+function addToken(source) { enqueue('tokens', { child_id: S.childId, source }); S.tokens++; }
+async function finishGame() {
+  const g = S.game;
+  addToken(g.mode === 'test' ? 'test' : 'loje:' + g.gid);
+  if (g.mode === 'test') {
+    const by = {};
+    for (const r of g.results) { (by[r.dom] = by[r.dom] || []).push(r.correct ? (r.prompt === 0 ? 1 : 0.5) : 0); }
+    const domains = S.domains.filter((d) => by[d.id]).map((d) => ({ id: d.id, name: d.name, n: by[d.id].length, pct: Math.round(100 * by[d.id].reduce((a, b) => a + b, 0) / by[d.id].length) }));
+    const all = Object.values(by).flat();
+    const summary = { kind: 'test', items: all.length, total_pct: Math.round(100 * all.reduce((a, b) => a + b, 0) / all.length), domains };
+    const today = ymd();
+    const rep = { id: uuid(), child_id: S.childId, period_start: today, period_end: today, summary };
+    enqueue('reports', rep);
+    S.game = null; S.report = { ...rep, created_at: new Date().toISOString() }; S.reports.unshift(S.report); S.view = 'report'; render();
+    return;
+  }
+  g.done = true; render();
+}
+function vGame() {
+  const g = S.game;
+  if (g.done) return kidTop('Bravo!', 'lojera') + celebrate('E përfundove lojën dhe fitove një fytyrë', 'lojera');
+  const it = g.items[g.idx];
+  const head = `<div class="kid-top"><button class="iconbtn" aria-label="Ndalo lojën" data-a="quitGame">${icon('back')}</button>
+      <div class="spacer"><div class="bar"><i style="width:${Math.round(100 * g.idx / g.items.length)}%;background:var(--teal)"></i></div></div>
+      <b class="muted small">${g.idx + 1}/${g.items.length}</b></div>`;
+  const prompt = `<div class="prompt"><button class="say" aria-label="Dëgjo udhëzimin" data-a="say">${icon('speaker')}</button><span>${esc(it.type === 'memory' && it.phase === 'ask' ? it.ask : it.prompt)}</span></div>`;
+  const fb = g.mode === 'test' ? (g.fb ? '<span>Faleminderit!</span>' : '') : g.fb === 'ok' ? '<span class="fb-ok">Bravo!</span>' : g.fb === 'try' ? '<span class="fb-try">Provo përsëri</span>' : '';
+  let body = '';
+  const optInner = (o) => o.count ? `<span class="apples">${Array.from({ length: o.count }, () => icon('apple')).join('')}</span>`
+    : o.txt ? `<span class="optxt">${esc(o.txt)}</span>` : o.color ? `<span style="color:${o.color}">${icon(o.i, 'fill')}</span>` : icon(o.i);
+  const opts = (list, act = 'pick') => `<div class="opts">${list.map((o) => `<button class="opt ${o.sm ? 'sm' : ''} ${g.hint === o.key ? 'hint' : ''} ${g.picked === o.key ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="${act}" data-v="${esc(o.key)}">${optInner(o)}</button>`).join('')}</div>`;
+  const show = (sh) => !sh ? '' : `<div class="card showcard">${sh.i ? `<span style="color:${sh.color || 'var(--ink)'}">${icon(sh.i, sh.color ? 'fill' : '')}</span>` : ''}${sh.txt ? `<span class="optxt">${esc(sh.txt)}</span>` : ''}</div>`;
+  if (it.type === 'pick') {
+    const arrow = it.arrow == null ? '' : `<div class="card showcard"><span style="color:var(--sun-d)">${icon('face')}</span><span class="arrowic" style="transform:rotate(${it.arrow}deg)">${icon('point')}</span></div>`;
+    body = `${show(it.show)}${arrow}${opts(it.opts)}`;
+  } else if (it.type === 'order') {
+    body = `<div class="opts">${it.opts.map((o) => { const n = it.chosen.indexOf(o.key); return `<button class="opt ${g.hint === o.key ? 'hint' : ''} ${n >= 0 ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="order" data-v="${o.key}" ${n >= 0 ? 'disabled' : ''}>${n >= 0 ? `<span class="num">${n + 1}</span>` : ''}${icon(o.i)}</button>`; }).join('')}</div>
+      <p class="muted small" style="text-align:center">Prek fotot me radhë: çka vjen së pari, pastaj…</p>`;
+  } else if (it.type === 'gonogo') {
+    body = `<div class="bigpic" style="color:${it.go ? '#E0A020' : '#4A5A7A'}">${icon(it.go ? 'sun' : 'moon')}</div>
+      <button class="btn btn-p btn-big" style="min-height:96px;font-size:28px" data-a="gonogo" ${g.lock ? 'disabled' : ''}>Prek!</button>`;
+  } else if (it.type === 'memory') {
+    body = it.phase === 'show'
+      ? `<div class="opts">${it.shown.map((o) => `<div class="opt" aria-label="${esc(o.label)}">${icon(o.i)}</div>`).join('')}</div><p class="muted" style="text-align:center;font-weight:800">Shiko mirë… do të fshihet njëri!</p>`
+      : `<p style="font-size:22px;font-weight:900">${esc(it.ask)}</p><div class="card showcard small-icons">${it.left.map((o) => icon(o.i)).join('')}<span class="slot" style="width:48px;height:48px"></span></div>${opts(it.opts)}`;
+  } else if (it.type === 'trace') {
+    body = `<div class="card" style="padding:8px"><svg class="trace" viewBox="0 0 300 300" style="width:100%;touch-action:none;display:block" aria-label="Vija për ta ndjekur">
+      <path d="${it.d}" fill="none" stroke="#D9D4C8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
+      <path d="${it.d}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="6 10"/>
+      <polyline class="trail" points="" fill="none" stroke="#1F7A80" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+      <circle class="startdot" r="16" fill="#2E7D4F"/></svg></div>`;
+  } else {
+    const steps = it.steps ? `<div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${it.steps.map((st) => `<div class="opt" style="height:110px"><span style="font-size:60px;color:var(--teal)">${icon(st[1])}</span></div>`).join('')}</div>` : `<div class="bigpic" style="width:min(220px,60vw)">${icon(it.i)}</div>`;
+    body = `<span class="parentbar">PRINDI SHËNON</span>${steps}<p class="muted" style="font-weight:800">${esc(it.hint)}</p>
+      <div class="stack"><button class="btn btn-p" data-a="score" data-v="0">Po, vetë</button><button class="btn btn-s" data-a="score" data-v="2">Me ndihmë</button><button class="btn btn-g" data-a="score" data-v="3">Ende jo</button></div>`;
+  }
+  return `${head}<div class="stack" style="flex:1">${prompt}${body}<div class="feedback">${fb}</div></div>`;
+}
+function onPick(key) {
+  const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx];
+  if (g.mode === 'test') { g.picked = key; record(key === it.ans, 0); g.fb = 'n'; nextItem(700); g.picked = null; return; }
+  if (key === it.ans) { if (g.attempt === 0) record(true, 0); g.fb = 'ok'; g.picked = key; speak('Bravo!'); nextItem(900); setTimeout(() => { g.picked = null; }, 900); return; }
+  if (g.attempt === 0) record(false, 2);
+  g.attempt++; g.fb = 'try'; g.hint = it.ans; render();
+}
+function onGoNoGo(tapped) {
+  const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx]; if (it.type !== 'gonogo') return;
+  clearTimeout(g.tmo); g.tmo = null;
+  const ok = tapped === it.go; record(ok, 0);
+  g.fb = g.mode === 'test' ? 'n' : ok ? 'ok' : 'try'; nextItem(ok ? 600 : 1000);
+}
+function setupTrace(it) {
+  const svg = $app.querySelector('svg.trace'); if (!svg || svg.dataset.ready) return; svg.dataset.ready = '1';
+  const path = svg.querySelector('path'); const L = path.getTotalLength(); const N = 60;
+  const pts = Array.from({ length: N + 1 }, (_, k) => path.getPointAtLength(L * k / N));
+  const st = svg.querySelector('.startdot'); st.setAttribute('cx', pts[0].x); st.setAttribute('cy', pts[0].y);
+  const trail = svg.querySelector('.trail'); let seen = new Set(), moves = 0, off = 0, line = [], down = false;
+  const loc = (e) => { const r = svg.getBoundingClientRect(); return { x: (e.clientX - r.left) * 300 / r.width, y: (e.clientY - r.top) * 300 / r.height }; };
+  const near = (p) => { let best = 1e9, bi = -1; pts.forEach((q, k) => { const d = (q.x - p.x) ** 2 + (q.y - p.y) ** 2; if (d < best) { best = d; bi = k; } }); return [Math.sqrt(best), bi]; };
+  svg.addEventListener('pointerdown', (e) => { down = true; svg.setPointerCapture(e.pointerId); seen = new Set(); moves = 0; off = 0; line = []; trail.setAttribute('points', ''); });
+  svg.addEventListener('pointermove', (e) => {
+    if (!down) return; const p = loc(e); const [d, k] = near(p); moves++;
+    if (d < 26) seen.add(k); else off++;
+    line.push(`${p.x.toFixed(0)},${p.y.toFixed(0)}`); trail.setAttribute('points', line.join(' '));
+  });
+  const end = () => {
+    if (!down) return; down = false; const g = S.game; if (!g || g.lock) return;
+    const cover = seen.size / (N + 1), offShare = moves ? off / moves : 1;
+    if (cover >= 0.85) { if (g.attempt === 0) record(true, offShare < 0.35 ? 0 : 1); g.fb = g.mode === 'test' ? 'n' : 'ok'; nextItem(900); return; }
+    if (moves < 5) return;
+    if (g.mode === 'test') { record(false, 0); g.fb = 'n'; nextItem(700); return; }
+    if (g.attempt === 0) record(false, 2);
+    g.attempt++; g.fb = 'try'; const fbEl = $app.querySelector('.feedback'); if (fbEl) fbEl.innerHTML = '<span class="fb-try">Provo përsëri, deri në fund!</span>';
+  };
+  svg.addEventListener('pointerup', end); svg.addEventListener('pointercancel', end);
+}
+function onOrder(key) {
+  const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx];
+  const expect = it.steps[it.chosen.length].key;
+  if (key === expect) {
+    it.chosen.push(key); g.hint = null;
+    if (it.chosen.length === it.steps.length) { if (g.attempt === 0) record(true, 0); g.fb = g.mode === 'test' ? 'n' : 'ok'; nextItem(900); return; }
+    render(); return;
+  }
+  if (g.mode === 'test') { record(false, 0); g.fb = 'n'; nextItem(700); return; }
+  if (g.attempt === 0) record(false, 2);
+  g.attempt++; g.fb = 'try'; g.hint = expect; render();
+}
+
+/* ---------- ngjarjet ---------- */
+const A = {
+  authTab(v) { S.authTab = v; S.authErr = ''; S.authMsg = ''; render(); },
+  async signOut() { await sb.auth.signOut(); },
+  tab(v) { S.tab = v; render(); if (v === 'profili') loadMembers(); window.scrollTo(0, 0); },
+  kidMode() { S.view = 'kid'; S.kid = { screen: 'home' }; S.game = null; render(); window.scrollTo(0, 0); },
+  kid(v) { S.kid = { screen: v }; S.game = null; render(); window.scrollTo(0, 0); },
+  async sched(id) {
+    const done = S.schedDone.includes(id);
+    if (done) { S.schedDone = S.schedDone.filter((x) => x !== id); render(); const { error } = await sb.from('schedule_log').delete().eq('item_id', id).eq('day', ymd()); if (error) toast(errText(error)); }
+    else { S.schedDone.push(id); addToken('orari'); render(); enqueue('schedule_log', { item_id: id, child_id: S.childId, day: ymd() }); }
+  },
+  seq(v) { S.kid = { screen: 'seq', seq: v, step: 0 }; render(); speak(D.SEQS[v].steps[0][0]); },
+  seqPrev() { S.kid.step = Math.max(0, S.kid.step - 1); render(); },
+  seqNext() { const s = D.SEQS[S.kid.seq]; S.kid.step++; if (S.kid.step >= s.steps.length) addToken('hapat:' + S.kid.seq); else speak(s.steps[S.kid.step][0]); render(); },
+  play(v) { startGame(v, 'loje'); },
+  quitGame() { const test = S.game && S.game.mode === 'test'; if (S.game) clearTimeout(S.game.tmo); S.game = null; if (test) { S.view = 'parent'; } else S.kid = { screen: 'lojera' }; render(); },
+  say() { if (!S.game || !speak(S.game.items[S.game.idx].prompt)) toast('Ky telefon nuk ka zë në shqip. Lexojeni udhëzimin ju me zë.'); },
+  pick(v) { onPick(v); },
+  gonogo() { onGoNoGo(true); },
+  order(v) { onOrder(v); },
+  score(v) { const g = S.game; if (!g || g.lock) return; const p = Number(v); record(p < 3, p); g.fb = g.mode === 'test' ? 'n' : (p === 0 ? 'ok' : ''); nextItem(500); },
+  aac(v) { const x = D.AAC[Number(v)]; S.aac = [...S.aac, x.t].slice(-6); render(); if (!speak(x.t)) { /* pa zë: figura mbetet në shirit */ } },
+  aacSay() { if (!S.aac.length) return; if (!speak(S.aac.join(' '))) toast('Ky telefon nuk ka zë në shqip.'); },
+  aacClear() { S.aac = []; render(); },
+  async reward(v) {
+    S.kid.picked = v; render();
+    const { data } = await sb.from('tokens').select('id').eq('child_id', S.childId).is('redeemed_at', null).order('earned_at').limit(5);
+    const ids = (data || []).map((x) => x.id);
+    if (ids.length) { const { error } = await sb.from('tokens').update({ redeemed_at: new Date().toISOString(), reward: v }).in('id', ids); if (error) toast(errText(error)); }
+    S.tokens = Math.max(0, S.tokens - 5); setTimeout(() => { if (S.kid.screen === 'shperblime') { S.kid.picked = null; render(); } }, 6000);
+  },
+  startTest() { startGame(null, 'test'); },
+  openReport(id) { const r = S.reports.find((x) => x.id === id); if (r) { S.report = r; S.view = 'report'; render(); window.scrollTo(0, 0); } },
+  async closeReport() { S.view = 'parent'; render(); await flush(); await loadChild(); },
+  print() { window.print(); },
+  async week(v) { S.week = addDays(S.week, Number(v)); await loadChild(); },
+  async mark(v) {
+    const [task, day] = v.split('|'); const on = S.marks.some((m) => m.task_id === task && m.day === day);
+    if (on) { S.marks = S.marks.filter((m) => !(m.task_id === task && m.day === day)); render(); const { error } = await sb.from('task_marks').delete().eq('task_id', task).eq('day', day); if (error) toast(errText(error)); }
+    else { S.marks.push({ task_id: task, day }); render(); const { error } = await sb.from('task_marks').insert({ task_id: task, child_id: S.childId, day }); if (error) toast(errText(error)); }
+  },
+  async delTask(id) { if (!await ask('Ta fshij këtë detyrë?', 'Fshije')) return; const { error } = await sb.from('tasks').delete().eq('id', id); if (error) toast(errText(error)); await loadChild(); },
+  copyInvite() { navigator.clipboard?.writeText(S.invite).then(() => toast('Lidhja u kopjua.'), () => toast('Kopjojeni lidhjen me dorë.')); },
+  async export() { await exportData(false); },
+  async exportCsv() { await exportData(true); },
+  async delChild() {
+    const ok = await ask(`Kjo fshin përgjithmonë "${S.child.name}" dhe të gjitha lojërat, raportet dhe detyrat e tij. Shkruani emrin për ta konfirmuar.`, 'Fshi përgjithmonë', S.child.name);
+    if (!ok) return; const { error } = await sb.from('children').delete().eq('id', S.childId);
+    if (error) { toast(errText(error)); return; } toast('Fëmija dhe të dhënat e tij u fshinë.'); store.set('hph-child', null); await loadChildren();
+  },
+  async leave() { if (!await ask('Të hiqeni nga ky fëmijë? Nuk do t\u2019i shihni më të dhënat e tij.', 'Hiqu')) return; const { error } = await sb.from('child_members').delete().eq('child_id', S.childId).eq('user_id', S.user.id); if (error) toast(errText(error)); else await loadChildren(); },
+  cancelNew() { S.view = 'parent'; render(); }
+};
+async function loadMembers() {
+  const { data: mem } = await sb.from('child_members').select('user_id,role').eq('child_id', S.childId);
+  const ids = (mem || []).map((m) => m.user_id);
+  const { data: prof } = ids.length ? await sb.from('profiles').select('id,full_name,email').in('id', ids) : { data: [] };
+  S.members = (mem || []).map((m) => ({ id: m.user_id, role: m.role, ...(prof || []).find((p) => p.id === m.user_id) }));
+  if (S.view === 'parent' && S.tab === 'profili') render();
+}
+async function exportData(csv) {
+  toast('Po përgatiten të dhënat…');
+  const id = S.childId;
+  const t = ['sessions', 'trials', 'schedule_items', 'schedule_log', 'tasks', 'task_marks', 'tokens', 'reports', 'consents'];
+  const res = await Promise.all(t.map((x) => sb.from(x).select('*').eq('child_id', id)));
+  const err = res.find((r) => r.error); if (err) { toast(errText(err.error)); return; }
+  const name = (S.child.name || 'femija').replace(/[^\p{L}\p{N}]+/gu, '-');
+  let blob, file;
+  if (csv) {
+    const rows = res[1].data; const gm = Object.fromEntries(S.games.map((g) => [g.id, g]));
+    const head = ['data', 'loja', 'fusha', 'niveli', 'sakte', 'ndihma', 'koha_ms'];
+    const help = ['vetë', 'me gojë', 'pjesore', 'e plotë'];
+    const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const body = rows.map((r) => [new Date(r.created_at).toLocaleString('sq'), gm[r.game_id]?.name || r.game_id, gm[r.game_id]?.domain_id || '', r.level, r.correct ? 'po' : 'jo', help[r.prompt_level] || '', r.response_ms ?? ''].map(q).join(','));
+    blob = new Blob(['\ufeff' + [head.join(','), ...body].join('\n')], { type: 'text/csv;charset=utf-8' }); file = `hap-pas-hapi-${name}-lojerat-${ymd()}.csv`;
+  } else {
+    const out = { eksportuar_me: new Date().toISOString(), femija: S.child };
+    t.forEach((x, n) => { out[x] = res[n].data; });
+    blob = new Blob([JSON.stringify(out, null, 2)], { type: 'application/json' }); file = `hap-pas-hapi-${name}-${ymd()}.json`;
+  }
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
+}
+function ask(text, okLabel, mustType) {
+  return new Promise((resolve) => {
+    const d = document.createElement('dialog');
+    d.innerHTML = `<form method="dialog" class="stack"><p style="font-weight:800">${esc(text)}</p>${mustType ? '<input type="text" name="t" aria-label="Konfirmimi" autocomplete="off">' : ''}<div class="row"><button value="no" class="btn btn-g" style="flex:1">Anulo</button><button value="ok" class="btn btn-d" style="flex:1">${esc(okLabel)}</button></div></form>`;
+    document.body.appendChild(d);
+    d.addEventListener('close', () => { const ok = d.returnValue === 'ok' && (!mustType || d.querySelector('[name=t]').value.trim() === mustType.trim()); if (d.returnValue === 'ok' && !ok) toast('Emri nuk përputhet. Asgjë nuk u fshi.'); d.remove(); resolve(ok); });
+    d.showModal();
+  });
+}
+
+document.addEventListener('click', (e) => {
+  const el = e.target.closest('[data-a]'); if (!el || el.disabled) return;
+  const fn = A[el.dataset.a]; if (fn) { e.preventDefault(); fn(el.dataset.v, el, e); }
+});
+document.addEventListener('change', async (e) => {
+  const t = e.target;
+  if (t.matches('.pill input')) t.closest('.pill').classList.toggle('on', t.checked);
+  if (t.dataset.ch === 'child') {
+    if (t.value === '__new') { S.view = 'newchild'; S.authErr = ''; render(); return; }
+    S.childId = t.value; S.tab = 'ecuria'; await loadChild();
+  }
+});
+// porta e prindit: mbaje shtypur 3 sekonda
+let gateT = null;
+document.addEventListener('pointerdown', (e) => {
+  const g = e.target.closest('[data-gate]'); if (!g) return;
+  g.classList.add('hold');
+  gateT = setTimeout(() => { S.view = 'parent'; S.tab = 'ecuria'; S.game = null; render(); loadChild(); }, 3000);
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach((x) => document.addEventListener(x, () => { clearTimeout(gateT); document.querySelectorAll('.gate.hold').forEach((g) => g.classList.remove('hold')); }, true));
+
+document.addEventListener('submit', async (e) => {
+  const f = e.target.closest('form[data-f]'); if (!f) return;
+  e.preventDefault();
+  const fd = new FormData(f); const k = f.dataset.f;
+  const busy = (b) => { S.busy = b; const btn = f.querySelector('button:not([type=button])'); if (btn) btn.disabled = b; };
+  const fail = (m) => { busy(false); let p = f.querySelector('.err'); if (!p) { p = document.createElement('p'); p.className = 'err'; p.setAttribute('role', 'alert'); const btn = f.querySelector('button:not([type=button])'); btn ? btn.before(p) : f.append(p); } p.textContent = m; };
+  S.authErr = '';
+  try {
+    if (k === 'login' || k === 'signup' || k === 'reset') {
+      const email = String(fd.get('email') || '').trim(), password = String(fd.get('password') || '');
+      if (!/^\S+@\S+\.\S+$/.test(email)) return fail('Shkruani një email të vlefshëm.');
+      if (k !== 'reset' && password.length < 8) return fail('Fjalëkalimi duhet të ketë të paktën 8 shenja.');
+      busy(true);
+      const redirectTo = location.origin + location.pathname;
+      if (k === 'login') {
+        const { data, error } = await sb.auth.signInWithPassword({ email, password });
+        if (error) throw error; busy(false); await afterLogin(data.session); return;
+      }
+      if (k === 'signup') {
+        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo, data: { full_name: String(fd.get('name') || '').trim(), role: fd.get('role') } } });
+        if (error) throw error; busy(false);
+        if (data.session) { await afterLogin(data.session); return; }
+        S.authTab = 'login'; S.authMsg = 'Ju dërguam një email. Hapni lidhjen në të për ta konfirmuar llogarinë, pastaj hyni këtu.'; render(); return;
+      }
+      const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error;
+      busy(false); S.authTab = 'login'; S.authMsg = 'Nëse ky email ka llogari, ju dërguam lidhjen për fjalëkalim të ri.'; render(); return;
+    }
+    if (k === 'newpass') {
+      const password = String(fd.get('password') || ''); if (password.length < 8) return fail('Të paktën 8 shenja.');
+      const { data, error } = await sb.auth.updateUser({ password }); if (error) throw error;
+      toast('Fjalëkalimi u ndryshua.'); const { data: s } = await sb.auth.getSession(); await afterLogin(s.session || { user: data.user }); return;
+    }
+    if (k === 'childNew' || k === 'childEdit') {
+      const name = String(fd.get('name') || '').trim(); if (!name) return fail('Shkruani emrin e fëmijës.');
+      const row = { name, birth_date: fd.get('birth') || null, communication: fd.getAll('comm'), likes: fd.getAll('likes'), motivators: fd.getAll('motiv') };
+      busy(true);
+      if (k === 'childNew') {
+        if (!fd.get('consent')) return fail('Pa pëlqimin nuk mund t\u2019i ruajmë të dhënat e fëmijës.');
+        const id = uuid();
+        const { error } = await sb.from('children').insert({ id, ...row }); if (error) throw error;
+        const r2 = await sb.from('consents').insert({ child_id: id, version: C.consentVersion }); if (r2.error) throw r2.error;
+        const r3 = await sb.from('schedule_items').insert(D.DEFAULT_SCHEDULE.map(([label, ic], n) => ({ child_id: id, label, icon: ic, sort: n }))); if (r3.error) throw r3.error;
+        busy(false); S.tab = 'ecuria'; S.view = 'parent'; await loadChildren(id); toast('Profili u ruajt.'); return;
+      }
+      row.sound_on = !!fd.get('sound'); row.animations_on = !!fd.get('anim');
+      const { error } = await sb.from('children').update(row).eq('id', S.childId); if (error) throw error;
+      busy(false); toast('Ndryshimet u ruajtën.'); await loadChildren(S.childId); return;
+    }
+    if (k === 'consent') {
+      const { error } = await sb.from('consents').insert({ child_id: S.childId, version: C.consentVersion }); if (error) throw error;
+      S.hasConsent = true; S.view = 'parent'; render(); return;
+    }
+    if (k === 'task') {
+      const game = fd.get('game') || null; const g = S.games.find((x) => x.id === game);
+      const title = String(fd.get('title') || '').trim() || (g ? g.name : '');
+      if (!title) return fail('Shkruani titullin ose zgjidhni një lojë.');
+      busy(true);
+      const { error } = await sb.from('tasks').insert({ child_id: S.childId, game_id: game, title, frequency: String(fd.get('freq') || '').trim() || null, week_start: S.week });
+      busy(false); if (error) throw error; await loadChild(); toast('Detyra u shtua.'); return;
+    }
+    if (k === 'invite') {
+      const email = String(fd.get('email') || '').trim(); if (!/^\S+@\S+\.\S+$/.test(email)) return fail('Shkruani një email të vlefshëm.');
+      busy(true);
+      const { data, error } = await sb.from('invitations').insert({ child_id: S.childId, email, role: fd.get('role') }).select('token').single();
+      busy(false); if (error) throw error;
+      S.invite = `${location.origin}${location.pathname}?ftesa=${data.token}`; render(); return;
+    }
+  } catch (err) {
+    fail(errText(err));
+  }
+});
+
+if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if ('speechSynthesis' in window) speechSynthesis.getVoices();
+boot();
+}
