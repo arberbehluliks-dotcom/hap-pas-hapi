@@ -201,3 +201,11 @@ form:has(select[name=per] option[value=x]:checked) .logodates{display:flex}
 .bigpic.reveal:not(.open){animation:pulse 1.4s ease-in-out infinite}
 .bigpic.reveal.open{color:var(--teal)}
 .bigpic.reveal span{font-size:32px;font-weight:900;color:var(--ink)}
+
+/* prova pa llogari */
+.demo-cta{border:2px dashed var(--teal);background:var(--teal-l)}
+.demo-band{display:flex;flex-direction:column;align-items:flex-start;gap:4px;text-align:left;border:2px solid transparent;cursor:pointer;width:100%;font:inherit}
+.demo-band b{font-size:20px}
+.demo-band:hover,.demo-band:focus-visible{border-color:var(--teal)}
+.demo-note{background:var(--sun-l)}
+.linkbtn{background:none;border:0;padding:0;color:var(--teal);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}

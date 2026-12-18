@@ -60,7 +60,7 @@ const bandGames = (band = bandOf()) => S.games.filter((g) => GEN[g.id] && (D.GAM
 /* ---------- kutia e daljes: provat ruhen edhe pa internet ---------- */
 let outbox = store.get('hph-outbox', []);
 let flushing = false;
-function enqueue(t, row) { outbox.push({ t, row }); store.set('hph-outbox', outbox); flush(); }
+function enqueue(t, row) { if (S.demo) return; outbox.push({ t, row }); store.set('hph-outbox', outbox); flush(); }
 async function flush() {
   if (flushing || !sb || !S.user) return; flushing = true;
   try {
@@ -159,7 +159,7 @@ function afterRender() {
 function render() {
   const v = S.view;
   if (v !== lastView) { lastView = v; window.scrollTo(0, 0); }
-  const html = v === 'auth' ? vAuth() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
+  const html = v === 'auth' ? vAuth() : v === 'demo' ? vDemo() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
     : v === 'parent' ? vParent() : v === 'zeri' ? vZeri() : v === 'logoform' ? vLogoForm() : v === 'kid' ? vKid() : v === 'report' ? vReport()
     : v === 'waiting' ? `<div class="auth stack"><div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div><div class="card stack"><h2>Ende asnjë fëmijë</h2><p class="muted">Si terapist, i shihni fëmijët kur prindi ju fton. Hapni lidhjen e ftesës që ju dërgoi prindi, pastaj hyni me këtë llogari.</p></div><button class="btn btn-g" data-a="signOut">Dil nga llogaria</button></div>`
     : `<div class="boot"><p>Po hapet…</p></div>`;
@@ -188,7 +188,38 @@ function vAuth() {
       ${login ? '<button type="button" class="btn btn-g" data-a="authTab" data-v="reset">Kam harruar fjalëkalimin</button>' : ''}
       ${reset ? '<button type="button" class="btn btn-g" data-a="authTab" data-v="login">Kthehu te hyrja</button>' : ''}
     </form>
+    ${reset ? '' : `<div class="card stack demo-cta"><h2>Provo pa llogari</h2><p class="muted small">Luani disa lojëra dhe një kontroll të shkurtër me fëmijën, për të parë si funksionon app-i. Asgjë nuk ruhet.</p>
+      <button type="button" class="btn btn-s" data-a="demo">Provo tani</button></div>`}
   </div>`;
+}
+/* ---------- prova pa llogari ---------- */
+function vDemo() {
+  const top = `<div class="top"><button class="iconbtn" aria-label="Kthehu" data-a="demoExit">${icon('back')}</button><b class="spacer" style="font-size:19px">Provo pa llogari</b></div>`;
+  if (!S.demo || !S.demo.band) {
+    return `${top}<div class="content stack"><p class="muted">Sa vjeç është fëmija? Lojërat dhe kontrolli përshtaten sipas moshës.</p>
+      ${D.BANDS.map((b) => `<button class="card demo-band" data-a="demoBand" data-v="${b.id}"><b>${esc(b.n)}</b><span class="muted small">${esc(b.note)}</span></button>`).join('')}
+      <p class="muted small">Nëse fëmija ka vonesë në të folur, zgjidhni grupin që i përshtatet më shumë.</p></div>`;
+  }
+  if (!S.games.length) return `${top}<div class="content"><p class="muted">Po hapet…</p></div>`;
+  const b = bandInfo(S.demo.band); const n = demoTestItems(S.demo.band, true).length;
+  const games = bandGames(S.demo.band).sort((a, c) => (a.parent_scored ? 1 : 0) - (c.parent_scored ? 1 : 0)).slice(0, 6);
+  const tiles = games.map((g) => { const st = D.DOMAIN_STYLE[g.domain_id] || {}; return `<button class="tile" style="background:${st.t}" data-a="demoGame" data-v="${g.id}"><span class="circ" style="color:${st.c}">${icon(st.i)}</span><b>${esc(g.name)}</b>${g.parent_scored ? '<span class="muted small">me prindin</span>' : ''}</button>`; }).join('');
+  return `${top}<div class="content stack">
+    <div class="card stack demo-note"><b>Grupi: ${esc(b.n)}</b> <span class="muted small">Asgjë nga kjo provë nuk ruhet. <button class="linkbtn" data-a="demoBand" data-v="">Ndrysho moshën</button></span></div>
+    <button class="cta" data-a="demoTest">${icon('test')}<span class="spacer"><b style="font-size:18px">Kontroll i shkurtër</b><br><span class="small" style="opacity:.9">${n} pyetje · rreth ${Math.max(3, Math.round(n * 0.5))} minuta · raport në fund</span></span>${icon('next')}</button>
+    <h2>Disa lojëra</h2><div class="grid2">${tiles}</div>
+    <div class="card stack"><h2>Ju pëlqeu?</h2><p class="muted small">Me llogari falas ruhet ecuria, merrni raportin për logopedin, orarin e ditës, detyrat dhe të gjitha lojërat për moshën.</p>
+      <button class="btn btn-p" data-a="demoSignup">Hap llogari falas</button></div></div>`;
+}
+function demoTestItems(band, quiet) {
+  const one = (g, n, lvl = 2) => GEN[g](lvl, n);
+  const sets = {
+    b1: () => [...one('me-trego', 3, 1), ...one('pjeset-trupit', 2, 1), ...one('bej-si-une', 1), ...one('emerto', 2, 1)],
+    b2: () => [...one('me-trego', 2), ...one('madh-vogel', 2), ...one('pak-shume', 1), ...one('si-ndihet', 1), ...one('rimat', 1, 1), ...one('rrokjet', 1, 1), ...one('emerto', 1), ...one('ciftet-fjaleve', 1, 1)],
+    b3: () => [...one('nje-shume', 2), ...one('rimat', 2), ...one('tingulli-pare', 1), ...one('tingulli-fundit', 1), ...one('bashko-tingujt', 2), ...one('shkronja-e-pare', 1), ...one('si-ndihet', 1)],
+    b4: () => [...one('cfare-eshte', 2), ...one('kupto-tregimin', 2), ...one('shprehjet', 2), ...one('bashko-tingujt', 2, 3), ...one('rimat', 1, 3), ...one('tingulli-fundit', 1, 3)]
+  };
+  return (sets[band] || sets.b2)();
 }
 function vNewPass() {
   return `<div class="auth stack"><div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div>
@@ -341,6 +372,8 @@ function vReport() {
     ${doms}
     <div class="card"><h2>Çfarë të ushtrojmë këtë javë</h2><ul style="margin:8px 0 0;padding-left:20px">${tips}</ul></div>
     <p class="muted small">Ky raport tregon çfarë bëri fëmija gjatë lojës. Nuk është diagnozë. Për një vlerësim të plotë ndajeni me logopedin.</p>
+    ${S.demo ? `<div class="card stack noprint"><h2>Ky ishte një kontroll i shkurtër provë</h2><p class="muted small">Ky raport nuk ruhet. Me llogari falas ruhet çdo lojë dhe çdo kontroll, shihni ecurinë javë pas jave dhe krijoni raportin e plotë për logopedin.</p>
+      <button class="btn btn-p" data-a="demoSignup">Hap llogari falas</button><button class="btn btn-g" data-a="closeReport">Kthehu te prova</button></div>` : ''}
   </div>`;
 }
 
@@ -609,7 +642,7 @@ function testItems() {
   return [...one('me-trego', 2), ...one('pjeset-trupit', 1), ...one('madh-vogel', 2), ...one('pak-shume', 1), ...one('cka-nuk-shkon', 1), ...one('loja-motit', 1), ...one('radhit-hapat', 1, 1), ...one('si-ndihet', 1), ...one('emerto', 2), ...one('bej-si-une', 2), ...one('ciftet-fjaleve', 1), ...one('rrokjet', 1), ...one('cfare-u-zhduk', 1, 1), ...one('ku-po-shikon', 1, 1), ...one('prit-sinjalin', 3)];
 }
 function startGame(gid, mode = 'loje') {
-  const items = mode === 'test' ? testItems() : GEN[gid](bandOf() === 'b1' ? 1 : levelOf(gid));
+  const items = mode === 'test' ? (S.demo ? demoTestItems(S.demo.band) : testItems()) : GEN[gid](bandOf() === 'b1' ? 1 : levelOf(gid));
   const sessionId = uuid();
   enqueue('sessions', { id: sessionId, child_id: S.childId, kind: mode === 'test' ? 'test' : 'loje' });
   S.game = { gid, mode, items, idx: 0, sessionId, results: [], attempt: 0, fb: '', hint: null, lock: false, t0: Date.now(), lvl: mode === 'test' ? 2 : levelOf(gid) };
@@ -643,7 +676,7 @@ async function finishGame() {
     const today = ymd();
     const rep = { id: uuid(), child_id: S.childId, period_start: today, period_end: today, summary };
     enqueue('reports', rep);
-    S.game = null; S.report = { ...rep, created_at: new Date().toISOString() }; S.reports.unshift(S.report); S.view = 'report'; render();
+    S.game = null; S.report = { ...rep, created_at: new Date().toISOString() }; if (!S.demo) S.reports.unshift(S.report); S.view = 'report'; render();
     return;
   }
   g.done = true; fx('win'); speak('E përfundove lojën dhe fitove një fytyrë'); render();
@@ -748,7 +781,22 @@ const A = {
   async signOut() { await sb.auth.signOut(); },
   tab(v) { S.tab = v; render(); if (v === 'profili') loadMembers(); window.scrollTo(0, 0); },
   kidMode() { S.view = 'kid'; S.kid = { screen: 'home' }; S.game = null; render(); window.scrollTo(0, 0); },
-  kid(v) { S.kid = { screen: v }; S.game = null; render(); window.scrollTo(0, 0); },
+  kid(v) { if (S.demo) { S.game = null; S.view = 'demo'; render(); return; } S.kid = { screen: v }; S.game = null; render(); window.scrollTo(0, 0); },
+  demo() { S.demo = { band: null }; S.view = 'demo'; render(); },
+  async demoBand(v) {
+    if (!v) { S.demo.band = null; render(); return; }
+    S.demo.band = v; S.child = { id: null, name: 'Fëmija', birth_date: null, track: v, sound_on: true, animations_on: true }; S.childId = null; S.tokens = 0; S.sp = [];
+    render();
+    if (!S.games.length) {
+      const [d, g] = await Promise.all([sb.from('domains').select('*').order('sort'), sb.from('games').select('*').eq('active', true)]);
+      if (d.error || g.error) { toast('Lojërat nuk u hapën. Kontrolloni internetin.'); return; }
+      S.domains = d.data; S.games = g.data; render();
+    }
+  },
+  demoGame(v) { S.kid = { screen: 'lojera' }; startGame(v); },
+  demoTest() { startGame(null, 'test'); },
+  demoExit() { S.demo = null; S.child = null; S.games = []; S.domains = []; S.view = 'auth'; render(); },
+  demoSignup() { S.demo = null; S.child = null; S.games = []; S.domains = []; S.authTab = 'signup'; S.view = 'auth'; render(); },
   async sched(id) {
     const done = S.schedDone.includes(id);
     if (done) { S.schedDone = S.schedDone.filter((x) => x !== id); render(); const { error } = await sb.from('schedule_log').delete().eq('item_id', id).eq('day', ymd()); if (error) toast(errText(error)); }
@@ -758,7 +806,7 @@ const A = {
   seqPrev() { S.kid.step = Math.max(0, S.kid.step - 1); render(); },
   seqNext() { const s = D.SEQS[S.kid.seq]; S.kid.step++; if (S.kid.step >= s.steps.length) addToken('hapat:' + S.kid.seq); else speak(s.steps[S.kid.step][0]); render(); },
   play(v) { startGame(v, 'loje'); },
-  quitGame() { const test = S.game && S.game.mode === 'test'; if (S.game) clearTimeout(S.game.tmo); S.game = null; if (test) { S.view = 'parent'; } else S.kid = { screen: 'lojera' }; render(); },
+  quitGame() { const test = S.game && S.game.mode === 'test'; if (S.game) clearTimeout(S.game.tmo); S.game = null; if (S.demo) { S.view = 'demo'; render(); return; } if (test) { S.view = 'parent'; } else S.kid = { screen: 'lojera' }; render(); },
   say() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; const t = it.type === 'memory' && it.phase === 'ask' ? it.ask : (it.say || it.prompt); if (!speak(t)) toast('Ende pa zë. Prindi mund ta regjistrojë zërin te Profili → Zëri në lojëra.'); },
   pick(v) { onPick(v); },
   gonogo() { onGoNoGo(true); },
@@ -779,7 +827,7 @@ const A = {
   logoForm() { S.view = 'logoform'; render(); },
   logoBack() { S.view = 'parent'; render(); },
   openReport(id) { const r = S.reports.find((x) => x.id === id); if (r) { S.report = r; S.view = 'report'; render(); window.scrollTo(0, 0); } },
-  async closeReport() { S.view = 'parent'; render(); await flush(); await loadChild(); },
+  async closeReport() { if (S.demo) { S.view = 'demo'; render(); return; } S.view = 'parent'; render(); await flush(); await loadChild(); },
   print() { window.print(); },
   async week(v) { S.week = addDays(S.week, Number(v)); await loadChild(); },
   async mark(v) {
