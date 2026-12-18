@@ -45,7 +45,7 @@ const fx = (k) => { if (!S.child || S.child.sound_on !== false) VOICE.fx[k](); }
 const S = {
   view: 'loading', authTab: 'login', authMsg: '', authErr: '', busy: false,
   user: null, profile: null, children: [], roles: {}, childId: null, child: null,
-  tab: 'ecuria', domains: [], games: [], dp: [], sp: [], reports: [], tokens: 0,
+  tab: 'sot', domains: [], games: [], dp: [], sp: [], reports: [], tokens: 0,
   sched: [], schedDone: [], week: weekStart(), tasks: [], marks: [], members: [], hasConsent: true,
   kid: { screen: 'home' }, game: null, report: null, invite: null, aac: []
 };
@@ -127,7 +127,7 @@ async function loadChild() {
   document.body.classList.toggle('no-anim', S.child.animations_on === false);
   VOICE.setChild(sb, S.childId, S.child.sound_on).then(() => { if (S.view === 'zeri' || (S.view === 'parent' && S.tab === 'profili')) render(); }).catch(() => {});
   const id = S.childId, today = ymd();
-  const [dp, sp, rep, tok, sched, log, tasks, cons] = await Promise.all([
+  const [dp, sp, rep, tok, sched, log, tasks, cons, rew] = await Promise.all([
     sb.from('domain_progress').select('*').eq('child_id', id),
     sb.from('skill_progress').select('*').eq('child_id', id),
     sb.from('reports').select('id,created_at,period_end,summary').eq('child_id', id).order('created_at', { ascending: false }).limit(12),
@@ -135,10 +135,12 @@ async function loadChild() {
     sb.from('schedule_items').select('*').eq('child_id', id).eq('active', true).order('sort'),
     sb.from('schedule_log').select('item_id').eq('child_id', id).eq('day', today),
     sb.from('tasks').select('*').eq('child_id', id).eq('week_start', S.week).order('created_at'),
-    sb.from('consents').select('id', { count: 'exact', head: true }).eq('child_id', id)
+    sb.from('consents').select('id', { count: 'exact', head: true }).eq('child_id', id),
+    sb.from('tokens').select('source').eq('child_id', id).like('source', `orari:%:${today}`)
   ]);
   S.dp = dp.data || []; S.sp = sp.data || []; S.reports = rep.data || [];
   S.tokens = tok.count || 0; S.sched = sched.data || []; S.schedDone = (log.data || []).map((x) => x.item_id);
+  S.schedRewarded = new Set((rew.data || []).map((x) => x.source.split(':')[1]));
   S.tasks = tasks.data || [];
   S.hasConsent = role() !== 'parent' || (cons.count || 0) > 0;
   const ids = S.tasks.map((t) => t.id);
@@ -160,7 +162,7 @@ function render() {
   const v = S.view;
   if (v !== lastView) { lastView = v; window.scrollTo(0, 0); }
   const html = v === 'auth' ? vAuth() : v === 'demo' ? vDemo() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
-    : v === 'parent' ? vParent() : v === 'zeri' ? vZeri() : v === 'logoform' ? vLogoForm() : v === 'kid' ? vKid() : v === 'report' ? vReport()
+    : v === 'parent' ? vParent() : v === 'zeri' ? vZeri() : v === 'orariEdit' ? vOrariEdit() : v === 'logoform' ? vLogoForm() : v === 'kid' ? vKid() : v === 'report' ? vReport()
     : v === 'waiting' ? `<div class="auth stack"><div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div><div class="card stack"><h2>Ende asnjë fëmijë</h2><p class="muted">Si terapist, i shihni fëmijët kur prindi ju fton. Hapni lidhjen e ftesës që ju dërgoi prindi, pastaj hyni me këtë llogari.</p></div><button class="btn btn-g" data-a="signOut">Dil nga llogaria</button></div>`
     : `<div class="boot"><p>Po hapet…</p></div>`;
   $app.innerHTML = html;
@@ -207,6 +209,7 @@ function vDemo() {
   return `${top}<div class="content stack">
     <div class="card stack demo-note"><b>Grupi: ${esc(b.n)}</b> <span class="muted small">Asgjë nga kjo provë nuk ruhet. <button class="linkbtn" data-a="demoBand" data-v="">Ndrysho moshën</button></span></div>
     <button class="cta" data-a="demoTest">${icon('test')}<span class="spacer"><b style="font-size:18px">Kontroll i shkurtër</b><br><span class="small" style="opacity:.9">${n} pyetje · rreth ${Math.max(3, Math.round(n * 0.5))} minuta · raport në fund</span></span>${icon('next')}</button>
+    <button class="card demo-band" data-a="demoRoutine"><b>${icon('calendar')} Provo rutinën e ditës</b><span class="muted small">Fëmija sheh hapin TANI dhe atë që vjen PASTAJ, dhe e shënon vetë kur e kryen.</span></button>
     <h2>Disa lojëra</h2><div class="grid2">${tiles}</div>
     <div class="card stack"><h2>Ju pëlqeu?</h2><p class="muted small">Me llogari falas ruhet ecuria, merrni raportin për logopedin, orarin e ditës, detyrat dhe të gjitha lojërat për moshën.</p>
       <button class="btn btn-p" data-a="demoSignup">Hap llogari falas</button></div></div>`;
@@ -273,10 +276,45 @@ function vParent() {
   const c = S.child;
   const sel = S.children.length > 1 || isParent()
     ? `<select aria-label="Zgjidh fëmijën" data-ch="child">${S.children.map((k) => `<option value="${k.id}" ${k.id === S.childId ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}${S.profile?.role !== 'therapist' ? '<option value="__new">+ Shto fëmijë</option>' : ''}</select>` : `<h2>${esc(c.name)}</h2>`;
-  const body = S.tab === 'ecuria' ? tEcuria() : S.tab === 'detyrat' ? tDetyrat() : tProfili();
+  const body = S.tab === 'sot' ? tSot() : S.tab === 'ecuria' ? tEcuria() : S.tab === 'detyrat' ? tDetyrat() : tProfili();
   return `<div class="top">${sel}<span class="spacer"></span><button class="btn btn-p" style="min-height:44px;font-size:16px" data-a="kidMode">${icon('face')} Fëmija</button></div>
     <div class="content">${body}</div>
-    <nav class="tabbar">${[['ecuria', 'Ecuria', 'chart'], ['detyrat', 'Detyrat', 'list'], ['profili', 'Profili', 'user']].map(([k, l, i]) => `<button class="${S.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${icon(i)}${l}</button>`).join('')}</nav>`;
+    <nav class="tabbar">${[['sot', 'Sot', 'calendar'], ['ecuria', 'Ecuria', 'chart'], ['detyrat', 'Detyrat', 'list'], ['profili', 'Profili', 'user']].map(([k, l, i]) => `<button class="${S.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${icon(i)}${l}</button>`).join('')}</nav>`;
+}
+function shortGame() {
+  const spBy = Object.fromEntries(S.sp.map((x) => [x.game_id, x]));
+  const list = bandGames().filter((g) => !g.parent_scored && !spBy[g.id]?.mastered);
+  if (!list.length) return bandGames()[0];
+  // lojën më pak të luajtur, pastaj atë me përqindjen më të ulët
+  return list.sort((a, b) => (Number(spBy[a.id]?.total_trials) || 0) - (Number(spBy[b.id]?.total_trials) || 0) || (Number(spBy[a.id]?.recent_pct) || 0) - (Number(spBy[b.id]?.recent_pct) || 0))[0];
+}
+function tSot() {
+  const done = S.sched.filter((x) => S.schedDone.includes(x.id)).length, now = nowItem(), nx = nextAfter(now);
+  const g = shortGame(); const today = ymd();
+  const tasks = S.tasks.map((t) => { const m = S.marks.some((x) => x.task_id === t.id && x.day === today);
+    return `<button class="gamerow taskrow" data-a="mark" data-v="${t.id}|${today}"><span class="tick ${m ? 'on' : ''}">${m ? icon('check') : ''}</span><span class="spacer">${esc(t.title)}</span></button>`; }).join('');
+  return `<div class="card stack sot">
+      <div class="row"><h2 class="spacer">Rutina e sotme</h2><span class="badge b-none">${done} nga ${S.sched.length}</span></div>
+      <div class="bar"><i style="width:${S.sched.length ? Math.round(100 * done / S.sched.length) : 0}%;background:var(--teal)"></i></div>
+      ${now ? `<div class="row nn"><span class="sq">${icon(now.icon)}</span><span class="spacer"><span class="small muted" style="font-weight:900">TANI</span><br><b>${esc(now.label)}</b>${nx ? `<br><span class="muted small">Pastaj: <b style="font-size:15px">${esc(nx.label)}</b></span>` : ''}</span></div>` : `<p class="muted">${S.sched.length ? 'E gjithë rutina e sotme u krye.' : 'Orari është bosh. Shtoni hapat më poshtë.'}</p>`}
+      <button class="btn btn-p btn-big" data-a="startRoutine">${icon('calendar')} Nis rutinën</button>
+      <button class="btn btn-g" data-a="orariEdit">Ndrysho hapat e orarit</button></div>
+    ${g ? `<div class="card stack"><h2>Një lojë e shkurtër</h2><p class="muted small">${esc(g.name)} · 5 pyetje · rreth 3 minuta. E zgjedhim sipas asaj që fëmija ka luajtur më pak.</p>
+      <button class="btn btn-s" data-a="shortGame" data-v="${g.id}">${icon('cards')} Luaj një lojë të shkurtër</button></div>` : ''}
+    ${S.tasks.length ? `<div class="card stack"><h2>Detyrat e sotme</h2>${tasks}</div>` : ''}
+    <button class="btn btn-g" data-a="tab" data-v="ecuria">${icon('chart')} Ecuria dhe raportet</button>`;
+}
+const SCHED_ICONS = [['sun', 'Mëngjes / dielli'], ['eat', 'Ushqim'], ['brush', 'Dhëmbët'], ['hands', 'Larja e duarve'], ['toilet', 'Tualeti'], ['shirt', 'Veshja'], ['shoe', 'Këpucët'], ['home', 'Shtëpia'], ['car', 'Rruga / makina'], ['book', 'Libri'], ['ball', 'Loja me top'], ['beads', 'Rruazat'], ['blocks', 'Lodrat'], ['run', 'Ushtrime'], ['music', 'Muzika'], ['cards', 'Lojëra'], ['talkBoard', 'Terapia'], ['bed', 'Shtrati'], ['sleep', 'Gjumi'], ['moon', 'Mbrëmja']];
+function vOrariEdit() {
+  const rows = S.edit.map((x, n) => `<div class="card edrow"><span class="sq">${icon(x.icon)}</span>
+    <div class="spacer stack" style="gap:6px"><input type="text" aria-label="Emri i hapit" data-ed="label" data-n="${n}" value="${esc(x.label)}" maxlength="40">
+      <select aria-label="Figura" data-ed="icon" data-n="${n}">${SCHED_ICONS.map(([k, l]) => `<option value="${k}" ${x.icon === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
+    <div class="edbtns"><button class="iconbtn" aria-label="Lart" data-a="edMove" data-v="${n}:-1" ${n === 0 ? 'disabled' : ''}>↑</button><button class="iconbtn" aria-label="Poshtë" data-a="edMove" data-v="${n}:1" ${n === S.edit.length - 1 ? 'disabled' : ''}>↓</button><button class="iconbtn" aria-label="Hiqe hapin" data-a="edDel" data-v="${n}">✕</button></div></div>`).join('');
+  return `<div class="top"><button class="iconbtn" aria-label="Kthehu" data-a="edCancel">${icon('back')}</button><b class="spacer" style="font-size:19px">Hapat e orarit</b></div>
+    <div class="content stack"><p class="muted small">Shkruani hapat e ditës me radhën që i bën fëmija. Fëmija sheh gjithmonë hapin TANI dhe atë që vjen PASTAJ.</p>
+    ${rows || '<p class="muted">Asnjë hap.</p>'}
+    <button class="btn btn-g" data-a="edAdd">+ Shto hap</button>
+    <button class="btn btn-p btn-big" data-a="edSave" ${S.busy ? 'disabled' : ''}>Ruaj orarin</button></div>`;
 }
 function tEcuria() {
   const c = S.child;
@@ -335,7 +373,7 @@ function tProfili() {
       <button class="btn btn-g" data-a="signOut">Dil nga llogaria</button>`;
   }
   const inv = S.invite ? `<div class="stack"><p class="small"><b>Lidhja e ftesës</b> (vlen 14 ditë). Dërgojeni vetë te personi:</p><div class="linkbox">${esc(S.invite)}</div><button type="button" class="btn btn-s" data-a="copyInvite">Kopjo lidhjen</button></div>` : '';
-  const mem = S.members.length ? S.members.map((m) => `<div class="gamerow"><span class="spacer">${esc(m.full_name || m.email || 'Përdorues')}${m.id === S.user.id ? ' (ju)' : ''}</span><span class="badge b-none">${m.role === 'therapist' ? 'Terapist' : 'Prind'}</span></div>`).join('') : '<p class="muted small">Po ngarkohet…</p>';
+  const mem = S.members.length ? S.members.map((m) => `<div class="gamerow"><span class="spacer">${esc(m.full_name || m.email || 'Përdorues')}${m.id === S.user.id ? ' (ju)' : ''}</span><span class="badge b-none">${m.role === 'therapist' ? 'Terapist' : 'Prind'}</span>${isParent() && m.id !== S.user.id ? `<button class="btn btn-g btn-xs" data-a="revoke" data-v="${m.id}">Hiq qasjen</button>` : ''}</div>`).join('') : '<p class="muted small">Po ngarkohet…</p>';
   return `${vChildForm(c)}
     <div class="card stack"><h2>Zëri në lojëra</h2><p class="muted small">${VOICE.recorded.size ? `Keni regjistruar ${VOICE.recorded.size} fraza me zërin tuaj.` : VOICE.hasVoice() ? 'Lojërat përdorin zërin shqip të gatshëm. Mund ta zëvendësoni me zërin tuaj.' : 'Ky telefon nuk ka zë shqip. Regjistroni udhëzimet me zërin tuaj, që fëmija t\u2019i dëgjojë.'}</p>
       <button class="btn btn-p" data-a="zeri">${icon('speaker')} Regjistro zërin tim</button></div>
@@ -499,12 +537,20 @@ function kidTop(title, back = 'home') {
   return `<div class="kid-top"><button class="iconbtn" aria-label="Kthehu" data-a="kid" data-v="${back}">${icon('back')}</button><h1 class="spacer" style="font-size:25px">${esc(title)}</h1><div class="tokpill">${smile('ic')} ${Math.min(S.tokens, 99)}</div></div>`;
 }
 function nowItem() { return S.sched.find((x) => !S.schedDone.includes(x.id)); }
+function nextAfter(it) { if (!it) return null; const i = S.sched.indexOf(it); return S.sched.slice(i + 1).find((x) => !S.schedDone.includes(x.id)) || null; }
+function nowNext(link) {
+  const now = nowItem(), nx = nextAfter(now);
+  if (!S.sched.length) return '';
+  if (!now) return `<div class="nownext alldone">${smile('slotf')}<b>Mbarove gjithë orarin e sotëm!</b></div>`;
+  return `<div class="nownext"><button class="now" ${link ? 'data-a="kid" data-v="orari"' : `data-a="sched" data-v="${now.id}"`}><span class="sq">${icon(now.icon)}</span><span class="spacer"><span class="small" style="color:var(--teal);font-weight:900;display:block">TANI</span><b style="font-size:26px">${esc(now.label)}</b></span>${link ? '' : `<span class="tick">${icon('check')}</span>`}</button>
+    ${nx ? `<div class="then"><span class="sq">${icon(nx.icon)}</span><span><span class="small" style="font-weight:900;display:block;color:var(--muted)">PASTAJ</span><b>${esc(nx.label)}</b></span></div>` : ''}</div>`;
+}
 function vKid() {
   const k = S.kid;
   if (S.game) return vGame();
   if (k.screen === 'orari') {
     const now = nowItem();
-    return kidTop('Orari i ditës') + `<div class="stack">${S.sched.map((x) => { const done = S.schedDone.includes(x.id); return `<button class="sched ${done ? 'done' : ''} ${now && now.id === x.id ? 'now' : ''}" data-a="sched" data-v="${x.id}" aria-pressed="${done}"><span class="sq">${icon(x.icon)}</span><span class="spacer">${now && now.id === x.id ? '<span class="small" style="color:var(--teal);display:block">TANI</span>' : ''}${esc(x.label)}</span><span class="tick">${done ? icon('check') : ''}</span></button>`; }).join('') || '<p class="muted">Orari është bosh.</p>'}</div>`;
+    return kidTop('Orari i ditës') + nowNext() + `<div class="stack">${S.sched.map((x) => { const done = S.schedDone.includes(x.id); return `<button class="sched ${done ? 'done' : ''} ${now && now.id === x.id ? 'now' : ''}" data-a="sched" data-v="${x.id}" aria-pressed="${done}"><span class="sq">${icon(x.icon)}</span><span class="spacer">${esc(x.label)}</span><span class="tick">${done ? icon('check') : ''}</span></button>`; }).join('') || '<p class="muted">Orari është bosh.</p>'}</div>`;
   }
   if (k.screen === 'hapat') {
     return kidTop('Hapat') + `<div class="grid2">${Object.entries(D.SEQS).map(([id, s]) => `<button class="tile" style="background:#fff;height:200px" data-a="seq" data-v="${id}"><span class="circ" style="background:var(--sun-l);color:var(--sun-d)">${icon(s.i)}</span>${esc(s.title)}<span class="muted small">${s.steps.length} hapa</span></button>`).join('')}</div>`;
@@ -543,7 +589,7 @@ function vKid() {
   return `<div class="kid-top"><h1 class="spacer">Përshëndetje${S.child.name ? ', ' + esc(S.child.name) : ''}!</h1>
       <button class="btn btn-g gate" style="min-height:44px;font-size:15px" data-gate="1" aria-label="Për prindin: mbaje shtypur 3 sekonda">${icon('lock')} Prindi<i></i></button></div>
     <div class="stack">
-    ${now ? `<button class="now" data-a="kid" data-v="orari"><span class="sq">${icon(now.icon)}</span><span><span class="small" style="color:var(--teal);font-weight:900;display:block">TANI</span><b style="font-size:24px">${esc(now.label)}</b></span></button>` : ''}
+    ${nowNext(true)}
     <div class="grid2 grid4">${tiles.map(([s, l, i, bg, fg]) => `<button class="tile" style="background:${bg}" data-a="kid" data-v="${s}"><span class="circ" style="color:${fg}">${icon(i)}</span>${l}</button>`).join('')}</div>
     <button class="tile" style="background:#fff;height:96px;flex-direction:row;font-size:20px" data-a="kid" data-v="aac"><span class="circ" style="width:60px;height:60px;font-size:34px;background:var(--pink-l);color:var(--pink)">${icon('talkBoard')}</span>Fol me figura</button>
     <div class="card"><p class="muted small" style="font-weight:800;margin-bottom:8px">Fytyrat e mia</p><div class="row" style="justify-content:space-between">${[0, 1, 2, 3, 4].map((n) => n < S.tokens ? smile('slotf') : '<div class="slot"></div>').join('')}</div></div>
@@ -641,8 +687,8 @@ function testItems() {
   const one = (g, n, lvl = 2) => GEN[g](lvl, n);
   return [...one('me-trego', 2), ...one('pjeset-trupit', 1), ...one('madh-vogel', 2), ...one('pak-shume', 1), ...one('cka-nuk-shkon', 1), ...one('loja-motit', 1), ...one('radhit-hapat', 1, 1), ...one('si-ndihet', 1), ...one('emerto', 2), ...one('bej-si-une', 2), ...one('ciftet-fjaleve', 1), ...one('rrokjet', 1), ...one('cfare-u-zhduk', 1, 1), ...one('ku-po-shikon', 1, 1), ...one('prit-sinjalin', 3)];
 }
-function startGame(gid, mode = 'loje') {
-  const items = mode === 'test' ? (S.demo ? demoTestItems(S.demo.band) : testItems()) : GEN[gid](bandOf() === 'b1' ? 1 : levelOf(gid));
+function startGame(gid, mode = 'loje', preset) {
+  const items = preset || (mode === 'test' ? (S.demo ? demoTestItems(S.demo.band) : testItems()) : GEN[gid](bandOf() === 'b1' ? 1 : levelOf(gid)));
   const sessionId = uuid();
   enqueue('sessions', { id: sessionId, child_id: S.childId, kind: mode === 'test' ? 'test' : 'loje' });
   S.game = { gid, mode, items, idx: 0, sessionId, results: [], attempt: 0, fb: '', hint: null, lock: false, t0: Date.now(), lvl: mode === 'test' ? 2 : levelOf(gid) };
@@ -795,12 +841,20 @@ const A = {
   },
   demoGame(v) { S.kid = { screen: 'lojera' }; startGame(v); },
   demoTest() { startGame(null, 'test'); },
+  demoRoutine() { S.sched = D.DEFAULT_SCHEDULE.map(([label, ic], n) => ({ id: 'd' + n, label, icon: ic, sort: n })); S.schedDone = []; S.schedRewarded = new Set(); S.view = 'kid'; S.kid = { screen: 'orari' }; S.game = null; render(); speak(S.sched[0].label); },
   demoExit() { S.demo = null; S.child = null; S.games = []; S.domains = []; S.view = 'auth'; render(); },
   demoSignup() { S.demo = null; S.child = null; S.games = []; S.domains = []; S.authTab = 'signup'; S.view = 'auth'; render(); },
   async sched(id) {
     const done = S.schedDone.includes(id);
-    if (done) { S.schedDone = S.schedDone.filter((x) => x !== id); render(); const { error } = await sb.from('schedule_log').delete().eq('item_id', id).eq('day', ymd()); if (error) toast(errText(error)); }
-    else { S.schedDone.push(id); addToken('orari'); render(); enqueue('schedule_log', { item_id: id, child_id: S.childId, day: ymd() }); }
+    S.schedRewarded = S.schedRewarded || new Set();
+    if (done) { S.schedDone = S.schedDone.filter((x) => x !== id); render(); if (S.demo) return; const { error } = await sb.from('schedule_log').delete().eq('item_id', id).eq('day', ymd()); if (error) toast(errText(error)); }
+    else {
+      S.schedDone.push(id); fx('ok');
+      // një hap jep vetëm një fytyrë në ditë, edhe nëse çshënohet dhe shënohet prapë
+      if (!S.schedRewarded.has(id)) { S.schedRewarded.add(id); addToken(`orari:${id}:${ymd()}`); }
+      render(); enqueue('schedule_log', { item_id: id, child_id: S.childId, day: ymd() });
+      const nx = nowItem(); if (nx) speak(nx.label);
+    }
   },
   seq(v) { S.kid = { screen: 'seq', seq: v, step: 0 }; render(); speak(D.SEQS[v].steps[0][0]); },
   seqPrev() { S.kid.step = Math.max(0, S.kid.step - 1); render(); },
@@ -841,7 +895,12 @@ const A = {
   async exportCsv() { await exportData(true); },
   async delChild() {
     const ok = await ask(`Kjo fshin përgjithmonë "${S.child.name}" dhe të gjitha lojërat, raportet dhe detyrat e tij. Shkruani emrin për ta konfirmuar.`, 'Fshi përgjithmonë', S.child.name);
-    if (!ok) return; const { error } = await sb.from('children').delete().eq('id', S.childId);
+    if (!ok) return;
+    // fshi edhe regjistrimet zanore të fëmijës (nuk fshihen vetë me rreshtat e databazës)
+    const lst = await sb.storage.from('zeri').list(S.childId, { limit: 1000 });
+    if (lst.error) { toast('Regjistrimet zanore nuk u fshinë. Provoni përsëri.'); return; }
+    if (lst.data.length) { const rm = await sb.storage.from('zeri').remove(lst.data.map((f) => `${S.childId}/${f.name}`)); if (rm.error) { toast('Regjistrimet zanore nuk u fshinë. Provoni përsëri.'); return; } }
+    const { error } = await sb.from('children').delete().eq('id', S.childId);
     if (error) { toast(errText(error)); return; } toast('Fëmija dhe të dhënat e tij u fshinë.'); store.set('hph-child', null); await loadChildren();
   },
   async leave() { if (!await ask('Të hiqeni nga ky fëmijë? Nuk do t\u2019i shihni më të dhënat e tij.', 'Hiqu')) return; const { error } = await sb.from('child_members').delete().eq('child_id', S.childId).eq('user_id', S.user.id); if (error) toast(errText(error)); else await loadChildren(); },
@@ -849,6 +908,36 @@ const A = {
   async zeri() { S.view = 'zeri'; render(); await loadFrazat(); render(); },
   zeriBack() { VOICE.stop(); if (VOICE.recording()) VOICE.stopRec().catch(() => {}); S.view = 'parent'; S.tab = 'profili'; render(); },
   zeriTab(v) { S.zeriTab = v; render(); },
+  startRoutine() { S.view = 'kid'; S.kid = { screen: 'orari' }; S.game = null; render(); const n = nowItem(); if (n) speak(n.label); },
+  shortGame(v) { S.view = 'kid'; S.kid = { screen: 'lojera' }; const items = GEN[v](bandOf() === 'b1' ? 1 : levelOf(v)).slice(0, 5); startGame(v, 'loje', items); },
+  orariEdit() { S.edit = S.sched.map((x) => ({ id: x.id, label: x.label, icon: x.icon })); S.view = 'orariEdit'; render(); },
+  edMove(v) { readEdit(); const [n, d] = v.split(':').map(Number); const a = S.edit; const t = a[n]; a[n] = a[n + d]; a[n + d] = t; render(); },
+  edDel(v) { readEdit(); S.edit.splice(Number(v), 1); render(); },
+  edAdd() { readEdit(); S.edit.push({ id: null, label: '', icon: 'sun' }); render(); const el = document.querySelectorAll('[data-ed=label]'); if (el.length) el[el.length - 1].focus(); },
+  edCancel() { S.view = 'parent'; render(); },
+  async edSave() {
+    readEdit(); const list = S.edit.filter((x) => x.label.trim());
+    S.busy = true; render();
+    try {
+      const keep = new Set(list.filter((x) => x.id).map((x) => x.id));
+      const gone = S.sched.filter((x) => !keep.has(x.id)).map((x) => x.id);
+      // hapat e hequr çaktivizohen, që historia e ditëve të kaluara të mbetet
+      if (gone.length) { const { error } = await sb.from('schedule_items').update({ active: false }).in('id', gone); if (error) throw error; }
+      for (const [n, x] of list.entries()) {
+        const row = { label: x.label.trim(), icon: x.icon, sort: n };
+        const { error } = x.id ? await sb.from('schedule_items').update(row).eq('id', x.id) : await sb.from('schedule_items').insert({ ...row, child_id: S.childId });
+        if (error) throw error;
+      }
+      S.busy = false; S.view = 'parent'; S.tab = 'sot'; await loadChild(); toast('Orari u ruajt.');
+    } catch (e) { S.busy = false; render(); toast(errText(e)); }
+  },
+  async revoke(v) {
+    const m = S.members.find((x) => x.id === v); if (!m) return;
+    if (!await ask(`T’i hiqet qasja ${m.full_name || m.email || 'këtij përdoruesi'}? Nuk do t’i shohë më ecurinë, raportet dhe regjistrimet zanore të ${S.child.name}.`, 'Hiq qasjen')) return;
+    const { error } = await sb.from('child_members').delete().eq('child_id', S.childId).eq('user_id', v);
+    if (error) { toast(errText(error)); return; }
+    toast('Qasja u hoq.'); await loadMembers(); render();
+  },
   async zPlay(v) { const t = S.frazat[Number(v)].t; if (!await VOICE.say(t)) toast('Kjo frazë nuk ka ende zë.'); },
   async zRec(v) {
     const t = S.frazat[Number(v)].t;
@@ -917,6 +1006,7 @@ async function exportData(csv) {
   }
   const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = file; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 4000);
 }
+function readEdit() { document.querySelectorAll('[data-ed]').forEach((el) => { const x = S.edit[Number(el.dataset.n)]; if (x) x[el.dataset.ed] = el.value; }); }
 function ask(text, okLabel, mustType) {
   return new Promise((resolve) => {
     const d = document.createElement('dialog');
@@ -934,9 +1024,10 @@ document.addEventListener('click', (e) => {
 document.addEventListener('change', async (e) => {
   const t = e.target;
   if (t.matches('.pill input')) t.closest('.pill').classList.toggle('on', t.checked);
+  if (t.dataset.ed === 'icon') { readEdit(); render(); return; }
   if (t.dataset.ch === 'child') {
     if (t.value === '__new') { S.view = 'newchild'; S.authErr = ''; render(); return; }
-    S.childId = t.value; S.tab = 'ecuria'; await loadChild();
+    S.childId = t.value; S.tab = 'sot'; await loadChild();
   }
 });
 // porta e prindit: mbaje shtypur 3 sekonda
@@ -944,7 +1035,7 @@ let gateT = null;
 document.addEventListener('pointerdown', (e) => {
   const g = e.target.closest('[data-gate]'); if (!g) return;
   g.classList.add('hold');
-  gateT = setTimeout(() => { S.view = 'parent'; S.tab = 'ecuria'; S.game = null; render(); loadChild(); }, 3000);
+  gateT = setTimeout(() => { S.view = 'parent'; S.tab = 'sot'; S.game = null; render(); loadChild(); }, 3000);
 });
 ['pointerup', 'pointerleave', 'pointercancel'].forEach((x) => document.addEventListener(x, () => { clearTimeout(gateT); document.querySelectorAll('.gate.hold').forEach((g) => g.classList.remove('hold')); }, true));
 
@@ -990,7 +1081,7 @@ document.addEventListener('submit', async (e) => {
         const { error } = await sb.from('children').insert({ id, ...row }); if (error) throw error;
         const r2 = await sb.from('consents').insert({ child_id: id, version: C.consentVersion }); if (r2.error) throw r2.error;
         const r3 = await sb.from('schedule_items').insert(D.DEFAULT_SCHEDULE.map(([label, ic], n) => ({ child_id: id, label, icon: ic, sort: n }))); if (r3.error) throw r3.error;
-        busy(false); S.tab = 'ecuria'; S.view = 'parent'; await loadChildren(id); toast('Profili u ruajt.'); return;
+        busy(false); S.tab = 'sot'; S.view = 'parent'; await loadChildren(id); toast('Profili u ruajt.'); return;
       }
       row.sound_on = !!fd.get('sound'); row.animations_on = !!fd.get('anim');
       const { error } = await sb.from('children').update(row).eq('id', S.childId); if (error) throw error;

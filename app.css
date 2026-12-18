@@ -64,7 +64,7 @@ input:focus,select:focus{border-color:var(--teal);outline:none}
 /* prindi */
 .top{display:flex;align-items:center;gap:10px;margin-bottom:14px}
 .top select{height:44px;width:auto;max-width:60%;font-weight:900;border-radius:22px}
-.tabbar{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:#fff;border-radius:22px;padding:6px;margin-top:16px;box-shadow:0 -1px 6px rgba(30,43,58,.1)}
+.tabbar{position:sticky;bottom:0;display:grid;grid-template-columns:repeat(4,minmax(0,1fr));background:#fff;border-radius:22px;padding:6px;margin-top:16px;box-shadow:0 -1px 6px rgba(30,43,58,.1)}
 .tabbar button{height:58px;border:0;background:transparent;border-radius:16px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-weight:900;font-size:13px;color:var(--muted)}
 .tabbar button .ic{font-size:24px}
 .tabbar button.on{color:var(--teal);background:var(--teal-l)}
@@ -209,3 +209,22 @@ form:has(select[name=per] option[value=x]:checked) .logodates{display:flex}
 .demo-band:hover,.demo-band:focus-visible{border-color:var(--teal)}
 .demo-note{background:var(--sun-l)}
 .linkbtn{background:none;border:0;padding:0;color:var(--teal);font:inherit;font-weight:800;text-decoration:underline;cursor:pointer}
+
+/* TANI / PASTAJ */
+.nownext{display:flex;flex-direction:column;gap:8px;margin-bottom:14px}
+.nownext .now .tick{width:52px;height:52px;border-radius:26px;border:3px solid var(--teal);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.nownext .then{display:flex;align-items:center;gap:12px;padding:10px 14px;margin-left:24px;border-radius:18px;background:rgba(255,255,255,.6);border:2px dashed var(--line);font-size:19px}
+.nownext .then .sq{width:44px;height:44px;border-radius:14px;background:#fff;color:var(--muted);display:flex;align-items:center;justify-content:center;font-size:28px;flex:none}
+.nownext.alldone{flex-direction:row;align-items:center;gap:12px;padding:14px;border-radius:20px;background:var(--teal-l);font-size:20px}
+.sot .nn .sq{width:52px;height:52px;border-radius:16px;background:var(--teal-l);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:32px;flex:none}
+.sot .nn b{font-size:20px}
+.btn-xs{min-height:36px;padding:4px 12px;font-size:14px;margin-left:8px}
+.taskrow{width:100%;background:none;border:0;border-top:1px solid var(--line);text-align:left;padding:10px 0;font:inherit;font-weight:800;gap:12px;display:flex;align-items:center}
+.taskrow .tick{width:30px;height:30px;border-radius:9px;border:2px solid var(--line);display:flex;align-items:center;justify-content:center;color:#fff;flex:none}
+.taskrow .tick.on{background:var(--teal);border-color:var(--teal)}
+.edrow{display:flex;align-items:center;gap:10px;flex-direction:row}
+.edrow .sq{width:48px;height:48px;border-radius:14px;background:var(--teal-l);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:30px;flex:none}
+.edrow input,.edrow select{width:100%}
+.edbtns{display:flex;flex-direction:column;gap:2px}
+.edbtns .iconbtn{width:40px;height:36px;font-size:18px}
+.demo-band b{display:flex;align-items:center;gap:8px}
