@@ -33,11 +33,13 @@
   });
   Object.assign(D.DOMAIN_STYLE, {
     gramatika: { i: 'grammar', c: '#9C3D6B', t: '#F6E7EF' },
-    leximi: { i: 'abc', c: '#3D6FB6', t: '#E5EDF8' }
+    leximi: { i: 'abc', c: '#3D6FB6', t: '#E5EDF8' },
+    fjalori: { i: 'talk', c: '#2E7D4F', t: '#E4F2E8' }
   });
   Object.assign(D.PRACTICE_TIP, {
     gramatika: 'Gjatë ditës përdorni bashkë njëjësin dhe shumësin: «një mollë – dy mollë», «molla – mollët».',
-    leximi: 'Kërkoni bashkë shkronjën e parë të emrave në shtëpi dhe në rrugë.'
+    leximi: 'Kërkoni bashkë shkronjën e parë të emrave në shtëpi dhe në rrugë.',
+    fjalori: 'Emërtoni gjatë ditës sendet, ushqimet dhe veprimet: «Kjo është molla. Po pi ujë.» Pastaj pyesni: «Çka është kjo?»'
   });
 
   // «Prek dhe shiko» (1½–3): shkak–pasojë, prek kutinë dhe del një send
