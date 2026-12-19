@@ -103,6 +103,7 @@ async function afterLogin(session) {
     sb.from('games').select('*').eq('active', true)
   ]);
   S.profile = prof; S.domains = doms || []; S.games = games || [];
+  if (prof?.role === 'admin') { S.view = 'admin'; render(); await loadAdmin(); flush(); return; }
   await loadChildren();
   flush();
 }
@@ -163,7 +164,7 @@ function afterRender() {
 function render() {
   const v = S.view;
   if (v !== lastView) { lastView = v; window.scrollTo(0, 0); }
-  const html = v === 'auth' ? vAuth() : v === 'demo' ? vDemo() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
+  const html = v === 'auth' ? vAuth() : v === 'demo' ? vDemo() : v === 'admin' ? vAdmin() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
     : v === 'parent' ? vParent() : v === 'zeri' ? vZeri() : v === 'orariEdit' ? vOrariEdit() : v === 'pyetesori' ? vPyetesori() : v === 'pyetesoriR' ? vPyetesoriR() : v === 'logoform' ? vLogoForm() : v === 'kid' ? vKid() : v === 'report' ? vReport()
     : v === 'waiting' ? `<div class="auth stack"><div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div><div class="card stack"><h2>Ende asnjë fëmijë</h2><p class="muted">Si terapist, i shihni fëmijët kur prindi ju fton. Hapni lidhjen e ftesës që ju dërgoi prindi, pastaj hyni me këtë llogari.</p></div><button class="btn btn-g" data-a="signOut">Dil nga llogaria</button></div>`
     : `<div class="boot"><p>Po hapet…</p></div>`;
@@ -196,6 +197,36 @@ function vAuth() {
       <button type="button" class="btn btn-s" data-a="demo">Provo tani</button></div>`}
   </div>`;
 }
+/* ---------- paneli i administratorit: numra të përgjithshëm, pa të dhëna të fëmijëve ---------- */
+async function loadAdmin() {
+  const [o, u] = await Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_users')]);
+  if (o.error || u.error) { S.admin = { error: errText(o.error || u.error) }; render(); return; }
+  S.admin = { o: o.data, users: u.data || [] }; render();
+}
+function vAdmin() {
+  const top = `<div class="top"><div class="logo spacer"><img src="icon.svg" alt="">Admin</div><button class="btn btn-g" style="min-height:44px" data-a="adminReload">Rifresko</button><button class="btn btn-g" style="min-height:44px" data-a="signOut">Dil</button></div>`;
+  const A = S.admin;
+  if (!A) return top + '<div class="content"><p class="muted">Po hapet…</p></div>';
+  if (A.error) return top + `<div class="content"><p class="err">${esc(A.error)}</p></div>`;
+  const o = A.o; const k = (n, l) => `<div><b>${n ?? 0}</b><span>${l}</span></div>`;
+  const wk = o.weekly || []; const mx = Math.max(1, ...wk.map((x) => x.sessions));
+  const chart = wk.map((x) => `<div class="wbar"><i style="height:${Math.round(100 * x.sessions / mx)}%"></i><span>${x.w.slice(8, 10)}.${x.w.slice(5, 7)}</span><em>${x.sessions}</em></div>`).join('');
+  const games = (o.top_games_30d || []).map((g) => `<tr><td>${esc(g.name)}</td><td>${g.n}</td><td>${g.solo}%</td></tr>`).join('');
+  const roleL = { parent: 'Prind', therapist: 'Terapist', admin: 'Admin' };
+  const users = A.users.map((u) => `<tr><td><b>${esc(u.full_name || '—')}</b><br><span class="muted small">${esc(u.email)}</span><br><span class="muted small">${u.children} fëmijë · hapur ${dmy(u.created_at)}${u.last_activity ? ' · aktiv ' + dmy(u.last_activity) : u.last_sign_in_at ? ' · hyri ' + dmy(u.last_sign_in_at) : ''}</span>${u.confirmed ? '' : '<br><span class="badge b-low">pa konfirmuar</span>'}<div style="margin-top:6px">${u.role === 'admin' ? 'Admin' : `<select data-ch="adminRole" data-id="${u.id}" aria-label="Roli"><option value="parent" ${u.role === 'parent' ? 'selected' : ''}>Prind</option><option value="therapist" ${u.role === 'therapist' ? 'selected' : ''}>Terapist</option></select>`}</td>
+</tr>`).join('');
+  return top + `<div class="content stack admin">
+    <div class="card stack"><h2>Përdoruesit</h2><div class="kpis">${k(o.users, 'gjithsej')}${k(o.parents, 'prindër')}${k(o.therapists, 'terapistë')}${k(o.new_users_7d, 'të rinj (7 ditë)')}</div>
+      <p class="muted small">${o.new_users_30d} të rinj në 30 ditë · ${o.unconfirmed} pa e konfirmuar emailin · ${o.admins} admin</p></div>
+    <div class="card stack"><h2>Përdorimi</h2><div class="kpis">${k(o.children, 'fëmijë')}${k(o.active_children_7d, 'aktivë (7 ditë)')}${k(o.sessions_7d, 'seanca (7 ditë)')}${k(o.trials_30d, 'përgjigje (30 ditë)')}</div>
+      <p class="muted small">${o.active_children_30d} fëmijë aktivë në 30 ditë · ${o.children_with_therapist} me terapist · ${o.tests_total} kontrolle · ${o.reports_total} raporte · ${o.questionnaires_total} pyetësorë · ${o.voice_clips} regjistrime zanore</p></div>
+    <div class="card stack"><h2>Seancat javë pas jave</h2><div class="wchart">${chart}</div></div>
+    <div class="card stack"><h2>Lojërat më të luajtura (30 ditë)</h2>${games ? `<table class="lt"><thead><tr><th>Loja</th><th>Përgj.</th><th>Pa ndihmë</th></tr></thead><tbody>${games}</tbody></table>` : '<p class="muted small">Ende asnjë lojë.</p>'}</div>
+    <div class="card stack"><h2>Llogaritë</h2><div class="tw"><table class="lt"><thead><tr><th>Përdoruesi dhe roli</th></tr></thead><tbody>${users}</tbody></table></div>
+      <p class="muted small">Për mbrojtjen e të dhënave, administratori sheh vetëm numra dhe llogaritë, jo emrat e fëmijëve, rezultatet e tyre apo regjistrimet zanore. Ato i shohin vetëm prindërit dhe terapistët e ftuar.</p></div>
+  </div>`;
+}
+
 /* ---------- prova pa llogari ---------- */
 function vDemo() {
   const top = `<div class="top"><button class="iconbtn" aria-label="Kthehu" data-a="demoExit">${icon('back')}</button><b class="spacer" style="font-size:19px">Provo pa llogari</b></div>`;
@@ -1001,6 +1032,7 @@ const A = {
   tab(v) { S.tab = v; render(); if (v === 'profili') loadMembers(); window.scrollTo(0, 0); },
   kidMode() { S.view = 'kid'; S.kid = { screen: 'home' }; S.game = null; render(); window.scrollTo(0, 0); },
   kid(v) { if (S.demo) { S.game = null; S.view = 'demo'; render(); return; } S.kid = { screen: v }; S.game = null; render(); window.scrollTo(0, 0); },
+  async adminReload() { S.admin = null; render(); await loadAdmin(); },
   demo() { S.demo = { band: null }; S.view = 'demo'; render(); },
   async demoBand(v) {
     if (!v) { S.demo.band = null; render(); return; }
@@ -1210,6 +1242,7 @@ document.addEventListener('change', async (e) => {
   const t = e.target;
   if (t.matches('.pill input')) t.closest('.pill').classList.toggle('on', t.checked);
   if (t.dataset.ed === 'icon') { readEdit(); render(); return; }
+  if (t.dataset.ch === 'adminRole') { sb.rpc('admin_set_role', { p_user: t.dataset.id, p_role: t.value }).then(({ error }) => { toast(error ? errText(error) : 'Roli u ndryshua.'); loadAdmin(); }); return; }
   if (t.dataset.ch === 'child') {
     if (t.value === '__new') { S.view = 'newchild'; S.authErr = ''; render(); return; }
     S.childId = t.value; S.tab = 'sot'; await loadChild();
