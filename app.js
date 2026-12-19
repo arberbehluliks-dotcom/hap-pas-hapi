@@ -518,12 +518,12 @@ async function buildLogo(from, to, notes, qs) {
   const tests = reps.data.filter((r) => r.summary?.kind === 'test').map((r) => ({ at: r.created_at, total: r.summary.total_pct, items: r.summary.items, domains: (r.summary.domains || []).map((d) => ({ name: d.name, pct: d.pct })) }));
   const taskRows = tasks.data.map((t) => ({ title: t.title, week: t.week_start, done: marks.filter((m) => m.task_id === t.id).length }));
   // programi: kuptueshmëri / verbale / gjeneralizim për çdo njësi
-  const prog = P.UNITS.map((un) => { const l = all.filter((t) => t.game_id === un.id); if (!l.length) return null;
-    const m = {}; for (const md of ['r', 'e', 'g']) { const x = l.filter((t) => t.mode === md); m[md] = x.length ? { n: x.length, solo: pctOf(count(x)[0], x.length) } : null; }
-    return { name: un.n, m }; }).filter(Boolean);
+  const prog = [...P.UNITS, ...L.M].map((un) => { const l = all.filter((t) => t.game_id === un.id); if (!l.length) return null;
+    const rows = modesOf(un.id).map(([mk, md]) => { const x = l.filter((t) => t.mode === mk); return x.length ? { mode: md.n, n: x.length, solo: pctOf(count(x)[0], x.length) } : null; }).filter(Boolean);
+    return { name: un.n, rows }; }).filter(Boolean);
   // fjalët / sendet që i ka ende të vështira
   const byItem = {}; all.filter((t) => t.item).forEach((t) => { const k = t.game_id + '|' + (t.mode || '') + '|' + t.item; (byItem[k] = byItem[k] || []).push(t); });
-  const hard = Object.entries(byItem).map(([k, l]) => { const [gid, md, item] = k.split('|'); return { game: gm[gid]?.name || gid, mode: md, item, n: l.length, solo: pctOf(count(l)[0], l.length) }; })
+  const hard = Object.entries(byItem).map(([k, l]) => { const [gid, md, item] = k.split('|'); return { game: gm[gid]?.name || gid, mode: md, modeN: md ? modeName(gid, md) : '', item, n: l.length, solo: pctOf(count(l)[0], l.length) }; })
     .filter((x) => x.n >= 2 && x.solo < 50).sort((a, b) => a.solo - b.solo || b.n - a.n).slice(0, 15);
   const q = (S.quests || []).find((x) => x.created_at < tTo);
   const quest = q ? { at: q.created_at, band: q.band, notes: q.notes, secs: questSummary(q).map((x) => ({ n: x.n, cnt: x.cnt, younger: x.younger.map((r) => [r.t, r.a]), now: x.now.map((r) => [r.t, r.a]) })) } : null;
@@ -572,8 +572,8 @@ function vLogoReport(r) {
     ${weekChart(s.weekly)}
     <div class="card stack"><h2>Sipas fushave</h2><div class="tw"><table class="lt"><thead><tr><th>Fusha</th><th>Përgj.</th><th>Pa ndihmë</th><th>Me ndihmë</th><th>Ndryshimi</th></tr></thead><tbody>${doms}</tbody></table></div></div>
     <div class="card stack"><h2>Sipas lojërave</h2><div class="tw"><table class="lt"><thead><tr><th>Loja</th><th>Përgj.</th><th>Ditë</th><th>Pa ndihmë</th><th>Me ndihmë</th><th>Niveli</th><th>Ndryshimi</th><th>Gjendja</th></tr></thead><tbody>${games}</tbody></table></div></div>
-    ${s.prog && s.prog.length ? `<div class="card stack"><h2>Kuptueshmëri, verbale, gjeneralizim</h2><p class="muted small">Përqindja pa ndihmë për çdo njësi të programit. «—» = nuk u ushtrua.</p><div class="tw"><table class="lt"><thead><tr><th>Njësia</th><th>Kuptueshmëri</th><th>Verbale</th><th>Gjeneralizim</th></tr></thead><tbody>${s.prog.map((x) => `<tr><td>${esc(x.name)}</td>${['r', 'e', 'g'].map((m) => `<td>${x.m[m] ? `<b>${x.m[m].solo}%</b> <span class="muted small">(${x.m[m].n})</span>` : '—'}</td>`).join('')}</tr>`).join('')}</tbody></table></div></div>` : ''}
-    ${s.hard && s.hard.length ? `<div class="card stack"><h2>Ende të vështira</h2><p class="muted small">Fjalë, sende ose koncepte me më pak se 50% pa ndihmë (të paktën 2 provë).</p><table class="lt"><thead><tr><th>Çka</th><th>Ku</th><th>Pa ndihmë</th></tr></thead><tbody>${s.hard.map((x) => `<tr><td><b>${esc(x.item)}</b></td><td>${esc(x.game)}${x.mode ? ` · ${P.MODES[x.mode].n.toLowerCase()}` : ''}</td><td>${x.solo}% <span class="muted small">(${x.n})</span></td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${s.prog && s.prog.length ? `<div class="card stack"><h2>Programi i librit: sipas mënyrës</h2><p class="muted small">Kuptueshmëri (REC), verbale (EKS), gjeneralizim dhe mënyrat e tjera të librit. Përqindja pa ndihmë dhe numri i provave.</p><div class="tw"><table class="lt"><thead><tr><th>Moduli</th><th>Mënyra</th><th>Pa ndihmë</th><th>Prova</th></tr></thead><tbody>${s.prog.map((x) => (x.rows || (x.m ? Object.entries(x.m).filter(([, v]) => v).map(([k, v]) => ({ mode: ({ r: 'Kuptueshmëri', e: 'Verbale', g: 'Gjeneralizim' })[k], ...v })) : [])).map((r, i) => `<tr><td>${i ? '' : `<b>${esc(x.name)}</b>`}</td><td>${esc(r.mode)}</td><td><b>${r.solo}%</b></td><td>${r.n}</td></tr>`).join('')).join('')}</tbody></table></div></div>` : ''}
+    ${s.hard && s.hard.length ? `<div class="card stack"><h2>Ende të vështira</h2><p class="muted small">Fjalë, sende ose koncepte me më pak se 50% pa ndihmë (të paktën 2 provë).</p><table class="lt"><thead><tr><th>Çka</th><th>Ku</th><th>Pa ndihmë</th></tr></thead><tbody>${s.hard.map((x) => `<tr><td><b>${esc(x.item)}</b></td><td>${esc(x.game)}${x.modeN ? ` · ${esc(x.modeN.toLowerCase())}` : ''}</td><td>${x.solo}% <span class="muted small">(${x.n})</span></td></tr>`).join('')}</tbody></table></div>` : ''}
     <div class="card stack"><h2>Sa ndihmë iu dha</h2><table class="lt"><thead><tr><th>Lloji i ndihmës</th><th>Herë</th><th>Pjesa</th></tr></thead><tbody>${help}</tbody></table></div>`
     : '<div class="card"><p>Në këtë periudhë nuk ka lojëra të regjistruara.</p></div>'}
     <div class="card stack"><h2>Loja e kontrollit</h2>${tests}</div>
@@ -623,16 +623,23 @@ function vKid() {
       <div class="row" style="margin-top:auto">${k.step > 0 ? `<button class="btn btn-s btn-big" style="flex:1" data-a="seqPrev">Prapa</button>` : ''}<button class="btn btn-p btn-big" style="flex:2" data-a="seqNext">${k.step === s.steps.length - 1 ? 'Mbarova' : 'Tjetri'}</button></div></div>`;
   }
   if (k.screen === 'njesia') {
-    const un = P.UNITS.find((x) => x.id === k.unit); const bi = ['b1', 'b2', 'b3', 'b4'];
-    return kidTop(un.n) + `<div class="stack">${['r', 'e', 'g'].map((m) => { const md = P.MODES[m]; const early = bi.indexOf(bandOf()) < bi.indexOf(un.bands[m]);
-      return `<button class="modebtn m-${m}" data-a="unitMode" data-v="${m}"><span class="mv">${md.v}</span><span class="spacer"><b>${md.n}</b><span class="small">${md.note}${early ? ` Zakonisht nga ${esc(bandInfo(un.bands[m]).short)} vjeç.` : ''}</span></span>${m === 'e' ? '<span class="small muted">me prindin</span>' : ''}</button>`; }).join('')}</div>`;
+    const un = P.UNITS.find((x) => x.id === k.unit) || L.M.find((x) => x.id === k.unit); const bi = ['b1', 'b2', 'b3', 'b4'];
+    const parentKinds = (mk, md) => md.items ? md.items.every((x) => x.kind === 'parent') : (mk === 'e' && !md.make);
+    return kidTop(un.n) + `<div class="stack">${modesOf(un.id).map(([m, md]) => { const early = md.band && bi.indexOf(bandOf()) < bi.indexOf(md.band); const cls = 'reg'.includes(m) && m.length === 1 ? m : 'x';
+      const withParent = P.MODES[m] ? m === 'e' : parentKinds(m, md);
+      return `<button class="modebtn m-${cls}" data-a="unitMode" data-v="${m}"><span class="mv">${esc(md.v || (withParent ? 'Me prindin' : 'Luaj'))}</span><span class="spacer"><b>${esc(md.n)}</b><span class="small">${esc(md.note || '')}${early ? ` Zakonisht nga ${esc(bandInfo(md.band).short)} vjeç.` : ''}</span></span></button>`; }).join('')}</div>`;
   }
   if (k.screen === 'lojera') {
-    const units = P.UNITS.filter((un) => (D.GAME_BANDS[un.id] || []).includes(bandOf()));
-    const utiles = units.map((un) => `<button class="tile" style="background:#fff;height:150px;font-size:18px;padding:8px" data-a="unit" data-v="${un.id}"><span class="circ" style="width:64px;height:64px;font-size:40px;background:var(--sun-l)"><span class="emo">${un.e}</span></span>${esc(un.n)}</button>`).join('');
+    const USEC = { 'p-objektet': 'fjalori', 'p-veprimet': 'fjalori', 'p-emocionet': 'fjalori', 'p-dhomat': 'fjalori', 'p-profesionet': 'fjalori', 'p-ngjyrat': 'konceptet', 'p-konceptet': 'konceptet', 'p-kategorite': 'menduarit' };
+    const inBand = (id) => (D.GAME_BANDS[id] || []).includes(bandOf()) || S.kid.all;
+    const mods = [...P.UNITS.map((u) => ({ ...u, sec: USEC[u.id] })), ...L.M].filter((m) => inBand(m.id));
+    const units = mods;
+    const tile = (m) => `<button class="tile" style="background:#fff;height:140px;font-size:17px;padding:8px" data-a="unit" data-v="${m.id}"><span class="circ" style="width:60px;height:60px;font-size:36px;background:var(--sun-l)"><span class="emo">${m.e}</span></span>${esc(m.n)}</button>`;
+    const utiles = L.SECS.map(([k, n]) => { const ms = mods.filter((m) => m.sec === k); return ms.length ? `<h3 class="kidh2">${esc(n)}</h3><div class="grid2">${ms.map(tile).join('')}</div>` : ''; }).join('')
+      + `<button class="btn btn-g" style="margin-top:10px" data-a="kidAll">${S.kid.all ? 'Shfaq vetëm për moshën' : 'Shfaq të gjitha moshat'}</button>`;
     const artic = S.games.filter((g) => g.domain_id === 'artikulimi' && GEN[g.id]);
     const list = bandGames().filter((g) => !g.id.startsWith('p-') && g.domain_id !== 'artikulimi').sort((a, b) => S.domains.findIndex((d) => d.id === a.domain_id) - S.domains.findIndex((d) => d.id === b.domain_id));
-    return kidTop('Lojërat') + (units.length ? `<h2 class="kidh">Preke · Thuaje · Përgjithëso</h2><div class="grid2">${utiles}</div><h2 class="kidh">Lojëra të tjera</h2>` : '') + `<div class="grid2">${list.map((g) => { const st = D.DOMAIN_STYLE[g.domain_id]; return `<button class="tile" style="background:${st.t};height:170px;font-size:18px;padding:8px" data-a="play" data-v="${g.id}"><span class="circ" style="color:${st.c};width:68px;height:68px;font-size:40px">${icon(st.i)}</span>${esc(g.name)}${g.parent_scored ? '<span class="small muted">me prindin</span>' : ''}</button>`; }).join('')}</div>`
+    return kidTop('Lojërat') + (units.length ? `<h2 class="kidh">Programi: preke · thuaje · përgjithëso</h2>${utiles}<h2 class="kidh">Lojëra të tjera</h2>` : '') + `<div class="grid2">${list.map((g) => { const st = D.DOMAIN_STYLE[g.domain_id]; return `<button class="tile" style="background:${st.t};height:170px;font-size:18px;padding:8px" data-a="play" data-v="${g.id}"><span class="circ" style="color:${st.c};width:68px;height:68px;font-size:40px">${icon(st.i)}</span>${esc(g.name)}${g.parent_scored ? '<span class="small muted">me prindin</span>' : ''}</button>`; }).join('')}</div>`
       + (artic.length ? `<h2 class="kidh">Artikulimi</h2><p class="muted small">Tingujt ushtrohen sipas nevojës, jo sipas moshës.</p><div class="grid2">${artic.map((g) => `<button class="tile" style="background:${D.DOMAIN_STYLE.artikulimi.t};height:150px;font-size:18px;padding:8px" data-a="play" data-v="${g.id}"><span class="circ" style="color:${D.DOMAIN_STYLE.artikulimi.c};width:64px;height:64px;font-size:40px">${icon(D.DOMAIN_STYLE.artikulimi.i)}</span>${esc(g.name)}</button>`).join('')}</div>` : '');
   }
   if (k.screen === 'aac') {
@@ -821,16 +828,44 @@ function progGen(u, mode, lvl, n = 6) {
   }
   return [];
 }
-for (const un of P.UNITS) GEN[un.id] = (lvl, n) => progGen(un.id, S.pmode || 'r', lvl, n);
+/* ---------- programi i plotë i librit: gjenerator i përgjithshëm ---------- */
+const L = D.LIBRI;
+function libItems(gid, mk, md, lvl, n = 6) {
+  let list = md.make ? md.make(lvl, n) : md.items.filter((x) => !x.l || x.l <= Math.max(lvl, 1));
+  if (!list.length && md.items) { const lo = Math.min(...md.items.map((x) => x.l || 1)); list = md.items.filter((x) => (x.l || 1) <= lo); }
+  if (!md.make || list.length > n) list = pickN(list, Math.min(n, list.length));
+  return list.map((x) => {
+    if (x.kind === 'pick') {
+      const opts = x.o.map((v, i) => ({ key: 'k' + i, vis: v, label: v.cap || v.e || '' }));
+      return pickItem(gid, null, x.p, opts, 'k' + (x.ans || 0), { mode: mk, target: x.t, show: x.show ? { vis: x.show } : undefined, story: x.story, say: x.say, noShuffle: x.noShuffle });
+    }
+    if (x.kind === 'order') { const steps = x.steps.map((st, j) => ({ key: 'k' + j, vis: st.vis, label: st.label })); return { type: 'order', game: gid, prompt: x.p, steps, opts: shuffle(steps), chosen: [], mode: mk, target: x.t }; }
+    return { type: 'parent', game: gid, prompt: x.p, vis: x.vis || null, hint: x.hint, mode: mk, target: x.t };
+  });
+}
+// mënyrat e një moduli (njësitë r/e/g + shtesat, ose modulet e librit)
+function modesOf(id) {
+  const un = P.UNITS.find((x) => x.id === id);
+  if (un) return [...['r', 'e', 'g'].map((k) => [k, { ...P.MODES[k], band: un.bands[k] }]), ...Object.entries(un.extra || {})];
+  const m = L.M.find((x) => x.id === id); return m ? Object.entries(m.modes) : [];
+}
+const modeName = (gid, mk) => { const m = modesOf(gid).find(([k]) => k === mk); return m ? m[1].n : ''; };
+for (const un of P.UNITS) GEN[un.id] = (lvl, n) => { const ex = un.extra && un.extra[S.pmode]; return ex ? libItems(un.id, S.pmode, ex, lvl, n) : progGen(un.id, S.pmode || 'r', lvl, n); };
+for (const m of L.M) GEN[m.id] = (lvl, n) => { const mk = m.modes[S.pmode] ? S.pmode : Object.keys(m.modes)[0]; return libItems(m.id, mk, m.modes[mk], lvl, n); };
 // vizatimi i figurave të programit (emoji, ngjyra, skena)
 function vis(v) {
   if (!v) return '';
-  if (v.sw) return `<span class="swatch" style="background:${v.sw}"></span>`;
+  if (v.sw) return `<span class="swatch" style="background:${v.sw}"></span>${v.cap ? `<span class="emocap">${esc(v.cap)}</span>` : ''}`;
+  if (v.blob) return `<span class="blob" style="background:${v.blob}"></span>`;
+  if (v.dot) return `<span class="lightbox"><span class="ldot" style="background:${v.dot}"></span></span>`;
+  if (v.bar) return `<span class="vbar" style="height:${v.bar}px"></span>`;
+  if (v.pos2) return `<span class="sky ${v.pos2}"><span class="emo">${v.e}</span></span>`;
   if (v.i) return icon(v.i);
   if (v.row) return `<span class="emorow">${v.row.map((e) => `<span class="emo">${e}</span>`).join('')}</span>`;
   if (v.c) return `<span class="emocount">${Array.from({ length: v.c }, () => `<span>${v.e}</span>`).join('')}</span>`;
+  if (v.o && v.pos === 'wet') return `<span class="emo wet">${v.e}<span class="drops">💧💧</span></span>`;
   if (v.o) return `<span class="scene ${v.pos}"><span class="base">${v.e}</span><span class="obj">${v.o}</span></span>`;
-  return `<span class="emo" style="transform:scale(${v.s || 1}) scaleX(${v.w || 1})">${v.e}${v.dirty ? '<span class="dirt"></span>' : ''}</span>${v.cap ? `<span class="emocap">${esc(v.cap)}</span>` : ''}`;
+  return `<span class="emo ${v.off ? 'off' : ''}" style="transform:scale(${v.s || 1}) scaleX(${v.w || 1})">${v.e}${v.dirty ? '<span class="dirt"></span>' : ''}</span>${v.cap ? `<span class="emocap">${esc(v.cap)}</span>` : ''}`;
 }
 
 function record(correct, prompt) {
@@ -871,14 +906,14 @@ function vGame() {
   const it = g.items[g.idx];
   const head = `<div class="kid-top"><button class="iconbtn" aria-label="Ndalo lojën" data-a="quitGame">${icon('back')}</button>
       <div class="spacer"><div class="bar"><i style="width:${Math.round(100 * g.idx / g.items.length)}%;background:var(--teal)"></i></div></div>
-      ${it.mode ? `<span class="modechip m-${it.mode}">${P.MODES[it.mode].n}</span>` : ''}<b class="muted small">${g.idx + 1}/${g.items.length}</b></div>`;
+      ${it.mode ? `<span class="modechip m-${'reg'.includes(it.mode) && it.mode.length === 1 ? it.mode : 'x'}">${esc(modeName(it.game, it.mode))}</span>` : ''}<b class="muted small">${g.idx + 1}/${g.items.length}</b></div>`;
   const prompt = `<div class="prompt"><button class="say" aria-label="Dëgjo udhëzimin" data-a="say">${icon('speaker')}</button><span>${esc(it.type === 'memory' && it.phase === 'ask' ? it.ask : it.prompt)}</span></div>`;
   const fb = g.mode === 'test' ? (g.fb ? '<span>Faleminderit!</span>' : '') : g.fb === 'ok' ? '<span class="fb-ok">Bravo!</span>' : g.fb === 'try' ? '<span class="fb-try">Provo përsëri</span>' : '';
   let body = '';
   const optInner = (o) => o.vis ? vis(o.vis) : o.count ? `<span class="apples">${Array.from({ length: o.count }, () => icon(o.ci || 'apple')).join('')}</span>`
     : o.long ? `<span class="optlong">${esc(o.txt)}</span>` : o.txt ? `<span class="optxt">${esc(o.txt)}</span>` : o.color ? `<span style="color:${o.color}">${icon(o.i, 'fill')}</span>` : icon(o.i);
   const opts = (list, act = 'pick') => `<div class="opts ${list.some((o) => o.long) ? 'optslong' : ''}">${list.map((o) => `<button class="opt ${o.sm ? 'sm' : ''} ${g.hint === o.key ? 'hint' : ''} ${g.picked === o.key ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="${act}" data-v="${esc(o.key)}">${optInner(o)}</button>`).join('')}</div>`;
-  const show = (sh) => !sh ? '' : `<div class="card showcard">${sh.i ? `<span style="color:${sh.color || 'var(--ink)'}">${icon(sh.i, sh.color ? 'fill' : '')}</span>` : ''}${sh.txt ? `<span class="optxt">${esc(sh.txt)}</span>` : ''}</div>`;
+  const show = (sh) => !sh ? '' : sh.vis ? `<div class="bigpic progpic small">${vis(sh.vis)}</div>` : `<div class="card showcard">${sh.i ? `<span style="color:${sh.color || 'var(--ink)'}">${icon(sh.i, sh.color ? 'fill' : '')}</span>` : ''}${sh.txt ? `<span class="optxt">${esc(sh.txt)}</span>` : ''}</div>`;
   if (it.type === 'pick') {
     const arrow = it.arrow == null ? '' : `<div class="card showcard"><span style="color:var(--sun-d)">${icon('face')}</span><span class="arrowic" style="transform:rotate(${it.arrow}deg)">${icon('point')}</span></div>`;
     body = `${it.story ? `<div class="card story">${esc(it.story)}</div>` : ''}${show(it.show)}${arrow}${opts(it.opts)}`;
@@ -886,7 +921,7 @@ function vGame() {
     body = it.open ? `<div class="bigpic reveal open" aria-live="polite">${icon(it.obj.i)}<span>${esc(it.name)}</span></div>`
       : `<button class="bigpic reveal" aria-label="Hape kutinë" data-a="reveal">${icon('gift')}</button>`;
   } else if (it.type === 'order') {
-    body = `<div class="opts">${it.opts.map((o) => { const n = it.chosen.indexOf(o.key); return `<button class="opt ${g.hint === o.key ? 'hint' : ''} ${n >= 0 ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="order" data-v="${o.key}" ${n >= 0 ? 'disabled' : ''}>${n >= 0 ? `<span class="num">${n + 1}</span>` : ''}${icon(o.i)}</button>`; }).join('')}</div>
+    body = `<div class="opts">${it.opts.map((o) => { const n = it.chosen.indexOf(o.key); return `<button class="opt ${g.hint === o.key ? 'hint' : ''} ${n >= 0 ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="order" data-v="${o.key}" ${n >= 0 ? 'disabled' : ''}>${n >= 0 ? `<span class="num">${n + 1}</span>` : ''}${o.vis ? vis({ ...o.vis, cap: o.label }) : icon(o.i)}</button>`; }).join('')}</div>
       <p class="muted small" style="text-align:center">Prek fotot me radhë: çka vjen së pari, pastaj…</p>`;
   } else if (it.type === 'gonogo') {
     body = `<div class="bigpic" style="color:${it.go ? '#E0A020' : '#4A5A7A'}">${icon(it.go ? 'sun' : 'moon')}</div>
@@ -998,8 +1033,9 @@ const A = {
   seqPrev() { S.kid.step = Math.max(0, S.kid.step - 1); render(); },
   seqNext() { const s = D.SEQS[S.kid.seq]; S.kid.step++; if (S.kid.step >= s.steps.length) addToken('hapat:' + S.kid.seq); else speak(s.steps[S.kid.step][0]); render(); },
   play(v) { S.pmode = null; startGame(v, 'loje'); },
-  unit(v) { S.kid = { screen: 'njesia', unit: v }; render(); window.scrollTo(0, 0); },
-  unitMode(v) { S.pmode = v; startGame(S.kid.unit, 'loje'); },
+  unit(v) { S.kid = { screen: 'njesia', unit: v, all: S.kid.all }; render(); window.scrollTo(0, 0); },
+  kidAll() { S.kid.all = !S.kid.all; render(); },
+  unitMode(v) { S.pmode = v; const all = S.kid.all; startGame(S.kid.unit, 'loje'); S.kid.all = all; },
   quitGame() { const test = S.game && S.game.mode === 'test'; if (S.game) clearTimeout(S.game.tmo); S.game = null; if (S.demo) { S.view = 'demo'; render(); return; } if (test) { S.view = 'parent'; } else S.kid = { screen: 'lojera' }; render(); },
   say() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; const t = it.type === 'memory' && it.phase === 'ask' ? it.ask : (it.say || it.prompt); if (!speak(t)) toast('Ende pa zë. Prindi mund ta regjistrojë zërin te Profili → Zëri në lojëra.'); },
   pick(v) { onPick(v); },

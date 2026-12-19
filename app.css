@@ -279,3 +279,26 @@ form:has(select[name=per] option[value=x]:checked) .logodates{display:flex}
 .report li{margin:3px 0}
 @media (max-width:380px){.qans{grid-template-columns:repeat(2,1fr)}}
 .report li{font-size:15px;font-weight:600;line-height:1.45}
+
+/* programi i librit: figura të reja */
+.kidh2{margin:12px 0 6px;font-size:16px;color:var(--muted);text-transform:uppercase;letter-spacing:.03em}
+.m-x .mv{background:#3D6FB6}
+.modechip.m-x{background:#3D6FB6}
+.blob{display:block;width:120px;height:120px;border-radius:50%;border:3px solid rgba(0,0,0,.12)}
+.lightbox{display:flex;align-items:center;justify-content:center;width:70px;height:86px;border-radius:16px;background:#2A2F36}
+.ldot{display:block;width:50px;height:50px;border-radius:50%;box-shadow:0 0 18px rgba(255,255,255,.35)}
+.vbar{display:block;width:80%;border-radius:999px;background:var(--ink)}
+.sky{position:relative;display:block;width:90px;height:110px;border-bottom:4px solid #7A6A50}
+.sky .emo{position:absolute;left:50%;transform:translateX(-50%);font-size:40px}
+.sky.up .emo{top:0}.sky.down .emo{bottom:2px}
+.emo.off{filter:grayscale(1) brightness(.6);opacity:.7}
+.emo.wet .drops{position:absolute;top:-6px;right:-14px;font-size:22px}
+.scene.front .base{z-index:0}.scene.front .obj{bottom:14px;z-index:2;font-size:34px}
+.scene.behind .base{z-index:2}.scene.behind .obj{bottom:58px;z-index:1;left:62%;font-size:28px}
+.scene.left .obj{bottom:18px;left:-8px;transform:none}.scene.right .obj{bottom:18px;left:auto;right:-8px;transform:none}
+.bigpic.progpic.small{min-height:120px;padding:10px;width:min(200px,55vw);margin-bottom:8px}
+.bigpic.progpic.small .emo{font-size:min(80px,20vw)}
+.opt .emocap{font-size:13px;line-height:1.15;text-align:center}
+.bigpic.progpic:has(.emorow){width:auto;max-width:100%;padding:16px 10px}
+.bigpic .emorow .emo{font-size:min(50px,11.5vw)}
+.bigpic .emorow{gap:6px;flex-wrap:wrap}
