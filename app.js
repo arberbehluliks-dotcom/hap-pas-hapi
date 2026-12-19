@@ -128,7 +128,7 @@ async function loadChild() {
   document.body.classList.toggle('no-anim', S.child.animations_on === false);
   VOICE.setChild(sb, S.childId, S.child.sound_on).then(() => { if (S.view === 'zeri' || (S.view === 'parent' && S.tab === 'profili')) render(); }).catch(() => {});
   const id = S.childId, today = ymd();
-  const [dp, sp, rep, tok, sched, log, tasks, cons, rew, qs] = await Promise.all([
+  const [dp, sp, rep, tok, sched, log, tasks, cons, rew, qs, gr] = await Promise.all([
     sb.from('domain_progress').select('*').eq('child_id', id),
     sb.from('skill_progress').select('*').eq('child_id', id),
     sb.from('reports').select('id,created_at,period_end,summary').eq('child_id', id).order('created_at', { ascending: false }).limit(12),
@@ -138,11 +138,12 @@ async function loadChild() {
     sb.from('tasks').select('*').eq('child_id', id).eq('week_start', S.week).order('created_at'),
     sb.from('consents').select('id', { count: 'exact', head: true }).eq('child_id', id),
     sb.from('tokens').select('source').eq('child_id', id).like('source', `orari:%:${today}`),
-    sb.from('questionnaires').select('*').eq('child_id', id).order('created_at', { ascending: false }).limit(10)
+    sb.from('questionnaires').select('*').eq('child_id', id).order('created_at', { ascending: false }).limit(10),
+    sb.from('support_grants').select('expires_at').eq('child_id', id).gt('expires_at', new Date().toISOString()).maybeSingle()
   ]);
   S.dp = dp.data || []; S.sp = sp.data || []; S.reports = rep.data || [];
   S.tokens = tok.count || 0; S.sched = sched.data || []; S.schedDone = (log.data || []).map((x) => x.item_id);
-  S.quests = qs.data || [];
+  S.quests = qs.data || []; S.grant = gr.data ? gr.data.expires_at : null;
   S.schedRewarded = new Set((rew.data || []).map((x) => x.source.split(':')[1]));
   S.tasks = tasks.data || [];
   S.hasConsent = role() !== 'parent' || (cons.count || 0) > 0;
@@ -164,7 +165,7 @@ function afterRender() {
 function render() {
   const v = S.view;
   if (v !== lastView) { lastView = v; window.scrollTo(0, 0); }
-  const html = v === 'auth' ? vAuth() : v === 'demo' ? vDemo() : v === 'admin' ? vAdmin() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
+  const html = v === 'auth' ? vAuth() : v === 'demo' ? vDemo() : v === 'admin' ? vAdmin() : v === 'adminChild' ? vAdminChild() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
     : v === 'parent' ? vParent() : v === 'zeri' ? vZeri() : v === 'orariEdit' ? vOrariEdit() : v === 'pyetesori' ? vPyetesori() : v === 'pyetesoriR' ? vPyetesoriR() : v === 'logoform' ? vLogoForm() : v === 'kid' ? vKid() : v === 'report' ? vReport()
     : v === 'waiting' ? `<div class="auth stack"><div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div><div class="card stack"><h2>Ende asnjë fëmijë</h2><p class="muted">Si terapist, i shihni fëmijët kur prindi ju fton. Hapni lidhjen e ftesës që ju dërgoi prindi, pastaj hyni me këtë llogari.</p></div><button class="btn btn-g" data-a="signOut">Dil nga llogaria</button></div>`
     : `<div class="boot"><p>Po hapet…</p></div>`;
@@ -199,9 +200,10 @@ function vAuth() {
 }
 /* ---------- paneli i administratorit: numra të përgjithshëm, pa të dhëna të fëmijëve ---------- */
 async function loadAdmin() {
-  const [o, u] = await Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_users')]);
-  if (o.error || u.error) { S.admin = { error: errText(o.error || u.error) }; render(); return; }
-  S.admin = { o: o.data, users: u.data || [] }; render();
+  const [o, u, k] = await Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_users'), sb.rpc('admin_children')]);
+  const e = o.error || u.error || k.error;
+  if (e) { S.admin = { error: errText(e) }; render(); return; }
+  S.admin = { o: o.data, users: u.data || [], kids: k.data || [] }; render();
 }
 function vAdmin() {
   const top = `<div class="top"><div class="logo spacer"><img src="icon.svg" alt="">Admin</div><button class="btn btn-g" style="min-height:44px" data-a="adminReload">Rifresko</button><button class="btn btn-g" style="min-height:44px" data-a="signOut">Dil</button></div>`;
@@ -213,8 +215,14 @@ function vAdmin() {
   const chart = wk.map((x) => `<div class="wbar"><i style="height:${Math.round(100 * x.sessions / mx)}%"></i><span>${x.w.slice(8, 10)}.${x.w.slice(5, 7)}</span><em>${x.sessions}</em></div>`).join('');
   const games = (o.top_games_30d || []).map((g) => `<tr><td>${esc(g.name)}</td><td>${g.n}</td><td>${g.solo}%</td></tr>`).join('');
   const roleL = { parent: 'Prind', therapist: 'Terapist', admin: 'Admin' };
-  const users = A.users.map((u) => `<tr><td><b>${esc(u.full_name || '—')}</b><br><span class="muted small">${esc(u.email)}</span><br><span class="muted small">${u.children} fëmijë · hapur ${dmy(u.created_at)}${u.last_activity ? ' · aktiv ' + dmy(u.last_activity) : u.last_sign_in_at ? ' · hyri ' + dmy(u.last_sign_in_at) : ''}</span>${u.confirmed ? '' : '<br><span class="badge b-low">pa konfirmuar</span>'}<div style="margin-top:6px">${u.role === 'admin' ? 'Admin' : `<select data-ch="adminRole" data-id="${u.id}" aria-label="Roli"><option value="parent" ${u.role === 'parent' ? 'selected' : ''}>Prind</option><option value="therapist" ${u.role === 'therapist' ? 'selected' : ''}>Terapist</option></select>`}</td>
+  const users = A.users.map((u) => `<tr><td><b>${esc(u.full_name || '—')}</b><br><span class="muted small">${esc(u.email)}</span><br><span class="muted small">${u.children} fëmijë · hapur ${dmy(u.created_at)}${u.last_activity ? ' · aktiv ' + dmy(u.last_activity) : u.last_sign_in_at ? ' · hyri ' + dmy(u.last_sign_in_at) : ''}</span>${u.confirmed ? '' : '<br><span class="badge b-low">pa konfirmuar</span>'}<div style="margin-top:6px">${u.role === 'admin' ? 'Admin' : `<select data-ch="adminRole" data-id="${u.id}" aria-label="Roli"><option value="parent" ${u.role === 'parent' ? 'selected' : ''}>Prind</option><option value="therapist" ${u.role === 'therapist' ? 'selected' : ''}>Terapist</option></select>`}${u.role === 'admin' ? '' : `<div style="margin-top:6px"><button class="linkbtn danger" data-a="adminDelUser" data-v="${u.id}">Fshi llogarinë</button></div>`}</td>
 </tr>`).join('');
+
+  const ageM = (m) => m == null ? 'mosha e panjohur' : m < 24 ? `${m} muaj` : `${Math.floor(m / 12)} vjeç${m % 12 ? ' e ' + (m % 12) + ' muaj' : ''}`;
+  const kids = A.kids.map((c) => `<div class="kidrow"><div class="row"><b class="spacer">${esc(c.code)}</b>${c.grant_until ? `<span class="badge b-ok">qasje deri ${dmy(c.grant_until)}</span>` : ''}</div>
+    <div class="muted small">${ageM(c.age_months)}${c.has_therapist ? ' · me terapist' : ''} · prindi: ${esc(c.parent_emails || '—')}</div>
+    <div class="muted small">${c.trials} përgjigje · ${c.sessions} seanca${c.solo_pct != null ? ` · ${c.solo_pct}% pa ndihmë` : ''}${c.last_activity ? ' · aktiv ' + dmy(c.last_activity) : ''}</div>
+    <div class="row" style="gap:14px;margin-top:6px">${c.grant_until ? `<button class="btn btn-s" style="min-height:40px" data-a="adminOpen" data-v="${c.id}">Hap</button>` : ''}<button class="linkbtn danger" data-a="adminDelChild" data-v="${c.id}">Fshi fëmijën</button></div></div>`).join('');
   return top + `<div class="content stack admin">
     <div class="card stack"><h2>Përdoruesit</h2><div class="kpis">${k(o.users, 'gjithsej')}${k(o.parents, 'prindër')}${k(o.therapists, 'terapistë')}${k(o.new_users_7d, 'të rinj (7 ditë)')}</div>
       <p class="muted small">${o.new_users_30d} të rinj në 30 ditë · ${o.unconfirmed} pa e konfirmuar emailin · ${o.admins} admin</p></div>
@@ -222,11 +230,18 @@ function vAdmin() {
       <p class="muted small">${o.active_children_30d} fëmijë aktivë në 30 ditë · ${o.children_with_therapist} me terapist · ${o.tests_total} kontrolle · ${o.reports_total} raporte · ${o.questionnaires_total} pyetësorë · ${o.voice_clips} regjistrime zanore</p></div>
     <div class="card stack"><h2>Seancat javë pas jave</h2><div class="wchart">${chart}</div></div>
     <div class="card stack"><h2>Lojërat më të luajtura (30 ditë)</h2>${games ? `<table class="lt"><thead><tr><th>Loja</th><th>Përgj.</th><th>Pa ndihmë</th></tr></thead><tbody>${games}</tbody></table>` : '<p class="muted small">Ende asnjë lojë.</p>'}</div>
+    <div class="card stack"><h2>Fëmijët</h2>${kids || '<p class="muted small">Ende asnjë fëmijë.</p>'}
+      <p class="muted small">Fëmijët shfaqen me kod, pa emër. «Hap» shfaqet vetëm kur prindi ka dhënë «Qasje për ndihmë» nga Profili.</p></div>
     <div class="card stack"><h2>Llogaritë</h2><div class="tw"><table class="lt"><thead><tr><th>Përdoruesi dhe roli</th></tr></thead><tbody>${users}</tbody></table></div>
-      <p class="muted small">Për mbrojtjen e të dhënave, administratori sheh vetëm numra dhe llogaritë, jo emrat e fëmijëve, rezultatet e tyre apo regjistrimet zanore. Ato i shohin vetëm prindërit dhe terapistët e ftuar.</p></div>
+      <p class="muted small">Fshirja e llogarisë fshin edhe fëmijët ku ajo është i vetmi prind. Si pronar, qasje të plotë te databaza keni edhe në Supabase.</p></div>
   </div>`;
 }
 
+function vAdminChild() {
+  const k = (S.admin?.kids || []).find((x) => x.id === S.adminChild);
+  return `<div class="top"><button class="iconbtn" aria-label="Kthehu" data-a="adminBack">${icon('back')}</button><b class="spacer" style="font-size:19px">${esc(k ? k.code : 'Fëmija')}</b><span class="badge b-ok">qasje për ndihmë</span></div>
+    <div class="content stack adminro">${tEcuria()}<p class="muted small">Vetëm për lexim. Qasja mbaron më ${k ? dmy(k.grant_until) : ''} ose kur prindi e mbyll.</p></div>`;
+}
 /* ---------- prova pa llogari ---------- */
 function vDemo() {
   const top = `<div class="top"><button class="iconbtn" aria-label="Kthehu" data-a="demoExit">${icon('back')}</button><b class="spacer" style="font-size:19px">Provo pa llogari</b></div>`;
@@ -418,6 +433,9 @@ function tProfili() {
       <label class="f">Email-i i tij/saj<input type="email" name="email" required></label>
       <label class="f">Roli<select name="role"><option value="therapist">Terapist / logoped</option><option value="parent">Prind</option></select></label>
       <button class="btn btn-s">Krijo ftesën</button>${inv}</form>
+    <div class="card stack"><h2>Qasje për ndihmë</h2>${S.grant
+      ? `<p class="muted small">Administratori i Hap pas Hapi mund t\u2019i shohë të dhënat e ${esc(c.name)} deri më <b>${dmy(S.grant)}</b>. Pastaj qasja mbyllet vetë.</p><button class="btn btn-g" data-a="helpOff">Mbyll qasjen tani</button>`
+      : `<p class="muted small">Nëse keni një problem me app-in, mund ta lejoni administratorin të shohë të dhënat e ${esc(c.name)} për 7 ditë. Pa këtë leje, ai sheh vetëm statistika pa emra.</p><button class="btn btn-s" data-a="helpOn">Lejo për 7 ditë</button>`}</div>
     <div class="card stack"><h2>Të dhënat tuaja</h2><p class="muted small">Të dhënat ruhen në databazën e Hap pas Hapi në BE. Mund t\u2019i shkarkoni kur t\u2019ju duhen.</p>
       <button class="btn btn-s" data-a="export">Shkarko të gjitha të dhënat (JSON)</button>
       <button class="btn btn-s" data-a="exportCsv">Shkarko rezultatet e lojërave (CSV)</button>
@@ -1032,6 +1050,39 @@ const A = {
   tab(v) { S.tab = v; render(); if (v === 'profili') loadMembers(); window.scrollTo(0, 0); },
   kidMode() { S.view = 'kid'; S.kid = { screen: 'home' }; S.game = null; render(); window.scrollTo(0, 0); },
   kid(v) { if (S.demo) { S.game = null; S.view = 'demo'; render(); return; } S.kid = { screen: v }; S.game = null; render(); window.scrollTo(0, 0); },
+  async helpOn() {
+    if (!await ask(`Ta lejoni administratorin të shohë të dhënat e ${S.child.name} (ecurinë, raportet, pyetësorët, regjistrimet zanore) për 7 ditë? Mund ta mbyllni qasjen në çdo kohë.`, 'Lejo')) return;
+    const { error } = await sb.from('support_grants').insert({ child_id: S.childId }); if (error) { toast(errText(error)); return; }
+    toast('Qasja për ndihmë u dha për 7 ditë.'); await loadChild();
+  },
+  async helpOff() {
+    const { error } = await sb.from('support_grants').delete().eq('child_id', S.childId); if (error) { toast(errText(error)); return; }
+    toast('Qasja u mbyll.'); await loadChild();
+  },
+  async adminDelUser(v) {
+    const u = S.admin.users.find((x) => x.id === v); if (!u) return;
+    if (!await ask(`Të fshihet përgjithmonë llogaria ${u.email}? Fshihen edhe fëmijët ku ky është i vetmi prind, bashkë me të gjitha lojërat, raportet dhe regjistrimet e tyre. Nuk kthehet më. Për ta konfirmuar, shkruani FSHI.`, 'Fshi llogarinë', 'FSHI')) return;
+    const { error } = await sb.rpc('admin_delete_user', { p_user: v }); toast(error ? errText(error) : 'Llogaria u fshi.'); await loadAdmin();
+  },
+  async adminDelChild(v) {
+    const k = S.admin.kids.find((x) => x.id === v); if (!k) return;
+    if (!await ask(`Të fshihet përgjithmonë fëmija ${k.code} me të gjitha lojërat, raportet dhe regjistrimet zanore? Nuk kthehet më. Për ta konfirmuar, shkruani FSHI.`, 'Fshi fëmijën', 'FSHI')) return;
+    const { error } = await sb.rpc('admin_delete_child', { p_child: v }); toast(error ? errText(error) : 'Fëmija u fshi.'); await loadAdmin();
+  },
+  async adminOpen(v) {
+    const id = v;
+    const [ch, dp, sp, rep, qs] = await Promise.all([
+      sb.from('children').select('*').eq('id', id).maybeSingle(),
+      sb.from('domain_progress').select('*').eq('child_id', id),
+      sb.from('skill_progress').select('*').eq('child_id', id),
+      sb.from('reports').select('id,created_at,period_end,summary').eq('child_id', id).order('created_at', { ascending: false }).limit(12),
+      sb.from('questionnaires').select('*').eq('child_id', id).order('created_at', { ascending: false }).limit(10)
+    ]);
+    if (ch.error || !ch.data) { toast(ch.error ? errText(ch.error) : 'Prindi nuk ka dhënë qasje për këtë fëmijë.'); return; }
+    Object.assign(S, { child: ch.data, childId: id, children: [ch.data], roles: {}, dp: dp.data || [], sp: sp.data || [], reports: rep.data || [], quests: qs.data || [], adminChild: id, view: 'adminChild' });
+    render(); window.scrollTo(0, 0);
+  },
+  adminBack() { S.adminChild = null; S.child = null; S.view = 'admin'; render(); },
   async adminReload() { S.admin = null; render(); await loadAdmin(); },
   demo() { S.demo = { band: null }; S.view = 'demo'; render(); },
   async demoBand(v) {
@@ -1089,7 +1140,7 @@ const A = {
   logoForm() { S.view = 'logoform'; render(); },
   pyetesori() { S.qDraft = {}; S.qNotes = ''; S.view = 'pyetesori'; render(); window.scrollTo(0, 0); },
   qAns(v) { const [id, k] = v.split('|'); const n = document.getElementById('qnotes'); if (n) S.qNotes = n.value; S.qDraft[id] = S.qDraft[id] === k ? undefined : k; if (!S.qDraft[id]) delete S.qDraft[id]; const y = window.scrollY; render(); window.scrollTo(0, y); },
-  qBack() { S.view = 'parent'; S.tab = 'ecuria'; render(); },
+  qBack() { if (S.adminChild) { S.view = 'adminChild'; render(); return; } S.view = 'parent'; S.tab = 'ecuria'; render(); },
   qOpen(v) { S.quest = S.quests.find((x) => x.id === v); if (S.quest) { S.view = 'pyetesoriR'; render(); window.scrollTo(0, 0); } },
   async qSave() {
     const n = document.getElementById('qnotes'); const row = { id: uuid(), child_id: S.childId, band: bandOf(), answers: { ...S.qDraft }, notes: (n ? n.value : S.qNotes || '').trim() || null };
@@ -1098,7 +1149,7 @@ const A = {
   },
   logoBack() { S.view = 'parent'; render(); },
   openReport(id) { const r = S.reports.find((x) => x.id === id); if (r) { S.report = r; S.view = 'report'; render(); window.scrollTo(0, 0); } },
-  async closeReport() { if (S.demo) { S.view = 'demo'; render(); return; } S.view = 'parent'; render(); await flush(); await loadChild(); },
+  async closeReport() { if (S.adminChild) { S.view = 'adminChild'; render(); return; } if (S.demo) { S.view = 'demo'; render(); return; } S.view = 'parent'; render(); await flush(); await loadChild(); },
   print() { window.print(); },
   async week(v) { S.week = addDays(S.week, Number(v)); await loadChild(); },
   async mark(v) {
@@ -1229,7 +1280,7 @@ function ask(text, okLabel, mustType) {
     const d = document.createElement('dialog');
     d.innerHTML = `<form method="dialog" class="stack"><p style="font-weight:800">${esc(text)}</p>${mustType ? '<input type="text" name="t" aria-label="Konfirmimi" autocomplete="off">' : ''}<div class="row"><button value="no" class="btn btn-g" style="flex:1">Anulo</button><button value="ok" class="btn btn-d" style="flex:1">${esc(okLabel)}</button></div></form>`;
     document.body.appendChild(d);
-    d.addEventListener('close', () => { const ok = d.returnValue === 'ok' && (!mustType || d.querySelector('[name=t]').value.trim() === mustType.trim()); if (d.returnValue === 'ok' && !ok) toast('Emri nuk përputhet. Asgjë nuk u fshi.'); d.remove(); resolve(ok); });
+    d.addEventListener('close', () => { const ok = d.returnValue === 'ok' && (!mustType || d.querySelector('[name=t]').value.trim() === mustType.trim()); if (d.returnValue === 'ok' && !ok) toast('Teksti nuk përputhet. Asgjë nuk u fshi.'); d.remove(); resolve(ok); });
     d.showModal();
   });
 }

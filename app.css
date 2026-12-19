@@ -311,3 +311,7 @@ form:has(select[name=per] option[value=x]:checked) .logodates{display:flex}
 .wbar i{display:block;width:100%;max-width:34px;background:var(--teal);border-radius:8px 8px 3px 3px;min-height:3px}
 .wbar span{font-size:11px;color:var(--muted);margin-top:4px}
 .wbar em{position:absolute;top:0;font-style:normal;font-size:12px;font-weight:800}
+.kidrow{padding:10px 0;border-top:1px solid var(--line)}
+.kidrow:first-of-type{border-top:0}
+.linkbtn.danger{color:#B4233C}
+.adminro [data-a=startTest],.adminro [data-a=logoForm],.adminro [data-a=pyetesori]{display:none}

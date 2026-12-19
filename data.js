@@ -207,7 +207,7 @@
     aac: 'Lëreni tabelën me figura gjithmonë pranë fëmijës.'
   };
 
-  const CONSENT = 'Pranoj që të dhënat e fëmijës (emri, data e lindjes, profili dhe rezultatet e lojërave) të ruhen në databazën e Hap pas Hapi, në një server në Bashkimin Evropian (Frankfurt). Të dhënat i shohin vetëm unë dhe personat që i ftoj vetë. Mund t\u2019i shkarkoj ose t\u2019i fshij në çdo kohë nga Profili. Rezultatet e lojërave nuk janë diagnozë.';
+  const CONSENT = 'Pranoj që të dhënat e fëmijës (emri, data e lindjes, profili dhe rezultatet e lojërave) të ruhen në databazën e Hap pas Hapi, në një server në Bashkimin Evropian (Frankfurt). Të dhënat i shohin vetëm unë dhe personat që i ftoj vetë. Administratori i Hap pas Hapi sheh vetëm statistika pa emra; të dhënat e fëmijës i sheh vetëm nëse unë i jap «Qasje për ndihmë» nga Profili, dhe vetëm për 7 ditë. Mund t\u2019i shkarkoj ose t\u2019i fshij në çdo kohë nga Profili. Rezultatet e lojërave nuk janë diagnozë.';
 
   // Lojërat e reja (versioni i parë; fjalët i shqyrton logopedi më vonë)
   I.moon = 'M34 30A16 16 0 1 1 20 8a12 12 0 0 0 14 22z';
