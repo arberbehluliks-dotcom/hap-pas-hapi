@@ -40,7 +40,7 @@ const VOICE = window.HPH_VOICE;
 const GL_GAMES = ['me-trego', 'pjeset-trupit', 'madh-vogel', 'pak-shume', 'loja-motit', 'cka-nuk-shkon', 'radhit-hapat', 'si-ndihet', 'bej-si-une', 'imitim-objekte',
   'zerat-kafsheve', 'emerto', 'kerko-me-figure', 'rendit-dy-here', 'bej-te-kunderten', 'prit-sinjalin', 'ku-po-shikon', 'tregoja-mamit', 'cfare-u-zhduk', 'ndiq-vijen', 'prek-e-shiko', 'trego-historine'];
 const gameLang = () => (S.child && S.child.game_lang) || 'sq';
-const gameOk = (id) => gameLang() === 'sq' || GL_GAMES.includes(id);
+const gameOk = (id) => gameLang() === 'sq' || GL_GAMES.includes(id) || (window.HPH_GL_MODULES || []).includes(id);
 const GT = (t) => (gameLang() === 'sq' ? t : window.HPH_I18N.t(t, 'g-' + gameLang()));
 function speak(t) {
   t = GT(t);
@@ -894,12 +894,12 @@ function vKid() {
     const parentKinds = (mk, md) => md.items ? md.items.every((x) => x.kind === 'parent') : (mk === 'e' && !md.make);
     return kidTop(un.n) + `<div class="stack">${modesOf(un.id).map(([m, md]) => { const early = md.band && bi.indexOf(bandOf()) < bi.indexOf(md.band); const cls = 'reg'.includes(m) && m.length === 1 ? m : 'x';
       const withParent = P.MODES[m] ? m === 'e' : parentKinds(m, md);
-      return `<button class="modebtn m-${cls}" data-a="unitMode" data-v="${m}"><span class="mv">${esc(md.v || (withParent ? 'Me prindin' : 'Luaj'))}</span><span class="spacer"><b>${esc(md.n)}</b><span class="small">${esc(md.note || '')}${early ? ` Zakonisht nga ${esc(bandInfo(md.band).short)} vjeç.` : ''}</span></span></button>`; }).join('')}</div>`;
+      return `<button class="modebtn m-${cls}" data-a="unitMode" data-v="${m}"><span class="mv">${esc(md.v || (withParent ? 'Me prindin' : 'Luaj'))}</span><span class="spacer"><b>${esc(md.n)}</b><span class="small"><span>${esc(md.note || '')}</span>${early ? `<span> Zakonisht nga ${esc(bandInfo(md.band).short)} vjeç.</span>` : ''}</span></span></button>`; }).join('')}</div>`;
   }
   if (k.screen === 'lojera') {
     const USEC = { 'p-objektet': 'fjalori', 'p-veprimet': 'fjalori', 'p-emocionet': 'fjalori', 'p-dhomat': 'fjalori', 'p-profesionet': 'fjalori', 'p-ngjyrat': 'konceptet', 'p-konceptet': 'konceptet', 'p-kategorite': 'menduarit' };
     const inBand = (id) => (D.GAME_BANDS[id] || []).includes(bandOf()) || S.kid.all;
-    const mods = gameLang() !== 'sq' ? [] : [...P.UNITS.map((u) => ({ ...u, sec: USEC[u.id] })), ...L.M].filter((m) => inBand(m.id));
+    const mods = [...P.UNITS.map((u) => ({ ...u, sec: USEC[u.id] })), ...L.M].filter((m) => inBand(m.id) && gameOk(m.id));
     const units = mods;
     const tile = (m) => `<button class="tile" style="background:#fff;height:140px;font-size:17px;padding:8px" data-a="unit" data-v="${m.id}"><span class="circ" style="width:60px;height:60px;font-size:36px;background:var(--sun-l)"><span class="emo">${m.e}</span></span>${esc(m.n)}</button>`;
     const utiles = L.SECS.map(([k, n]) => { const ms = mods.filter((m) => m.sec === k); return ms.length ? `<h3 class="kidh2">${esc(n)}</h3><div class="grid2">${ms.map(tile).join('')}</div>` : ''; }).join('')
