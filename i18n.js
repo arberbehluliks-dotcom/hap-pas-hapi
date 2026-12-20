@@ -5,8 +5,9 @@
 (function () {
   const LANGS = [['sq', 'Shqip'], ['en', 'English'], ['de', 'Deutsch']];
   const NUM = /\d+(?:[.,:]\d+)*/g;
-  const dict = { en: {}, de: {} };
-  const pats = { en: [], de: [] };
+  // 'en','de' = ndërfaqja; 'g-en','g-de' = lojërat dhe ekranet e fëmijës (gjuha e lojërave)
+  const dict = { en: {}, de: {}, 'g-en': {}, 'g-de': {} };
+  const pats = { en: [], de: [], 'g-en': [], 'g-de': [] };
   let lang = 'sq';
 
   const norm = (t) => { const nums = []; const key = t.replace(NUM, (m) => { nums.push(m); return `{${nums.length - 1}}`; }); return { key, nums }; };
@@ -21,36 +22,36 @@
       pats[l].push({ re: new RegExp('^' + src + '$'), order, v });
     }
   }
-  function t(text) {
-    if (lang === 'sq' || text == null) return text;
+  function t(text, L = lang) {
+    if (L === 'sq' || text == null || !dict[L]) return text;
     const s = String(text); const m = s.match(/^(\s*)([\s\S]*?)(\s*)$/); const core = m[2];
     if (!core || !/\p{L}/u.test(core)) return s;
-    const d = dict[lang];
+    const d = dict[L];
     if (d[core] != null) return m[1] + d[core] + m[3];
     const { key, nums } = norm(core);
     if (d[key] != null) return m[1] + fill(d[key], nums, []) + m[3];
-    for (const p of pats[lang]) {
+    for (const p of pats[L]) {
       const r = core.match(p.re); if (!r) continue;
       const nn = [], ss = []; p.order.forEach((n, i) => { if (n.startsWith('s')) ss[Number(n.slice(1) || 0)] = r[i + 1]; else nn[Number(n)] = r[i + 1]; });
       return m[1] + fill(p.v, nn, ss) + m[3];
     }
     // tekste të përbëra «A · B · C»: përkthehet secila pjesë më vete
-    if (core.includes(' · ')) { const parts = core.split(' · '); const tr = parts.map((x) => t(x)); return m[1] + tr.join(' · ') + m[3]; }
-    if (/^\(.*\)$/.test(core)) return m[1] + '(' + t(core.slice(1, -1)) + ')' + m[3];
-    if (window.HPH_I18N_MISS) window.HPH_I18N_MISS.add(lang + '|' + key);
+    if (core.includes(' · ')) { const parts = core.split(' · '); const tr = parts.map((x) => t(x, L)); return m[1] + tr.join(' · ') + m[3]; }
+    if (/^\(.*\)$/.test(core)) return m[1] + '(' + t(core.slice(1, -1), L) + ')' + m[3];
+    if (window.HPH_I18N_MISS) window.HPH_I18N_MISS.add(L + '|' + key);
     return s;
   }
   const ATTR = ['aria-label', 'placeholder', 'title', 'alt'];
-  function apply(root) {
-    if (lang === 'sq' || !root) return;
+  function apply(root, L = lang) {
+    if (L === 'sq' || !root) return;
     const w = document.createTreeWalker(root, NodeFilter.SHOW_TEXT, { acceptNode: (n) => (n.parentElement && n.parentElement.closest('[data-notr],script,style') ? NodeFilter.FILTER_REJECT : NodeFilter.FILTER_ACCEPT) });
     const nodes = []; while (w.nextNode()) nodes.push(w.currentNode);
-    for (const n of nodes) { const v = t(n.nodeValue); if (v !== n.nodeValue) n.nodeValue = v; }
+    for (const n of nodes) { const v = t(n.nodeValue, L); if (v !== n.nodeValue) n.nodeValue = v; }
     root.querySelectorAll('[aria-label],[placeholder],[title],[alt]').forEach((el) => {
       if (el.closest('[data-notr]')) return;
-      for (const a of ATTR) if (el.hasAttribute(a)) { const v = t(el.getAttribute(a)); if (v !== el.getAttribute(a)) el.setAttribute(a, v); }
+      for (const a of ATTR) if (el.hasAttribute(a)) { const v = t(el.getAttribute(a), L); if (v !== el.getAttribute(a)) el.setAttribute(a, v); }
     });
-    root.querySelectorAll('input[type=submit],input[type=button]').forEach((el) => { el.value = t(el.value); });
+    root.querySelectorAll('input[type=submit],input[type=button]').forEach((el) => { el.value = t(el.value, L); });
   }
   function setLang(l) {
     lang = LANGS.some(([k]) => k === l) ? l : 'sq';
@@ -65,6 +66,7 @@
     for (const x of nl) { if (x === 'sq') return 'sq'; if (x === 'de') return 'de'; if (x === 'en') return 'en'; }
     return 'sq';
   }
-  window.HPH_I18N = { LANGS, add, t, apply, setLang, guess, norm, get lang() { return lang; } };
+  const has = (L, text) => { const c = String(text || '').trim(); if (!dict[L]) return false; if (dict[L][c] != null) return true; return dict[L][norm(c).key] != null; };
+  window.HPH_I18N = { LANGS, add, has, t, apply, setLang, guess, norm, get lang() { return lang; } };
   setLang(guess());
 })();

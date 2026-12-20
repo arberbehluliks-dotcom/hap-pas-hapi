@@ -29,7 +29,11 @@
   let audio = null, ctx = null;
 
   fetch('audio/index.json', { cache: 'no-cache' }).then((r) => r.ok ? r.json() : null).then((j) => { if (j && j.keys) j.keys.forEach((k) => V.ready.add(k)); }).catch(() => {});
-  const pickVoice = () => { if ('speechSynthesis' in window) V.deviceVoice = speechSynthesis.getVoices().find((x) => /^sq/i.test(x.lang)) || null; };
+  V.lang = 'sq';
+  const pickVoice = () => { if (!('speechSynthesis' in window)) return; const vs = speechSynthesis.getVoices(); const re = new RegExp('^' + V.lang, 'i');
+    V.deviceVoice = vs.find((x) => re.test(x.lang) && /google|enhanced|premium|natural/i.test(x.name)) || vs.find((x) => re.test(x.lang)) || null; };
+  // gjuha e lojërave: zëri i pajisjes ndërrohet; zëri i gatshëm (audio/) është vetëm shqip
+  V.setLang = (l) => { V.lang = l || 'sq'; pickVoice(); };
   if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
 
   /* ---- tingujt (pa skedarë) ---- */
@@ -86,7 +90,7 @@
       a.play().then(() => {}, () => done(false));
     });
   }
-  V.source = (t) => { const k = key(t); return V.recorded.has(k) ? 'prindi' : V.ready.has(k) ? 'gati' : V.deviceVoice ? 'pajisja' : null; };
+  V.source = (t) => { const k = key(t); return V.recorded.has(k) ? 'prindi' : V.lang === 'sq' && V.ready.has(k) ? 'gati' : V.deviceVoice ? 'pajisja' : null; };
   V.hasVoice = () => V.recorded.size > 0 || V.ready.size > 0 || !!V.deviceVoice;
 
   // Thotë tekstin. Kthen true nëse u dëgjua diçka.
@@ -94,7 +98,7 @@
     if (!V.enabled || !norm(t)) return false;
     const k = key(t);
     if (V.recorded.has(k)) { const b = await fetchClip(k); if (b) return playUrl(URL.createObjectURL(b), true); }
-    if (V.ready.has(k)) return playUrl('audio/' + k + '.mp3');
+    if (V.lang === 'sq' && V.ready.has(k)) return playUrl('audio/' + k + '.mp3');
     if (V.deviceVoice) {
       stop(); const u = new SpeechSynthesisUtterance(norm(t)); u.voice = V.deviceVoice; u.lang = V.deviceVoice.lang; u.rate = 0.9;
       speechSynthesis.speak(u); return true;

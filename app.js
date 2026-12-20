@@ -35,7 +35,15 @@ const ERR = [
 const errText = (e) => { const m = (e && (e.message || e.error_description)) || String(e); for (const [r, t] of ERR) if (r.test(m)) return t; return m; };
 
 const VOICE = window.HPH_VOICE;
+/* ---------- gjuha e lojërave (veç nga gjuha e app-it) ---------- */
+// lojërat që nuk varen nga tingujt e shqipes: gati në anglisht dhe gjermanisht
+const GL_GAMES = ['me-trego', 'pjeset-trupit', 'madh-vogel', 'pak-shume', 'loja-motit', 'cka-nuk-shkon', 'radhit-hapat', 'si-ndihet', 'bej-si-une', 'imitim-objekte',
+  'zerat-kafsheve', 'emerto', 'kerko-me-figure', 'rendit-dy-here', 'bej-te-kunderten', 'prit-sinjalin', 'ku-po-shikon', 'tregoja-mamit', 'cfare-u-zhduk', 'ndiq-vijen', 'prek-e-shiko', 'trego-historine'];
+const gameLang = () => (S.child && S.child.game_lang) || 'sq';
+const gameOk = (id) => gameLang() === 'sq' || GL_GAMES.includes(id);
+const GT = (t) => (gameLang() === 'sq' ? t : window.HPH_I18N.t(t, 'g-' + gameLang()));
 function speak(t) {
+  t = GT(t);
   if (S.child && S.child.sound_on === false) return false;
   if (!VOICE.hasVoice()) return false;
   VOICE.say(t); return true;
@@ -56,7 +64,7 @@ const ageMonths = (b) => { if (!b) return null; const d = new Date(b), n = new D
 const bandByAge = (c) => { const m = ageMonths(c && c.birth_date); if (m == null) return null; return (D.BANDS.find((b) => m >= b.min && m <= b.max) || D.BANDS[1]).id; };
 const bandOf = (c = S.child) => (c && c.track) || bandByAge(c) || 'b2';
 const bandInfo = (id = bandOf()) => D.BANDS.find((b) => b.id === id);
-const bandGames = (band = bandOf()) => S.games.filter((g) => GEN[g.id] && (D.GAME_BANDS[g.id] || []).includes(band));
+const bandGames = (band = bandOf()) => S.games.filter((g) => GEN[g.id] && gameOk(g.id) && (D.GAME_BANDS[g.id] || []).includes(band));
 
 /* ---------- kutia e daljes: provat ruhen edhe pa internet ---------- */
 let outbox = store.get('hph-outbox', []);
@@ -130,6 +138,7 @@ async function loadChild() {
   store.set('hph-child', S.childId);
   S.child = S.children.find((c) => c.id === S.childId);
   document.body.classList.toggle('no-anim', S.child.animations_on === false);
+  VOICE.setLang(gameLang());
   VOICE.setChild(sb, S.childId, S.child.sound_on).then(() => { if (S.view === 'zeri' || (S.view === 'parent' && S.tab === 'profili')) render(); }).catch(() => {});
   const id = S.childId, today = ymd();
   const [dp, sp, rep, tok, sched, log, tasks, cons, rew, qs, gr, gl] = await Promise.all([
@@ -178,6 +187,7 @@ function render() {
   $app.innerHTML = html;
   $app.className = v === 'kid' ? 'kid' : '';
   if (v !== 'kid') window.HPH_I18N.apply($app);
+  else if (gameLang() !== 'sq') window.HPH_I18N.apply($app, 'g-' + gameLang());
   const f = $app.querySelector('[autofocus]'); if (f) f.focus();
   afterRender();
 }
@@ -612,8 +622,8 @@ function tProfili() {
     <div class="card stack"><h2>Gjuha</h2>
       <span class="muted small">Gjuha e app-it (menytë, raportet, njoftimet)</span>${langChips()}
       <span class="muted small">Gjuha e lojërave të ${esc(c.name)}</span>
-      <div class="langchips" data-notr><button class="on" disabled>Shqip</button><button disabled title="Së shpejti">English · ${TR('së shpejti')}</button><button disabled title="Së shpejti">Deutsch · ${TR('së shpejti')}</button></div>
-      <span class="muted small">Lojërat në anglisht dhe gjermanisht po përgatiten me logopedë për secilën gjuhë.</span></div>
+      <div class="langchips" data-notr>${window.HPH_I18N.LANGS.map(([k2, n2]) => `<button class="${gameLang() === k2 ? 'on' : ''}" data-a="gameLang" data-v="${k2}" lang="${k2}" ${isParent() ? '' : 'disabled'}>${n2}</button>`).join('')}</div>
+      <span class="muted small">${gameLang() === 'sq' ? 'Të gjitha lojërat janë në shqip.' : 'Në këtë gjuhë janë gati lojërat që nuk varen nga tingujt e gjuhës: sendet, trupi, ngjyrat dhe konceptet, emocionet, kategoritë, radha, kujtesa, vëmendja, imitimi. Rimat, rrokjet dhe tingujt po përgatiten me logopedë.'}</span></div>
     <form class="card stack" data-f="region"><h2>Vendi</h2><p class="muted small">App-i e gjen vetë, për statistika sipas komunave dhe shteteve: ${S.profile?.region ? `<b>${esc(S.profile.region)}</b>` : S.profile?.country ? `<b>${esc(S.profile.country)}</b>` : 'ende pa u gjetur'}. Ruhet vetëm ky emër, jo vendndodhja. Nëse nuk është i saktë, ndryshojeni:</p>
       <select name="region" aria-label="Komuna ose shteti">${regionOptions(S.profile?.region || (S.profile?.country !== 'Kosovë' ? S.profile?.country : '') || '')}</select><button class="btn btn-g">Ruaj</button></form>
     <div class="card stack"><h2>Të dhënat tuaja</h2><p class="muted small">Të dhënat ruhen në databazën e Hap pas Hapi në BE. Mund t\u2019i shkarkoni kur t\u2019ju duhen.</p>
@@ -889,12 +899,12 @@ function vKid() {
   if (k.screen === 'lojera') {
     const USEC = { 'p-objektet': 'fjalori', 'p-veprimet': 'fjalori', 'p-emocionet': 'fjalori', 'p-dhomat': 'fjalori', 'p-profesionet': 'fjalori', 'p-ngjyrat': 'konceptet', 'p-konceptet': 'konceptet', 'p-kategorite': 'menduarit' };
     const inBand = (id) => (D.GAME_BANDS[id] || []).includes(bandOf()) || S.kid.all;
-    const mods = [...P.UNITS.map((u) => ({ ...u, sec: USEC[u.id] })), ...L.M].filter((m) => inBand(m.id));
+    const mods = gameLang() !== 'sq' ? [] : [...P.UNITS.map((u) => ({ ...u, sec: USEC[u.id] })), ...L.M].filter((m) => inBand(m.id));
     const units = mods;
     const tile = (m) => `<button class="tile" style="background:#fff;height:140px;font-size:17px;padding:8px" data-a="unit" data-v="${m.id}"><span class="circ" style="width:60px;height:60px;font-size:36px;background:var(--sun-l)"><span class="emo">${m.e}</span></span>${esc(m.n)}</button>`;
     const utiles = L.SECS.map(([k, n]) => { const ms = mods.filter((m) => m.sec === k); return ms.length ? `<h3 class="kidh2">${esc(n)}</h3><div class="grid2">${ms.map(tile).join('')}</div>` : ''; }).join('')
       + `<button class="btn btn-g" style="margin-top:10px" data-a="kidAll">${S.kid.all ? 'Shfaq vetëm për moshën' : 'Shfaq të gjitha moshat'}</button>`;
-    const artic = S.games.filter((g) => g.domain_id === 'artikulimi' && GEN[g.id]);
+    const artic = gameLang() !== 'sq' ? [] : S.games.filter((g) => g.domain_id === 'artikulimi' && GEN[g.id]);
     const list = bandGames().filter((g) => !g.id.startsWith('p-') && g.domain_id !== 'artikulimi').sort((a, b) => S.domains.findIndex((d) => d.id === a.domain_id) - S.domains.findIndex((d) => d.id === b.domain_id));
     return kidTop('Lojërat') + (units.length ? `<h2 class="kidh">Programi: preke · thuaje · përgjithëso</h2>${utiles}<h2 class="kidh">Lojëra të tjera</h2>` : '') + `<div class="grid2">${list.map((g) => { const st = D.DOMAIN_STYLE[g.domain_id]; return `<button class="tile" style="background:${st.t};height:170px;font-size:18px;padding:8px" data-a="play" data-v="${g.id}"><span class="circ" style="color:${st.c};width:68px;height:68px;font-size:40px">${icon(st.i)}</span>${esc(g.name)}${g.parent_scored ? '<span class="small muted">me prindin</span>' : ''}</button>`; }).join('')}</div>`
       + (artic.length ? `<h2 class="kidh">Artikulimi</h2><p class="muted small">Tingujt ushtrohen sipas nevojës, jo sipas moshës.</p><div class="grid2">${artic.map((g) => `<button class="tile" style="background:${D.DOMAIN_STYLE.artikulimi.t};height:150px;font-size:18px;padding:8px" data-a="play" data-v="${g.id}"><span class="circ" style="color:${D.DOMAIN_STYLE.artikulimi.c};width:64px;height:64px;font-size:40px">${icon(D.DOMAIN_STYLE.artikulimi.i)}</span>${esc(g.name)}</button>`).join('')}</div>` : '');
@@ -1028,10 +1038,16 @@ function seeded(seed, fn) {
   Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
   try { return fn(); } finally { Math.random = rnd; }
 }
+const TESTS_GL = {
+  b1: [['bej-si-une', 2, 1], ['imitim-objekte', 1, 1], ['me-trego', 3, 1], ['pjeset-trupit', 2, 1], ['zerat-kafsheve', 2, 1], ['emerto', 2, 1], ['si-ndihet', 1, 1]],
+  b2: [['me-trego', 2], ['pjeset-trupit', 2], ['madh-vogel', 2], ['pak-shume', 2], ['si-ndihet', 2], ['cka-nuk-shkon', 2], ['radhit-hapat', 1, 1], ['emerto', 2], ['loja-motit', 1], ['cfare-u-zhduk', 1]],
+  b3: [['madh-vogel', 2, 3], ['pak-shume', 2, 3], ['si-ndihet', 2, 3], ['cka-nuk-shkon', 2, 3], ['radhit-hapat', 2, 2], ['cfare-u-zhduk', 2, 2], ['ku-po-shikon', 2, 2], ['loja-motit', 1]],
+  b4: [['cka-nuk-shkon', 3, 3], ['radhit-hapat', 2, 3], ['cfare-u-zhduk', 3, 3], ['ku-po-shikon', 2, 3], ['si-ndihet', 2, 3], ['pak-shume', 2, 3]]
+};
 function testItems(band = bandOf()) {
-  const set = TESTS[band] || TESTS.b2;
+  const set = (gameLang() === 'sq' ? TESTS : TESTS_GL)[band] || TESTS.b2;
   const gm = Object.fromEntries((S.games || []).map((g) => [g.id, g]));
-  return seeded(band + TEST_VER, () => set.filter(([g]) => GEN[g]).flatMap(([g, n, lvl = 2]) => GEN[g](lvl, n).slice(0, n)))
+  return seeded(band + TEST_VER + (gameLang() === 'sq' ? '' : gameLang()), () => set.filter(([g]) => GEN[g]).flatMap(([g, n, lvl = 2]) => GEN[g](lvl, n).slice(0, n)))
     .map((it) => ({ ...it, dom: it.dom || gm[it.game]?.domain_id || null }));
 }
 function startGame(gid, mode = 'loje', preset) {
@@ -1145,7 +1161,7 @@ function vis(v) {
 function record(correct, prompt) {
   const g = S.game, it = g.items[g.idx];
   g.results.push({ dom: it.dom || (S.games.find((x) => x.id === it.game) || {}).domain_id, game: it.game, correct, prompt, mode: it.mode, item: it.target });
-  enqueue('trials', { session_id: g.sessionId, child_id: S.childId, game_id: it.game, level: g.lvl, correct, prompt_level: prompt, response_ms: Date.now() - g.t0, item: it.target ? String(it.target).slice(0, 80) : null, mode: it.mode || null });
+  enqueue('trials', { session_id: g.sessionId, child_id: S.childId, game_id: it.game, level: g.lvl, correct, prompt_level: prompt, response_ms: Date.now() - g.t0, item: it.target ? String(GT(it.target)).slice(0, 80) : null, mode: it.mode || null });
 }
 function nextItem(delay) {
   const g = S.game; g.lock = true; render();
@@ -1165,7 +1181,7 @@ async function finishGame() {
     for (const r of g.results) { (by[r.dom] = by[r.dom] || []).push(r.correct ? (r.prompt === 0 ? 1 : 0.5) : 0); }
     const domains = S.domains.filter((d) => by[d.id]).map((d) => ({ id: d.id, name: d.name, n: by[d.id].length, pct: Math.round(100 * by[d.id].reduce((a, b) => a + b, 0) / by[d.id].length) }));
     const all = Object.values(by).flat();
-    const summary = { kind: 'test', band: S.demo ? S.demo.band : bandOf(), ver: S.demo ? 'demo' : TEST_VER, items: all.length, total_pct: Math.round(100 * all.reduce((a, b) => a + b, 0) / all.length), domains };
+    const summary = { kind: 'test', band: S.demo ? S.demo.band : bandOf(), ver: S.demo ? 'demo' : TEST_VER + (gameLang() === 'sq' ? '' : '-' + gameLang()), items: all.length, total_pct: Math.round(100 * all.reduce((a, b) => a + b, 0) / all.length), domains };
     const today = ymd();
     const rep = { id: uuid(), child_id: S.childId, period_start: today, period_end: today, summary };
     enqueue('reports', rep);
@@ -1331,6 +1347,13 @@ const A = {
     const blob = new Blob(['\ufeff' + [head.join(','), ...body].join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hap-pas-hapi-statistikat-${ymd()}.csv`; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   },
+  async gameLang(v) {
+    if (!isParent() || gameLang() === v) return;
+    const { error } = await sb.from('children').update({ game_lang: v }).eq('id', S.childId);
+    if (error) { toast(errText(error)); return; }
+    S.child.game_lang = v; const c = S.children.find((x) => x.id === S.childId); if (c) c.game_lang = v;
+    VOICE.setLang(v); S.frazat = null; toast('U ruajt.'); render();
+  },
   async lang(v) {
     window.HPH_I18N.setLang(v); try { localStorage.setItem('hph-lang-set', '1'); } catch (e) {} render();
     if (S.user && S.profile && S.profile.ui_lang !== v) { S.profile.ui_lang = v; sb.from('profiles').update({ ui_lang: v }).eq('id', S.user.id).then(() => {}); }
@@ -1472,8 +1495,9 @@ const A = {
   async zNext(auto) { const list = zeriList(); const n = list.find((x) => !VOICE.recorded.has(VOICE.key(x.t))); if (!n) { toast(auto === true ? 'Bravo! I regjistruat të gjitha në këtë listë.' : 'Të gjitha janë regjistruar.'); return; } const el = document.getElementById('z' + n.n); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 };
 async function loadFrazat() {
-  if (S.frazat) return;
-  try { const r = await fetch('frazat.json', { cache: 'no-cache' }); S.frazat = (await r.json()).map((x, n) => ({ ...x, n })); } catch (e) { S.frazat = []; toast('Lista e frazave nuk u hap. Provoni përsëri.'); }
+  if (S.frazat && S.frazatLang === gameLang()) return;
+  try { const r = await fetch('frazat.json', { cache: 'no-cache' }); const gl = gameLang(); const all = await r.json();
+    S.frazat = (gl === 'sq' ? all : all.filter((x) => window.HPH_I18N.has('g-' + gl, x.t)).map((x) => ({ ...x, t: GT(x.t) }))).map((x, n) => ({ ...x, n })); S.frazatLang = gl; } catch (e) { S.frazat = []; toast('Lista e frazave nuk u hap. Provoni përsëri.'); }
 }
 const ZTABS = [['kryesoret', 'Më të rëndësishmet'], ['udhezime', 'Udhëzimet'], ['fjale', 'Fjalët'], ['lavderime', 'Lavdërime e orari'], ['aac', 'Fol me figura']];
 const ZTOP = 50;
