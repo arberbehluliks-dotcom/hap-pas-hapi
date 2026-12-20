@@ -178,6 +178,7 @@ function afterRender() {
   if (it.type === 'gonogo' && !g.tmo) g.tmo = setTimeout(() => onGoNoGo(false), it.ms);
   if (it.type === 'memory' && it.phase === 'show' && !g.tmo) g.tmo = setTimeout(() => { g.tmo = null; it.phase = 'ask'; render(); speak(it.ask); }, it.ms);
   if (it.type === 'trace') setupTrace(it);
+  if (it.type === 'parent' && hasVid(it) && !g.vrec) mountVid(it, false);
 }
 function render() {
   const v = S.view;
@@ -616,7 +617,9 @@ function tProfili() {
   const mem = S.members.length ? S.members.map((m) => `<div class="gamerow"><span class="spacer">${esc(m.full_name || m.email || 'Përdorues')}${m.id === S.user.id ? ' (ju)' : ''}</span><span class="badge b-none">${m.role === 'therapist' ? 'Terapist' : 'Prind'}</span>${isParent() && m.id !== S.user.id ? `<button class="btn btn-g btn-xs" data-a="revoke" data-v="${m.id}">Hiq qasjen</button>` : ''}</div>`).join('') : '<p class="muted small">Po ngarkohet…</p>';
   return `${vChildForm(c)}
     <div class="card stack"><h2>Zëri në lojëra</h2><p class="muted small">${VOICE.recorded.size ? `Keni regjistruar ${VOICE.recorded.size} fraza me zërin tuaj.` : VOICE.hasVoice() ? 'Lojërat përdorin zërin shqip të gatshëm. Mund ta zëvendësoni me zërin tuaj.' : 'Ky telefon nuk ka zë shqip. Regjistroni udhëzimet me zërin tuaj, që fëmija t\u2019i dëgjojë.'}</p>
-      <button class="btn btn-p" data-a="zeri">${icon('speaker')} Regjistro zërin tim</button></div>
+      <button class="btn btn-p" data-a="zeri">${icon('speaker')} Regjistro zërin tim</button>
+      <p class="muted small">${icon('camera')} <b>Videot tuaja:</b> ${VOICE.vids.size ? `${VOICE.vids.size} video. Fëmija ju sheh dhe ju imiton në lojërat ku keni filmuar veten.` : 'Gjatë lojërave të të folurit dhe të imitimit, prekni «Filmo veten». Fëmija pastaj ju sheh në video dhe ju imiton.'}</p>
+      ${VOICE.vids.size && isParent() ? '<button class="linkbtn danger" data-a="vidDelAll">Fshi të gjitha videot</button>' : ''}</div>
     <div class="card stack"><h2>Kush e sheh këtë fëmijë</h2>${mem}</div>
     <form class="card stack" data-f="invite"><h2>Fto terapistin ose prindin tjetër</h2>
       <label class="f">Email-i i tij/saj<input type="email" name="email" required></label>
@@ -731,7 +734,7 @@ async function buildLogo(from, to, notes, qs) {
   const tFrom = new Date(from + 'T00:00:00').toISOString(), tTo = new Date(end + 'T00:00:00').toISOString();
   const all = []; let off = 0;
   for (;;) {
-    const { data, error } = await sb.from('trials').select('game_id,level,correct,prompt_level,created_at,session_id,mode,item').eq('child_id', id).gte('created_at', tFrom).lt('created_at', tTo).order('created_at').range(off, off + 999);
+    const { data, error } = await sb.from('trials').select('game_id,level,correct,prompt_level,created_at,session_id,mode,item,voiced').eq('child_id', id).gte('created_at', tFrom).lt('created_at', tTo).order('created_at').range(off, off + 999);
     if (error) throw error; all.push(...data); if (data.length < 1000) break; off += 1000;
   }
   const [ses, reps, tasks, sched] = await Promise.all([
@@ -786,7 +789,7 @@ async function buildLogo(from, to, notes, qs) {
     kind: 'logoped', prog, hard, quest, goals, band: bandOf(), from, to, made_by: S.profile?.full_name || '', made_role: role(),
     child: { name: ch.name, age: ageText(ch.birth_date), birth: ch.birth_date, comm: ch.communication || [], likes: ch.likes || [], motiv: ch.motivators || [] },
     total: { trials: all.length, sessions: ses.data.length, tests: testIds.size, days: days.size, solo: pctOf(c[0], all.length), help: pctOf(c[1], all.length), no: pctOf(c[2], all.length), h1, h2 },
-    helpLv, domains, games, weekly, testsList: tests, tasks: taskRows, schedDays: new Set(sched.data.map((x) => x.day)).size,
+    helpLv, voice: (() => { const v = all.filter((t) => t.voiced != null); return { n: v.length, y: v.filter((t) => t.voiced).length, sayY: v.filter((t) => t.voiced && t.prompt_level === 0 && t.correct).length }; })(), domains, games, weekly, testsList: tests, tasks: taskRows, schedDays: new Set(sched.data.map((x) => x.day)).size,
     mastered: games.filter((g) => g.mastered).map((g) => g.name),
     notes: notes || '', qs: qs || ''
   };
@@ -848,6 +851,7 @@ function vLogoReport(r) {
     <div class="card stack"><h2>Sipas lojërave</h2><div class="tw"><table class="lt"><thead><tr><th>Loja</th><th>Përgj.</th><th>Ditë</th><th>Pa ndihmë</th><th>Me ndihmë</th><th>Niveli</th><th>Ndryshimi</th><th>Gjendja</th></tr></thead><tbody>${games}</tbody></table></div></div>
     ${s.prog && s.prog.length ? `<div class="card stack"><h2>Programi i librit: sipas mënyrës</h2><p class="muted small">Kuptueshmëri (REC), verbale (EKS), gjeneralizim dhe mënyrat e tjera të librit. Përqindja pa ndihmë dhe numri i provave.</p><div class="tw"><table class="lt"><thead><tr><th>Moduli</th><th>Mënyra</th><th>Pa ndihmë</th><th>Prova</th></tr></thead><tbody>${s.prog.map((x) => (x.rows || (x.m ? Object.entries(x.m).filter(([, v]) => v).map(([k, v]) => ({ mode: ({ r: 'Kuptueshmëri', e: 'Verbale', g: 'Gjeneralizim' })[k], ...v })) : [])).map((r, i) => `<tr><td>${i ? '' : `<b>${esc(x.name)}</b>`}</td><td>${esc(r.mode)}</td><td><b>${r.solo}%</b></td><td>${r.n}</td></tr>`).join('')).join('')}</tbody></table></div></div>` : ''}
     ${s.hard && s.hard.length ? `<div class="card stack"><h2>Ende të vështira</h2><p class="muted small">Fjalë, sende ose koncepte me më pak se 50% pa ndihmë (të paktën 2 provë).</p><table class="lt"><thead><tr><th>Çka</th><th>Ku</th><th>Pa ndihmë</th></tr></thead><tbody>${s.hard.map((x) => `<tr><td data-notr><b>${esc(x.item)}</b></td><td>${esc(x.game)}${x.modeN ? ` · ${esc(x.modeN.toLowerCase())}` : ''}</td><td>${x.solo}% <span class="muted small">(${x.n})</span></td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${s.voice && s.voice.n ? `<div class="card stack"><h2>Përpjekjet për të folur</h2><p>Fëmija shtypi «Fol!» në ${s.voice.n} ushtrime të të folurit. Mikrofoni dëgjoi zë në ${pctOf(s.voice.y, s.voice.n)}% të tyre (${s.voice.y} herë). Prindi shënoi «vetë» në ${s.voice.sayY} prej tyre.</p><p class="muted small">Mikrofoni dallon vetëm nëse fëmija nxori zë; nuk e kupton fjalën dhe nuk e regjistron zërin.</p></div>` : ''}
     <div class="card stack"><h2>Sa ndihmë iu dha</h2><table class="lt"><thead><tr><th>Lloji i ndihmës</th><th>Herë</th><th>Pjesa</th></tr></thead><tbody>${help}</tbody></table></div>`
     : '<div class="card"><p>Në këtë periudhë nuk ka lojëra të regjistruara.</p></div>'}
     <div class="card stack"><h2>Loja e kontrollit</h2>${tests}</div>
@@ -979,7 +983,7 @@ const GEN = {
   'bej-si-une': (lvl, n = 4) => pickN(D.ACTIONS, n).map((a) => parentItem('bej-si-une', 'imitimi', `Bëj si unë: ${a.t}`, a.i, 'Bëjeni ju së pari. A e përsëriti fëmija?')),
   'imitim-objekte': (lvl, n = 4) => pickN(D.OBJ_ACTIONS, n).map((a) => parentItem('imitim-objekte', 'imitimi', a.t, a.i, 'Bëjeni ju me sendin e vërtetë, pastaj jepjani fëmijës. A e bëri njësoj?')),
   'zerat-kafsheve': (lvl, n = 4) => pickN(D.ANIMALS, n).map((a) => parentItem('zerat-kafsheve', 'imitimi', a.t, a.i, 'Bëni zërin ju së pari. A e përsëriti fëmija?')),
-  'emerto': (lvl, n = 5) => pickN(D.OBJ, n).map((o) => parentItem('emerto', 'folurit', 'Si quhet kjo?', o.i, `A e tha fëmija "${o.n.toLowerCase()}"? Pranohet edhe fjala e tij për këtë send.`)),
+  'emerto': (lvl, n = 5) => pickN(D.OBJ, n).map((o) => ({ ...parentItem('emerto', 'folurit', 'Si quhet kjo?', o.i, `A e tha fëmija "${o.n.toLowerCase()}"? Pranohet edhe fjala e tij për këtë send.`), target: o.n })),
   'ploteso-fjaline': (lvl, n = 4) => pickN(D.STEMS, n).map((s) => parentItem('ploteso-fjaline', 'folurit', s.t, s.i, `Përgjigja: ${s.a}. A e plotësoi fëmija?`)),
   'ciftet-fjaleve': (lvl, n = 3) => pickN(D.PAIRS, n).map((p) => parentItem('ciftet-fjaleve', 'artikulimi', p.t, 'mouthSound', `Thoni të dy fjalët ngadalë (${p.note}). A i tha fëmija qartë dhe ndryshe nga njëra-tjetra?`)),
   'kerko-me-figure': (lvl, n = 3) => Array.from({ length: n }, () => parentItem('kerko-me-figure', 'aac', 'Kërko me figurë', 'talkBoard', 'Vendoseni lodrën e preferuar larg, por në sy. A e kërkoi fëmija me figurë, me gjest ose me fjalë?'))
@@ -1124,7 +1128,35 @@ function startGame(gid, mode = 'loje', preset) {
   S.game = { gid, mode, items, idx: 0, sessionId, results: [], attempt: 0, fb: '', hint: null, lock: false, t0: Date.now(), lvl: mode === 'test' ? 2 : levelOf(gid) };
   S.view = 'kid'; render(); sayPrompt();
 }
-function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (it) speak(it.say || it.prompt); }
+function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
+/* ---------- videoja e prindit dhe mikrofoni ---------- */
+const VERBAL = ['folurit', 'artikulimi', 'kujtesa', 'tregimi', 'gramatika', 'fjalori'];
+const isVoiceItem = (it) => it && it.type === 'parent' && (it.mode === 'e' || VERBAL.includes(it.dom) || it.game === 'zerat-kafsheve' || /imitimi-verbal|peremrat|tingu|rrokj|rim/.test(it.game || ''));
+const vidKeyOf = (it) => VOICE.vidKey(gameLang() + '|' + (it.target || it.prompt));
+const hasVid = (it) => !S.demo && it && it.type === 'parent' && VOICE.vids && VOICE.vids.has(vidKeyOf(it));
+let vidUrl = null;
+async function mountVid(it, autoplay) {
+  const el = document.getElementById('pvid'); if (!el || el.dataset.k === vidKeyOf(it)) { if (el && autoplay) el.play().catch(() => {}); return; }
+  const k = vidKeyOf(it); el.dataset.k = k;
+  const b = await VOICE.getVid(k).catch(() => null); if (!b || el.dataset.k !== k || !el.isConnected) { if (!b) speak(it.say || it.prompt); return; }
+  if (vidUrl) URL.revokeObjectURL(vidUrl); vidUrl = URL.createObjectURL(b); el.src = vidUrl;
+  el.onerror = () => { el.closest('.vidbox')?.classList.add('bad'); speak(it.say || it.prompt); };
+  if (autoplay) el.play().catch(() => {});
+}
+function playVid() { const g = S.game; const it = g && g.items[g.idx]; if (it) setTimeout(() => mountVid(it, true), 60); }
+function vidPanel(g, it) {
+  if (g.vrec) return `<div class="card stack vrec"><video id="vprev" playsinline muted autoplay></video>
+    <p class="muted small" style="text-align:center">Shikoni kamerën dhe thuajeni ose bëjeni ngadalë e qartë: <b>${esc(it.target || it.prompt)}</b>. Ndalet vetë pas 8 sekondash.</p>
+    <div class="row" style="gap:10px"><button class="btn btn-p spacer" data-a="vidStop">■ Ruaje videon</button><button class="btn btn-g" data-a="vidCancel">Anulo</button></div></div>`;
+  if (S.demo || !isParent() || !VOICE.canVideo()) return '';
+  return `<button class="linkbtn vidlink" data-a="vidRec">${icon('camera')} ${hasVid(it) ? 'Filmo përsëri veten për këtë' : 'Filmo veten: fëmija ju imiton në video'}</button>`;
+}
+function earPanel(g, it) {
+  if (!isVoiceItem(it) || !VOICE.canListen()) return '';
+  if (g.ear === 'ok') return `<div class="ear ok" aria-live="polite">${icon('star', 'fill')}<b>Të dëgjova! Bravo!</b></div>`;
+  if (g.ear === 'on') return `<button class="ear on" data-a="earStop" aria-label="Po dëgjoj"><span class="earlvl"><i id="earlvl"></i></span><b>Po dëgjoj… fol!</b></button>`;
+  return `<button class="ear" data-a="ear">${icon('mic')}<b>${g.ear === 'quiet' ? 'Provo përsëri: fol!' : 'Fol! Unë dëgjoj'}</b></button>`;
+}
 /* ---------- programi sipas librit: R kuptueshmëri, E verbale, G gjeneralizim ---------- */
 const P = D.PROG;
 const capF = (t) => t.charAt(0).toUpperCase() + t.slice(1);
@@ -1227,15 +1259,15 @@ function vis(v) {
 
 function record(correct, prompt) {
   const g = S.game, it = g.items[g.idx];
-  g.results.push({ dom: it.dom || (S.games.find((x) => x.id === it.game) || {}).domain_id, game: it.game, correct, prompt, mode: it.mode, item: it.target });
-  enqueue('trials', { session_id: g.sessionId, child_id: S.childId, game_id: it.game, level: g.lvl, correct, prompt_level: prompt, response_ms: Date.now() - g.t0, item: it.target ? String(GT(it.target)).slice(0, 80) : null, mode: it.mode || null });
+  g.results.push({ dom: it.dom || (S.games.find((x) => x.id === it.game) || {}).domain_id, game: it.game, correct, prompt, mode: it.mode, item: it.target, voiced: it.voiced });
+  enqueue('trials', { session_id: g.sessionId, child_id: S.childId, game_id: it.game, level: g.lvl, correct, prompt_level: prompt, response_ms: Date.now() - g.t0, item: it.target ? String(GT(it.target)).slice(0, 80) : null, mode: it.mode || null, ...(isVoiceItem(it) && VOICE.canListen() ? { voiced: !!it.voiced } : {}) });
 }
 function nextItem(delay) {
   const g = S.game; g.lock = true; render();
   setTimeout(() => {
     if (S.game !== g) return;
     clearTimeout(g.tmo); g.tmo = null;
-    g.idx++; g.attempt = 0; g.fb = ''; g.hint = null; g.lock = false; g.t0 = Date.now();
+    g.idx++; g.attempt = 0; g.fb = ''; g.hint = null; g.lock = false; g.t0 = Date.now(); g.ear = null; VOICE.stopListen();
     if (g.idx >= g.items.length) finishGame(); else { render(); sayPrompt(); }
   }, delay);
 }
@@ -1294,8 +1326,8 @@ function vGame() {
       <polyline class="trail" points="" fill="none" stroke="#1F7A80" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
       <circle class="startdot" r="16" fill="#2E7D4F"/></svg></div>`;
   } else {
-    const steps = it.vis ? `<div class="bigpic progpic">${vis(it.vis)}</div>` : it.vis === null ? '' : it.steps ? `<div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${it.steps.map((st) => `<div class="opt" style="height:110px"><span style="font-size:60px;color:var(--teal)">${icon(st[1])}</span></div>`).join('')}</div>` : `<div class="bigpic" style="width:min(220px,60vw)">${icon(it.i)}</div>`;
-    body = `<span class="parentbar">PRINDI SHËNON</span>${steps}<p class="muted" style="font-weight:800">${esc(it.hint)}</p>
+    const steps = hasVid(it) && !g.vrec ? `<div class="vidbox"><video id="pvid" playsinline preload="auto"></video><button class="vidplay" aria-label="Shiko përsëri" data-a="vidPlay">${icon('play', 'fill')}</button></div>` : g.vrec ? '' : it.vis ? `<div class="bigpic progpic">${vis(it.vis)}</div>` : it.vis === null ? '' : it.steps ? `<div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${it.steps.map((st) => `<div class="opt" style="height:110px"><span style="font-size:60px;color:var(--teal)">${icon(st[1])}</span></div>`).join('')}</div>` : `<div class="bigpic" style="width:min(220px,60vw)">${icon(it.i)}</div>`;
+    body = `<span class="parentbar">PRINDI SHËNON</span>${steps}${vidPanel(g, it)}${g.vrec ? '' : earPanel(g, it)}<p class="muted" style="font-weight:800">${esc(it.hint)}</p>
       <div class="stack"><button class="btn btn-p" data-a="score" data-v="0">Po, vetë</button><button class="btn btn-s" data-a="score" data-v="2">Me ndihmë</button><button class="btn btn-g" data-a="score" data-v="3">Ende jo</button></div>`;
   }
   return `${head}<div class="stack" style="flex:1">${prompt}${body}<div class="feedback">${fb}</div></div>`;
@@ -1473,13 +1505,42 @@ const A = {
   unit(v) { S.kid = { screen: 'njesia', unit: v, all: S.kid.all }; render(); window.scrollTo(0, 0); },
   kidAll() { S.kid.all = !S.kid.all; render(); },
   unitMode(v) { S.pmode = v; const all = S.kid.all; startGame(S.kid.unit, 'loje'); S.kid.all = all; },
-  quitGame() { endSession(S.game); const test = S.game && S.game.mode === 'test'; if (S.game) clearTimeout(S.game.tmo); S.game = null; if (S.demo) { S.view = 'demo'; render(); return; } if (test) { S.view = 'parent'; } else S.kid = { screen: 'lojera' }; render(); },
+  quitGame() { VOICE.stopListen(); if (S.game && S.game.vrec) { VOICE.cancelVid(); S.game.vrec = false; } endSession(S.game); const test = S.game && S.game.mode === 'test'; if (S.game) clearTimeout(S.game.tmo); S.game = null; if (S.demo) { S.view = 'demo'; render(); return; } if (test) { S.view = 'parent'; } else S.kid = { screen: 'lojera' }; render(); },
   say() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; const t = it.type === 'memory' && it.phase === 'ask' ? it.ask : (it.say || it.prompt); if (!speak(t)) toast('Ende pa zë. Prindi mund ta regjistrojë zërin te Profili → Zëri në lojëra.'); },
   pick(v) { onPick(v); },
   gonogo() { onGoNoGo(true); },
   order(v) { onOrder(v); },
   reveal() { const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx]; if (it.type !== 'reveal' || it.open) return; it.open = true; record(true, 0); fx('ok'); speak(it.name); nextItem(2200); },
-  score(v) { const g = S.game; if (!g || g.lock) return; const p = Number(v); record(p < 3, p); g.fb = g.mode === 'test' ? 'n' : (p === 0 ? 'ok' : ''); if (p === 0 && g.mode !== 'test') fx('ok'); nextItem(500); },
+  async ear() {
+    const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx];
+    g.ear = 'on'; render();
+    let heard = false;
+    try { heard = await VOICE.listen((lv) => { const el = document.getElementById('earlvl'); if (el) el.style.width = Math.round(lv * 100) + '%'; }); }
+    catch (e) { g.ear = null; render(); toast('Mikrofoni nuk u hap. Lejojeni mikrofonin te cilësimet e shfletuesit.'); return; }
+    if (S.game !== g || g.items[g.idx] !== it || g.ear !== 'on') return;
+    if (heard) { it.voiced = true; g.ear = 'ok'; fx('win'); render(); setTimeout(() => speak('Bravo!'), 500); }
+    else { g.ear = 'quiet'; render(); }
+  },
+  earStop() { VOICE.stopListen(); const g = S.game; if (g) { g.ear = null; render(); } },
+  vidPlay() { const g = S.game; if (g) mountVid(g.items[g.idx], true); },
+  async vidRec() {
+    const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx]; VOICE.stopListen(); VOICE.stop(); g.ear = null;
+    g.vrec = true; render();
+    try { await VOICE.startVid(vidKeyOf(it), document.getElementById('vprev')); VOICE.onVidAuto = () => A.vidStop(); }
+    catch (e) { g.vrec = false; render(); toast('Kamera nuk u hap. Lejojeni kamerën dhe mikrofonin te cilësimet e shfletuesit.'); }
+  },
+  async vidStop() {
+    const g = S.game; if (!g || !g.vrec) return; const it = g.items[g.idx]; g.vrec = false; VOICE.onVidAuto = null;
+    toast('Po ruhet videoja…'); render();
+    try { await VOICE.stopVid(); const el = document.getElementById('pvid'); if (el) delete el.dataset.k; render(); toast('Videoja u ruajt. Fëmija e sheh tani këtu.'); mountVid(it, true); }
+    catch (e) { render(); toast(e && e.message && !/row-level|policy/i.test(e.message) ? e.message : errText(e)); }
+  },
+  async vidCancel() { const g = S.game; if (g) { g.vrec = false; VOICE.onVidAuto = null; await VOICE.cancelVid(); render(); } },
+  async vidDelAll() {
+    if (!await ask('Të fshihen të gjitha videot tuaja për këtë fëmijë?', 'Fshi videot')) return;
+    try { for (const k of [...VOICE.vids]) await VOICE.delVid(k); toast('Videot u fshinë.'); } catch (e) { toast(errText(e)); } render();
+  },
+  score(v) { const g = S.game; if (!g || g.lock) return; VOICE.stopListen(); if (g.vrec) return; const p = Number(v); record(p < 3, p); g.fb = g.mode === 'test' ? 'n' : (p === 0 ? 'ok' : ''); if (p === 0 && g.mode !== 'test') fx('ok'); nextItem(500); },
   aac(v) { const x = D.AAC[Number(v)]; S.aac = [...S.aac, x.t].slice(-6); render(); if (!speak(x.t)) fx('tap'); },
   async aacSay() { if (!S.aac.length) return; if (!speak(S.aac[0])) { toast('Ende pa zë. Prindi mund ta regjistrojë te Profili → Zëri në lojëra.'); return; } for (const w of S.aac) { await VOICE.say(w); await new Promise((r) => setTimeout(r, 150)); } },
   aacClear() { S.aac = []; render(); },
@@ -1522,6 +1583,8 @@ const A = {
     const lst = await sb.storage.from('zeri').list(S.childId, { limit: 1000 });
     if (lst.error) { toast('Regjistrimet zanore nuk u fshinë. Provoni përsëri.'); return; }
     if (lst.data.length) { const rm = await sb.storage.from('zeri').remove(lst.data.map((f) => `${S.childId}/${f.name}`)); if (rm.error) { toast('Regjistrimet zanore nuk u fshinë. Provoni përsëri.'); return; } }
+    const lv = await sb.storage.from('video').list(S.childId, { limit: 1000 });
+    if (!lv.error && lv.data.length) { const rm = await sb.storage.from('video').remove(lv.data.map((f) => `${S.childId}/${f.name}`)); if (rm.error) { toast('Videot nuk u fshinë. Provoni përsëri.'); return; } }
     const { error } = await sb.from('children').delete().eq('id', S.childId);
     if (error) { toast(errText(error)); return; } toast('Fëmija dhe të dhënat e tij u fshinë.'); store.set('hph-child', null); await loadChildren();
   },
@@ -1771,6 +1834,6 @@ document.addEventListener('submit', async (e) => {
 });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-if (location.hostname === 'localhost') window.__hph = { S, render, loadGoalTrials }; // vetëm për provat lokale
+if (location.hostname === 'localhost') window.__hph = { S, render, loadGoalTrials, startGame }; // vetëm për provat lokale
 boot();
 }

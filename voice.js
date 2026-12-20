@@ -64,13 +64,14 @@
   /* ---- regjistrimet në Supabase Storage ---- */
   V.setChild = async (sb, childId, enabled) => {
     V.sb = sb; V.enabled = enabled !== false;
-    if (V.childId === childId) return; V.childId = childId; V.recorded = new Set();
+    if (V.childId === childId) return; V.childId = childId; V.recorded = new Set(); V.vids = new Set();
     if (!childId) return;
     const { data } = await sb.storage.from('zeri').list(childId, { limit: 1000 });
     if (V.childId !== childId) return;
     (data || []).forEach((f) => V.recorded.add(f.name));
     // shkarko paraprakisht ato që mungojnë, që loja të mos presë
     for (const k of V.recorded) { if (!(await local.get(childId + '/' + k))) fetchClip(k); }
+    V.loadVids().catch(() => {});
   };
   async function fetchClip(k) {
     const id = V.childId + '/' + k;
@@ -135,6 +136,85 @@
     const k = key(t), id = V.childId + '/' + k;
     const { error } = await V.sb.storage.from('zeri').remove([id]); if (error) throw error;
     await local.del(id); V.recorded.delete(k);
+  };
+
+  /* ---- videot e prindit (fëmija e sheh prindin dhe e imiton) ---- */
+  V.vids = new Set();
+  const vmime = () => ['video/mp4;codecs=avc1,mp4a.40.2', 'video/mp4', 'video/webm;codecs=vp8,opus', 'video/webm'].find((m) => window.MediaRecorder && MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(m)) || '';
+  V.canVideo = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && window.MediaRecorder);
+  V.vidKey = (t) => 'v' + key(t);
+  V.loadVids = async () => {
+    V.vids = new Set(); const id = V.childId; if (!id || !V.sb) return;
+    const { data } = await V.sb.storage.from('video').list(id, { limit: 1000 });
+    if (V.childId !== id) return; (data || []).forEach((f) => V.vids.add(f.name));
+  };
+  V.getVid = async (k) => {
+    const id = 'video/' + V.childId + '/' + k;
+    const hit = await local.get(id); if (hit) return hit;
+    if (!V.sb) return null;
+    const { data } = await V.sb.storage.from('video').download(V.childId + '/' + k);
+    if (data) await local.put(id, data);
+    return data || null;
+  };
+  let vrec = null;
+  V.vidRecording = () => vrec && vrec.k;
+  V.startVid = async (k, previewEl) => {
+    if (vrec) await V.cancelVid();
+    const stream = await navigator.mediaDevices.getUserMedia({ video: { facingMode: 'user', width: { ideal: 640 }, height: { ideal: 480 } }, audio: { echoCancellation: true, noiseSuppression: true } });
+    if (previewEl) { previewEl.srcObject = stream; previewEl.muted = true; previewEl.play().catch(() => {}); }
+    const m = vmime(); const mr = new MediaRecorder(stream, { ...(m ? { mimeType: m } : {}), videoBitsPerSecond: 700000, audioBitsPerSecond: 64000 }); const parts = [];
+    mr.ondataavailable = (e) => { if (e.data.size) parts.push(e.data); };
+    const done = new Promise((ok) => { mr.onstop = () => { stream.getTracks().forEach((x) => x.stop()); ok(new Blob(parts, { type: (mr.mimeType || m || 'video/webm').split(';')[0] })); }; });
+    vrec = { k, mr, done, timer: setTimeout(() => { if (V.onVidAuto) V.onVidAuto(); }, 8000) };
+    mr.start(); return true;
+  };
+  V.cancelVid = async () => { if (!vrec) return; const r = vrec; vrec = null; clearTimeout(r.timer); if (r.mr.state !== 'inactive') r.mr.stop(); await r.done; };
+  V.stopVid = async () => {
+    if (!vrec) return null; const r = vrec; vrec = null; clearTimeout(r.timer);
+    if (r.mr.state !== 'inactive') r.mr.stop();
+    const blob = await r.done; if (blob.size < 20000) throw new Error('Videoja doli shumë e shkurtër. Provoni përsëri.');
+    const type = blob.type.startsWith('video/mp4') ? 'video/mp4' : 'video/webm';
+    const { error } = await V.sb.storage.from('video').upload(V.childId + '/' + r.k, blob, { upsert: true, contentType: type });
+    if (error) throw error;
+    await local.put('video/' + V.childId + '/' + r.k, blob); V.vids.add(r.k);
+    return r.k;
+  };
+  V.delVid = async (k) => {
+    const { error } = await V.sb.storage.from('video').remove([V.childId + '/' + k]); if (error) throw error;
+    await local.del('video/' + V.childId + '/' + k); V.vids.delete(k);
+  };
+
+  /* ---- mikrofoni: a nxori fëmija zë? Gjithçka ndodh në pajisje; asgjë nuk regjistrohet ---- */
+  let ear = null;
+  V.canListen = () => !!(navigator.mediaDevices && navigator.mediaDevices.getUserMedia && (window.AudioContext || window.webkitAudioContext));
+  V.listening = () => !!ear;
+  V.stopListen = () => { if (!ear) return; const e = ear; ear = null; cancelAnimationFrame(e.raf); clearTimeout(e.tmo); e.stream.getTracks().forEach((x) => x.stop()); try { e.src.disconnect(); } catch (x) {} if (e.resolve) e.resolve(false); };
+  // onLevel(0..1) thirret gjatë dëgjimit; kthen true kur dëgjon zë mbi zhurmën e dhomës
+  V.listen = async (onLevel, maxMs = 7000) => {
+    V.stopListen(); stop();
+    const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true } });
+    ctx = ctx || new (window.AudioContext || window.webkitAudioContext)(); if (ctx.state === 'suspended') await ctx.resume();
+    const src = ctx.createMediaStreamSource(stream); const an = ctx.createAnalyser(); an.fftSize = 1024; src.connect(an);
+    const buf = new Float32Array(an.fftSize); const t0 = performance.now();
+    return new Promise((resolve) => {
+      const e = { stream, src, resolve, raf: 0, tmo: 0 }; ear = e;
+      let base = 0, nBase = 0, above = 0, last = t0;
+      const tick = () => {
+        if (ear !== e) return;
+        an.getFloatTimeDomainData(buf); let sum = 0; for (let i = 0; i < buf.length; i++) sum += buf[i] * buf[i];
+        const rms = Math.sqrt(sum / buf.length); const now = performance.now(); const dt = now - last; last = now;
+        if (now - t0 < 350) { base += rms; nBase++; }
+        else {
+          const floor = nBase ? base / nBase : 0.005; const thr = Math.max(floor * 3, 0.012);
+          if (onLevel) onLevel(Math.min(1, rms / (thr * 2.5)));
+          above = rms > thr ? above + dt : Math.max(0, above - dt / 2);
+          if (above > 180) { e.resolve = null; V.stopListen(); resolve(true); return; }
+        }
+        e.raf = requestAnimationFrame(tick);
+      };
+      e.tmo = setTimeout(() => { if (ear === e) { e.resolve = null; V.stopListen(); resolve(false); } }, maxMs);
+      tick();
+    });
   };
 
   window.HPH_VOICE = V;
