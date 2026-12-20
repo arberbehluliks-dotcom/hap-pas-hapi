@@ -60,13 +60,14 @@ const bandGames = (band = bandOf()) => S.games.filter((g) => GEN[g.id] && (D.GAM
 /* ---------- kutia e daljes: provat ruhen edhe pa internet ---------- */
 let outbox = store.get('hph-outbox', []);
 let flushing = false;
+function endSession(g) { if (!g || !g.sessionId || S.demo || g.ended) return; g.ended = true; outbox.push({ t: 'sessions', row: { id: g.sessionId }, upd: { ended_at: new Date().toISOString() } }); store.set('hph-outbox', outbox); flush(); }
 function enqueue(t, row) { if (S.demo) return; outbox.push({ t, row }); store.set('hph-outbox', outbox); flush(); }
 async function flush() {
   if (flushing || !sb || !S.user) return; flushing = true;
   try {
     while (outbox.length) {
-      const { t, row } = outbox[0];
-      const { error } = await sb.from(t).insert(row);
+      const { t, row, upd } = outbox[0];
+      const { error } = upd ? await sb.from(t).update(upd).eq('id', row.id) : await sb.from(t).insert(row);
       if (error && (/fetch|network/i.test(error.message) || !navigator.onLine)) break;
       if (error && !/duplicate key/i.test(error.message)) console.warn('U hodh një rresht që databaza nuk e pranoi:', t, error.message);
       outbox.shift(); store.set('hph-outbox', outbox);
@@ -203,10 +204,10 @@ function vAuth() {
 }
 /* ---------- paneli i administratorit: numra të përgjithshëm, pa të dhëna të fëmijëve ---------- */
 async function loadAdmin() {
-  const [o, u, k] = await Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_users'), sb.rpc('admin_children')]);
-  const e = o.error || u.error || k.error;
+  const [o, u, k, st] = await Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_users'), sb.rpc('admin_children'), sb.rpc('admin_stats')]);
+  const e = o.error || u.error || k.error || st.error;
   if (e) { S.admin = { error: errText(e) }; render(); return; }
-  S.admin = { o: o.data, users: u.data || [], kids: k.data || [] }; render();
+  S.admin = { o: o.data, users: u.data || [], kids: k.data || [], st: st.data || {} }; render();
 }
 function vAdmin() {
   const top = `<div class="top"><div class="logo spacer"><img src="icon.svg" alt="">Admin</div><button class="btn btn-g" style="min-height:44px" data-a="adminReload">Rifresko</button><button class="btn btn-g" style="min-height:44px" data-a="signOut">Dil</button></div>`;
@@ -233,9 +234,10 @@ function vAdmin() {
       <p class="muted small">${o.active_children_30d} fëmijë aktivë në 30 ditë · ${o.children_with_therapist} me terapist · ${o.tests_total} kontrolle · ${o.reports_total} raporte · ${o.questionnaires_total} pyetësorë · ${o.voice_clips} regjistrime zanore</p></div>
     <div class="card stack"><h2>Seancat javë pas jave</h2><div class="wchart">${chart}</div></div>
     <div class="card stack"><h2>Lojërat më të luajtura (30 ditë)</h2>${games ? `<table class="lt"><thead><tr><th>Loja</th><th>Përgj.</th><th>Pa ndihmë</th></tr></thead><tbody>${games}</tbody></table>` : '<p class="muted small">Ende asnjë lojë.</p>'}</div>
-    <div class="card stack"><h2>Fëmijët</h2>${kids || '<p class="muted small">Ende asnjë fëmijë.</p>'}
+    ${adminStats(A)}
+    <div class="card stack noprint"><h2>Fëmijët</h2>${kids || '<p class="muted small">Ende asnjë fëmijë.</p>'}
       <p class="muted small">Fëmijët shfaqen me kod, pa emër. «Hap» shfaqet vetëm kur prindi ka dhënë «Qasje për ndihmë» nga Profili.</p></div>
-    <div class="card stack"><h2>Llogaritë</h2><div class="tw"><table class="lt"><thead><tr><th>Përdoruesi dhe roli</th></tr></thead><tbody>${users}</tbody></table></div>
+    <div class="card stack noprint"><h2>Llogaritë</h2><div class="tw"><table class="lt"><thead><tr><th>Përdoruesi dhe roli</th></tr></thead><tbody>${users}</tbody></table></div>
       <p class="muted small">Fshirja e llogarisë fshin edhe fëmijët ku ajo është i vetmi prind. Si pronar, qasje të plotë te databaza keni edhe në Supabase.</p></div>
   </div>`;
 }
@@ -291,6 +293,28 @@ function vGoalForm() {
     <label class="f">Afati<input name="due" type="date" value="${addDays(ymd(), 42)}"></label>
     <p class="muted small">Ecuria matet në 20 përgjigjet e fundit të asaj loje, që nga dita e vendosjes së synimit. Kur kriteri arrihet, app-i e njofton.</p>
     <button class="btn btn-p btn-big" ${S.busy ? 'disabled' : ''}>Ruaj synimin</button></form>`;
+}
+
+const MON = ['jan', 'shk', 'mar', 'pri', 'maj', 'qer', 'kor', 'gus', 'sht', 'tet', 'nën', 'dhj'];
+const monName = (m) => `${MON[Number(m.slice(5, 7)) - 1]} ${m.slice(2, 4)}`;
+const mb = (b) => (b / 1048576).toFixed(b < 10485760 ? 1 : 0);
+function adminStats(A) {
+  const st = A.st || {}; const months = (st.monthly || []).filter((x, n, a) => n >= a.length - 6 || x.sessions || x.new_users);
+  const meter = (used, cap, label) => { const p = Math.min(100, Math.round(100 * used / cap)); return `<div><div class="row"><span class="spacer">${label}</span><b>${mb(used)} MB</b><span class="muted small">&nbsp;nga ${mb(cap)} MB</span></div>
+    <div class="bar"><i style="width:${Math.max(2, p)}%;background:${p > 80 ? '#B4233C' : p > 60 ? 'var(--sun)' : 'var(--teal)'}"></i></div></div>`; };
+  const wa = st.weekly_active || []; const mx = Math.max(1, ...wa.map((x) => x.children));
+  const bands = (st.bands || []).map((b) => `<tr><td>${esc(b.band)}</td><td>${b.children}</td><td>${b.active_30d}</td><td>${b.solo != null ? b.solo + '%' : '—'}</td></tr>`).join('');
+  const hard = (st.hard_games_30d || []).map((g) => `<tr><td>${esc(g.name)}</td><td>${g.kids}</td><td>${g.n}</td><td><b>${g.solo}%</b></td></tr>`).join('');
+  const mrows = months.map((x) => `<tr><td>${monName(x.m)}</td><td>${x.new_users}</td><td>${x.active_children}</td><td>${x.sessions}</td><td>${x.solo != null ? x.solo + '%' : '—'}</td></tr>`).join('');
+  return `
+    <div class="card stack"><h2>Fëmijë aktivë javë pas jave</h2><div class="wchart">${wa.map((x) => `<div class="wbar"><i style="height:${Math.round(100 * x.children / mx)}%;background:var(--sun)"></i><span>${x.w.slice(8, 10)}.${x.w.slice(5, 7)}</span><em>${x.children}</em></div>`).join('')}</div>
+      <p class="muted small">Seanca mesatare: <b>${st.avg_session_min_30d != null ? st.avg_session_min_30d + ' minuta' : '—'}</b> · synime: ${st.goals?.total || 0} (${st.goals?.achieved || 0} të arritura) · qasje për ndihmë aktive: ${st.grants_active || 0}</p></div>
+    <div class="card stack"><h2>Sipas moshës</h2>${bands ? `<table class="lt"><thead><tr><th>Mosha</th><th>Fëmijë</th><th>Aktivë 30 ditë</th><th>Pa ndihmë</th></tr></thead><tbody>${bands}</tbody></table>` : '<p class="muted small">Ende asnjë fëmijë.</p>'}</div>
+    <div class="card stack"><h2>Lojërat më të vështira (30 ditë)</h2>${hard ? `<table class="lt"><thead><tr><th>Loja</th><th>Fëmijë</th><th>Përgj.</th><th>Pa ndihmë</th></tr></thead><tbody>${hard}</tbody></table><p class="muted small">Vetëm lojërat me të paktën 30 përgjigje. Një lojë shumë e vështirë për të gjithë mund të ketë nevojë për rregullim.</p>` : '<p class="muted small">Ende jo mjaft të dhëna (duhen të paktën 30 përgjigje për lojë).</p>'}</div>
+    <div class="card stack"><h2>Muaj pas muaji</h2><table class="lt"><thead><tr><th>Muaji</th><th>Llogari të reja</th><th>Fëmijë aktivë</th><th>Seanca</th><th>Pa ndihmë</th></tr></thead><tbody>${mrows}</tbody></table>
+      <div class="row noprint" style="gap:10px"><button class="btn btn-s" style="flex:1" data-a="adminCsv">Për Excel</button><button class="btn btn-g" style="flex:1" data-a="print">Printo / PDF</button></div></div>
+    <div class="card stack"><h2>Hapësira në databazë</h2>${meter(st.db_bytes || 0, 500 * 1048576, 'Të dhënat')}${meter(st.storage_bytes || 0, 1024 * 1048576, 'Regjistrimet zanore')}
+      <p class="muted small">Kufijtë e planit falas të Supabase. Kur afroheni te 80%, duhet kaluar në planin Pro.</p></div>`;
 }
 
 /* ---------- prova pa llogari ---------- */
@@ -1030,7 +1054,7 @@ function nextItem(delay) {
 }
 function addToken(source) { enqueue('tokens', { child_id: S.childId, source }); S.tokens++; }
 async function finishGame() {
-  const g = S.game;
+  const g = S.game; endSession(g);
   addToken(g.mode === 'test' ? 'test' : 'loje:' + g.gid);
   if (g.mode === 'test') {
     const by = {};
@@ -1195,6 +1219,13 @@ const A = {
     const { error } = await sb.from('goals').delete().eq('id', v); if (error) { toast(errText(error)); return; }
     S.goals = S.goals.filter((x) => x.id !== v); render();
   },
+  adminCsv() {
+    const st = S.admin.st || {}; const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
+    const head = ['muaji', 'llogari_te_reja', 'femije_te_rinj', 'femije_aktive', 'seanca', 'pergjigje', 'pa_ndihme_pct', 'raporte_logopedi'];
+    const body = (st.monthly || []).map((x) => [x.m, x.new_users, x.new_children, x.active_children, x.sessions, x.trials, x.solo ?? '', x.logo_reports].map(q).join(','));
+    const blob = new Blob(['\ufeff' + [head.join(','), ...body].join('\n')], { type: 'text/csv;charset=utf-8' });
+    const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hap-pas-hapi-statistikat-${ymd()}.csv`; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+  },
   async adminReload() { S.admin = null; render(); await loadAdmin(); },
   demo() { S.demo = { band: null }; S.view = 'demo'; render(); },
   async demoBand(v) {
@@ -1231,7 +1262,7 @@ const A = {
   unit(v) { S.kid = { screen: 'njesia', unit: v, all: S.kid.all }; render(); window.scrollTo(0, 0); },
   kidAll() { S.kid.all = !S.kid.all; render(); },
   unitMode(v) { S.pmode = v; const all = S.kid.all; startGame(S.kid.unit, 'loje'); S.kid.all = all; },
-  quitGame() { const test = S.game && S.game.mode === 'test'; if (S.game) clearTimeout(S.game.tmo); S.game = null; if (S.demo) { S.view = 'demo'; render(); return; } if (test) { S.view = 'parent'; } else S.kid = { screen: 'lojera' }; render(); },
+  quitGame() { endSession(S.game); const test = S.game && S.game.mode === 'test'; if (S.game) clearTimeout(S.game.tmo); S.game = null; if (S.demo) { S.view = 'demo'; render(); return; } if (test) { S.view = 'parent'; } else S.kid = { screen: 'lojera' }; render(); },
   say() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; const t = it.type === 'memory' && it.phase === 'ask' ? it.ask : (it.say || it.prompt); if (!speak(t)) toast('Ende pa zë. Prindi mund ta regjistrojë zërin te Profili → Zëri në lojëra.'); },
   pick(v) { onPick(v); },
   gonogo() { onGoNoGo(true); },
