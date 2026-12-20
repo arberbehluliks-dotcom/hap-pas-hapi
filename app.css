@@ -324,3 +324,11 @@ form:has(select[name=per] option[value=x]:checked) .logodates{display:flex}
 .gbar i{display:block;height:100%;border-radius:6px;background:var(--teal)}
 .gbar em{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:var(--sun-d, #C78A00);border-radius:2px}
 .goal .hint{background:#E6F4EC;color:#1F7A4D;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:700}
+.admtabs{display:flex;gap:6px;overflow-x:auto;padding:4px 16px 2px;scrollbar-width:none}
+.admtabs::-webkit-scrollbar{display:none}
+.admtabs button{flex:none;border:0;border-radius:999px;padding:10px 14px;font:inherit;font-weight:800;font-size:15px;background:#ECE8DF;color:var(--muted)}
+.admtabs button.on{background:var(--teal);color:#fff}
+.hb{display:flex;flex-direction:column;gap:3px}
+.hours{display:grid;grid-template-columns:repeat(24,1fr);gap:2px;margin-top:8px}
+.hours i{display:block;height:26px;border-radius:4px;background:var(--teal)}
+.wbar i{background:var(--teal)}

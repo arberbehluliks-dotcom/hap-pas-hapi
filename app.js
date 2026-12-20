@@ -204,10 +204,10 @@ function vAuth() {
 }
 /* ---------- paneli i administratorit: numra të përgjithshëm, pa të dhëna të fëmijëve ---------- */
 async function loadAdmin() {
-  const [o, u, k, st] = await Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_users'), sb.rpc('admin_children'), sb.rpc('admin_stats')]);
-  const e = o.error || u.error || k.error || st.error;
+  const [o, u, k, st, ins] = await Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_users'), sb.rpc('admin_children'), sb.rpc('admin_stats'), sb.rpc('admin_insights')]);
+  const e = o.error || u.error || k.error || st.error || ins.error;
   if (e) { S.admin = { error: errText(e) }; render(); return; }
-  S.admin = { o: o.data, users: u.data || [], kids: k.data || [], st: st.data || {} }; render();
+  S.admin = { o: o.data, users: u.data || [], kids: k.data || [], st: st.data || {}, ins: ins.data || {} }; render();
 }
 function vAdmin() {
   const top = `<div class="top"><div class="logo spacer"><img src="icon.svg" alt="">Admin</div><button class="btn btn-g" style="min-height:44px" data-a="adminReload">Rifresko</button><button class="btn btn-g" style="min-height:44px" data-a="signOut">Dil</button></div>`;
@@ -227,19 +227,23 @@ function vAdmin() {
     <div class="muted small">${ageM(c.age_months)}${c.has_therapist ? ' · me terapist' : ''} · prindi: ${esc(c.parent_emails || '—')}</div>
     <div class="muted small">${c.trials} përgjigje · ${c.sessions} seanca${c.solo_pct != null ? ` · ${c.solo_pct}% pa ndihmë` : ''}${c.last_activity ? ' · aktiv ' + dmy(c.last_activity) : ''}</div>
     <div class="row" style="gap:14px;margin-top:6px">${c.grant_until ? `<button class="btn btn-s" style="min-height:40px" data-a="adminOpen" data-v="${c.id}">Hap</button>` : ''}<button class="linkbtn danger" data-a="adminDelChild" data-v="${c.id}">Fshi fëmijën</button></div></div>`).join('');
-  return top + `<div class="content stack admin">
-    <div class="card stack"><h2>Përdoruesit</h2><div class="kpis">${k(o.users, 'gjithsej')}${k(o.parents, 'prindër')}${k(o.therapists, 'terapistë')}${k(o.new_users_7d, 'të rinj (7 ditë)')}</div>
-      <p class="muted small">${o.new_users_30d} të rinj në 30 ditë · ${o.unconfirmed} pa e konfirmuar emailin · ${o.admins} admin</p></div>
-    <div class="card stack"><h2>Përdorimi</h2><div class="kpis">${k(o.children, 'fëmijë')}${k(o.active_children_7d, 'aktivë (7 ditë)')}${k(o.sessions_7d, 'seanca (7 ditë)')}${k(o.trials_30d, 'përgjigje (30 ditë)')}</div>
-      <p class="muted small">${o.active_children_30d} fëmijë aktivë në 30 ditë · ${o.children_with_therapist} me terapist · ${o.tests_total} kontrolle · ${o.reports_total} raporte · ${o.questionnaires_total} pyetësorë · ${o.voice_clips} regjistrime zanore</p></div>
-    <div class="card stack"><h2>Seancat javë pas jave</h2><div class="wchart">${chart}</div></div>
-    <div class="card stack"><h2>Lojërat më të luajtura (30 ditë)</h2>${games ? `<table class="lt"><thead><tr><th>Loja</th><th>Përgj.</th><th>Pa ndihmë</th></tr></thead><tbody>${games}</tbody></table>` : '<p class="muted small">Ende asnjë lojë.</p>'}</div>
-    ${adminStats(A)}
-    <div class="card stack noprint"><h2>Fëmijët</h2>${kids || '<p class="muted small">Ende asnjë fëmijë.</p>'}
-      <p class="muted small">Fëmijët shfaqen me kod, pa emër. «Hap» shfaqet vetëm kur prindi ka dhënë «Qasje për ndihmë» nga Profili.</p></div>
-    <div class="card stack noprint"><h2>Llogaritë</h2><div class="tw"><table class="lt"><thead><tr><th>Përdoruesi dhe roli</th></tr></thead><tbody>${users}</tbody></table></div>
-      <p class="muted small">Fshirja e llogarisë fshin edhe fëmijët ku ajo është i vetmi prind. Si pronar, qasje të plotë te databaza keni edhe në Supabase.</p></div>
-  </div>`;
+  const B = { ...adminStats(A), ...adminInsights(A) };
+  B.users = `<div class="card stack"><h2>Përdoruesit</h2><div class="kpis">${k(o.users, 'gjithsej')}${k(o.parents, 'prindër')}${k(o.therapists, 'terapistë')}${k(o.new_users_7d, 'të rinj (7 ditë)')}</div>
+      <p class="muted small">${o.new_users_30d} të rinj në 30 ditë · ${o.unconfirmed} pa e konfirmuar emailin · ${o.admins} admin</p></div>`;
+  B.usage = `<div class="card stack"><h2>Përdorimi</h2><div class="kpis">${k(o.children, 'fëmijë')}${k(o.active_children_7d, 'aktivë (7 ditë)')}${k(o.sessions_7d, 'seanca (7 ditë)')}${k(o.trials_30d, 'përgjigje (30 ditë)')}</div>
+      <p class="muted small">${o.active_children_30d} fëmijë aktivë në 30 ditë · ${o.children_with_therapist} me terapist · ${o.tests_total} kontrolle · ${o.reports_total} raporte · ${o.questionnaires_total} pyetësorë · ${o.voice_clips} regjistrime zanore</p></div>`;
+  B.sessions = `<div class="card stack"><h2>Seancat javë pas jave</h2><div class="wchart">${chart}</div></div>`;
+  B.topGames = `<div class="card stack"><h2>Lojërat më të luajtura (30 ditë)</h2>${games ? `<table class="lt"><thead><tr><th>Loja</th><th>Përgj.</th><th>Pa ndihmë</th></tr></thead><tbody>${games}</tbody></table>` : '<p class="muted small">Ende asnjë lojë.</p>'}</div>`;
+  B.kids = `<div class="card stack noprint"><h2>Fëmijët</h2>${kids || '<p class="muted small">Ende asnjë fëmijë.</p>'}
+      <p class="muted small">Fëmijët shfaqen me kod, pa emër. «Hap» shfaqet vetëm kur prindi ka dhënë «Qasje për ndihmë» nga Profili.</p></div>`;
+  B.accounts = `<div class="card stack noprint"><h2>Llogaritë</h2><div class="tw"><table class="lt"><thead><tr><th>Përdoruesi dhe roli</th></tr></thead><tbody>${users}</tbody></table></div>
+      <p class="muted small">Fshirja e llogarisë fshin edhe fëmijët ku ajo është i vetmi prind. Si pronar, qasje të plotë te databaza keni edhe në Supabase.</p></div>`;
+  const T = S.adminTab || 'permbledhja';
+  const groups = { permbledhja: ['users', 'usage', 'funnel', 'progress', 'sessions'], perdorimi: ['activeWeekly', 'retention', 'when', 'features'],
+    lojerat: ['topGames', 'hard', 'domains', 'modes', 'help', 'bands'], raporte: ['monthly', 'space'], femijet: ['kids'], llogarite: ['accounts'] };
+  const tabs = [['permbledhja', 'Përmbledhja'], ['perdorimi', 'Përdorimi'], ['lojerat', 'Lojërat'], ['raporte', 'Raportet'], ['femijet', 'Fëmijët'], ['llogarite', 'Llogaritë']];
+  return top + `<div class="admtabs noprint" role="tablist">${tabs.map(([k2, l]) => `<button role="tab" class="${T === k2 ? 'on' : ''}" data-a="adminTab" data-v="${k2}">${l}</button>`).join('')}</div>
+    <div class="content stack admin">${groups[T].map((g) => B[g] || '').join('')}</div>`;
 }
 
 function vAdminChild() {
@@ -298,6 +302,37 @@ function vGoalForm() {
 const MON = ['jan', 'shk', 'mar', 'pri', 'maj', 'qer', 'kor', 'gus', 'sht', 'tet', 'nën', 'dhj'];
 const monName = (m) => `${MON[Number(m.slice(5, 7)) - 1]} ${m.slice(2, 4)}`;
 const mb = (b) => (b / 1048576).toFixed(b < 10485760 ? 1 : 0);
+const pc = (a, b) => (b ? Math.round(100 * a / b) : 0);
+function hbar(label, n, max, note = '', col = 'var(--teal)') {
+  return `<div class="hb"><div class="row"><span class="spacer">${label}</span><b>${n}</b>${note ? `<span class="muted small">&nbsp;${note}</span>` : ''}</div><div class="bar"><i style="width:${max ? Math.max(2, Math.round(100 * n / max)) : 0}%;background:${col}"></i></div></div>`;
+}
+function adminInsights(A) {
+  const I = A.ins || {}; const f = I.funnel || {}; const r = I.retention || {}; const ft = I.features || {}; const pg = I.progress || {};
+  const steps = [['Hapën llogari', f.signed_up], ['Konfirmuan emailin', f.confirmed], ['Shtuan fëmijën', f.added_child], ['Luajtën të paktën një lojë', f.played], ['U kthyen pas një jave', f.second_week], ['Luajnë rregullisht (8+ ditë)', f.regular]];
+  const funnel = `<div class="card stack"><h2>Rruga e prindërve</h2>${steps.map(([l, n], i) => hbar(l, n || 0, f.signed_up || 1, i ? `(${pc(n || 0, f.signed_up)}%)` : '', i > 3 ? 'var(--sun)' : 'var(--teal)')).join('')}
+    <p class="muted small">Ku ndalen prindërit. Nëse shumë hapin llogari por pak shtojnë fëmijën, hyrja në app duhet thjeshtuar.</p></div>`;
+  const progress = `<div class="card stack"><h2>A përparojnë fëmijët?</h2>${pg.kids ? `<div class="kpis"><div><b>${pg.first}%</b><span>java e parë</span></div><div><b>${pg.last}%</b><span>java e fundit</span></div><div><b>${pg.better}/${pg.kids}</b><span>përparuan mbi 5 pikë</span></div></div>
+    <p class="muted small">Përgjigje pa ndihmë, te fëmijët që luajnë të paktën 3 javë. Lojërat vështirësohen me kohën, prandaj edhe një shifër e qëndrueshme do të thotë përparim.</p>` : '<p class="muted small">Duhen fëmijë që luajnë të paktën 3 javë.</p>'}</div>`;
+  const ret = (n, k) => (k ? `${pc(n, k)}%` : '—');
+  const retention = `<div class="card stack"><h2>Sa kthehen</h2><div class="kpis"><div><b>${ret(r.w1, r.kids)}</b><span>pas 1 jave</span></div><div><b>${ret(r.w2, r.kids2)}</b><span>pas 2 javësh</span></div><div><b>${ret(r.w4, r.kids4)}</b><span>pas 4 javësh</span></div></div>
+    <p class="muted small">Pjesa e fëmijëve që luajnë sërish 1, 2 dhe 4 javë pas ditës së parë. Mesatarisht <b>${I.avg_days_per_kid_30d ?? '—'}</b> ditë loje në muaj për fëmijë · <b>${I.avg_trials_per_session ?? '—'}</b> përgjigje për seancë.</p></div>`;
+  const WD = ['Hën', 'Mar', 'Mër', 'Enj', 'Pre', 'Sht', 'Die']; const wd = Object.fromEntries((I.weekday || []).map((x) => [x.d, x.n])); const wmx = Math.max(1, ...Object.values(wd));
+  const hr = Object.fromEntries((I.hours || []).map((x) => [x.h, x.n])); const hmx = Math.max(1, ...Object.values(hr));
+  const when = `<div class="card stack"><h2>Kur luhet</h2><div class="wchart" style="height:110px">${WD.map((l, i) => `<div class="wbar"><i style="height:${Math.round(100 * (wd[i + 1] || 0) / wmx)}%"></i><span>${l}</span><em>${wd[i + 1] || ''}</em></div>`).join('')}</div>
+    <div class="hours">${Array.from({ length: 24 }, (_, h) => `<i title="${h}:00 · ${hr[h] || 0} seanca" style="opacity:${hr[h] ? 0.2 + 0.8 * hr[h] / hmx : 0.06}"></i>`).join('')}</div>
+    <div class="row muted small"><span class="spacer">00</span><span class="spacer" style="text-align:center">12</span><span>23</span></div>
+    <p class="muted small">Seancat e 90 ditëve të fundit, sipas orës së Kosovës. Ngjyra më e fortë = më shumë seanca. E dobishme për kohën e njoftimeve.</p></div>`;
+  const fl = [['Luajtën lojëra', ft.played], ['Bënë lojën e kontrollit', ft.test], ['Raport për logopedin', ft.logo], ['Kanë terapist', ft.therapist], ['Synime', ft.goals], ['Orari i ditës', ft.schedule], ['Detyrat e javës', ft.tasks], ['Pyetësori për prindin', ft.quest], ['Zëri i prindit', ft.voice]];
+  const features = `<div class="card stack"><h2>Çfarë përdorin</h2>${fl.map(([l, n]) => hbar(l, n || 0, ft.children || 1, `(${pc(n || 0, ft.children)}%)`)).join('')}
+    <p class="muted small">Numri i fëmijëve (nga ${ft.children || 0}) për të cilët përdoret secila pjesë e app-it. Ftesa: ${ft.invites || 0} të dërguara, ${ft.invites_accepted || 0} të pranuara · fytyra të fituara: ${ft.rewards || 0} · qasje për ndihmë: ${ft.grants || 0}.</p></div>`;
+  const dm = I.domains || []; const domains = `<div class="card stack"><h2>Sipas fushave</h2>${dm.length ? `<table class="lt"><thead><tr><th>Fusha</th><th>Fëmijë</th><th>Përgj.</th><th>Pa ndihmë</th></tr></thead><tbody>${dm.map((x) => `<tr><td>${esc(x.name)}</td><td>${x.kids}</td><td>${x.n}</td><td><b>${x.solo}%</b></td></tr>`).join('')}</tbody></table>` : '<p class="muted small">Ende pa lojëra.</p>'}</div>`;
+  const MN = { r: 'Kuptueshmëri', e: 'Verbale', g: 'Gjeneralizim' }; const md = I.modes || [];
+  const modes = `<div class="card stack"><h2>Programi i librit</h2>${md.length ? md.map((x) => hbar(MN[x.mode] || x.mode, x.solo, 100, `% pa ndihmë · ${x.n} përgj.`)).join('') + '<p class="muted small">Zakonisht kuptueshmëria shkon më lehtë se e folura. Një dallim i madh tregon ku duhet më shumë ushtrim verbal.</p>' : '<p class="muted small">Ende pa lojëra nga programi.</p>'}</div>`;
+  const HL = ['Vetë', 'Me gojë', 'Ndihmë pjesore', 'Ndihmë e plotë']; const hl = Object.fromEntries((I.help_levels || []).map((x) => [x.p, x.n])); const ht = Object.values(hl).reduce((a, b) => a + b, 0);
+  const help = `<div class="card stack"><h2>Sa ndihmë u jepet (30 ditë)</h2>${ht ? HL.map((l, i) => hbar(l, hl[i] || 0, ht, `(${pc(hl[i] || 0, ht)}%)`, i ? 'var(--sun)' : 'var(--teal)')).join('') : '<p class="muted small">Ende pa lojëra.</p>'}</div>`;
+  return { funnel, progress, retention, when, features, domains, modes, help };
+}
+
 function adminStats(A) {
   const st = A.st || {}; const months = (st.monthly || []).filter((x, n, a) => n >= a.length - 6 || x.sessions || x.new_users);
   const meter = (used, cap, label) => { const p = Math.min(100, Math.round(100 * used / cap)); return `<div><div class="row"><span class="spacer">${label}</span><b>${mb(used)} MB</b><span class="muted small">&nbsp;nga ${mb(cap)} MB</span></div>
@@ -306,15 +341,16 @@ function adminStats(A) {
   const bands = (st.bands || []).map((b) => `<tr><td>${esc(b.band)}</td><td>${b.children}</td><td>${b.active_30d}</td><td>${b.solo != null ? b.solo + '%' : '—'}</td></tr>`).join('');
   const hard = (st.hard_games_30d || []).map((g) => `<tr><td>${esc(g.name)}</td><td>${g.kids}</td><td>${g.n}</td><td><b>${g.solo}%</b></td></tr>`).join('');
   const mrows = months.map((x) => `<tr><td>${monName(x.m)}</td><td>${x.new_users}</td><td>${x.active_children}</td><td>${x.sessions}</td><td>${x.solo != null ? x.solo + '%' : '—'}</td></tr>`).join('');
-  return `
-    <div class="card stack"><h2>Fëmijë aktivë javë pas jave</h2><div class="wchart">${wa.map((x) => `<div class="wbar"><i style="height:${Math.round(100 * x.children / mx)}%;background:var(--sun)"></i><span>${x.w.slice(8, 10)}.${x.w.slice(5, 7)}</span><em>${x.children}</em></div>`).join('')}</div>
-      <p class="muted small">Seanca mesatare: <b>${st.avg_session_min_30d != null ? st.avg_session_min_30d + ' minuta' : '—'}</b> · synime: ${st.goals?.total || 0} (${st.goals?.achieved || 0} të arritura) · qasje për ndihmë aktive: ${st.grants_active || 0}</p></div>
-    <div class="card stack"><h2>Sipas moshës</h2>${bands ? `<table class="lt"><thead><tr><th>Mosha</th><th>Fëmijë</th><th>Aktivë 30 ditë</th><th>Pa ndihmë</th></tr></thead><tbody>${bands}</tbody></table>` : '<p class="muted small">Ende asnjë fëmijë.</p>'}</div>
-    <div class="card stack"><h2>Lojërat më të vështira (30 ditë)</h2>${hard ? `<table class="lt"><thead><tr><th>Loja</th><th>Fëmijë</th><th>Përgj.</th><th>Pa ndihmë</th></tr></thead><tbody>${hard}</tbody></table><p class="muted small">Vetëm lojërat me të paktën 30 përgjigje. Një lojë shumë e vështirë për të gjithë mund të ketë nevojë për rregullim.</p>` : '<p class="muted small">Ende jo mjaft të dhëna (duhen të paktën 30 përgjigje për lojë).</p>'}</div>
-    <div class="card stack"><h2>Muaj pas muaji</h2><table class="lt"><thead><tr><th>Muaji</th><th>Llogari të reja</th><th>Fëmijë aktivë</th><th>Seanca</th><th>Pa ndihmë</th></tr></thead><tbody>${mrows}</tbody></table>
-      <div class="row noprint" style="gap:10px"><button class="btn btn-s" style="flex:1" data-a="adminCsv">Për Excel</button><button class="btn btn-g" style="flex:1" data-a="print">Printo / PDF</button></div></div>
-    <div class="card stack"><h2>Hapësira në databazë</h2>${meter(st.db_bytes || 0, 500 * 1048576, 'Të dhënat')}${meter(st.storage_bytes || 0, 1024 * 1048576, 'Regjistrimet zanore')}
-      <p class="muted small">Kufijtë e planit falas të Supabase. Kur afroheni te 80%, duhet kaluar në planin Pro.</p></div>`;
+  return {
+    activeWeekly: `<div class="card stack"><h2>Fëmijë aktivë javë pas jave</h2><div class="wchart">${wa.map((x) => `<div class="wbar"><i style="height:${Math.round(100 * x.children / mx)}%;background:var(--sun)"></i><span>${x.w.slice(8, 10)}.${x.w.slice(5, 7)}</span><em>${x.children}</em></div>`).join('')}</div>
+      <p class="muted small">Seanca mesatare: <b>${st.avg_session_min_30d != null ? st.avg_session_min_30d + ' minuta' : '—'}</b> · synime: ${st.goals?.total || 0} (${st.goals?.achieved || 0} të arritura) · qasje për ndihmë aktive: ${st.grants_active || 0}</p></div>`,
+    bands: `<div class="card stack"><h2>Sipas moshës</h2>${bands ? `<table class="lt"><thead><tr><th>Mosha</th><th>Fëmijë</th><th>Aktivë 30 ditë</th><th>Pa ndihmë</th></tr></thead><tbody>${bands}</tbody></table>` : '<p class="muted small">Ende asnjë fëmijë.</p>'}</div>`,
+    hard: `<div class="card stack"><h2>Lojërat më të vështira (30 ditë)</h2>${hard ? `<table class="lt"><thead><tr><th>Loja</th><th>Fëmijë</th><th>Përgj.</th><th>Pa ndihmë</th></tr></thead><tbody>${hard}</tbody></table><p class="muted small">Vetëm lojërat me të paktën 30 përgjigje. Një lojë shumë e vështirë për të gjithë mund të ketë nevojë për rregullim.</p>` : '<p class="muted small">Ende jo mjaft të dhëna (duhen të paktën 30 përgjigje për lojë).</p>'}</div>`,
+    monthly: `<div class="card stack"><h2>Muaj pas muaji</h2><table class="lt"><thead><tr><th>Muaji</th><th>Llogari të reja</th><th>Fëmijë aktivë</th><th>Seanca</th><th>Pa ndihmë</th></tr></thead><tbody>${mrows}</tbody></table>
+      <div class="row noprint" style="gap:10px"><button class="btn btn-s" style="flex:1" data-a="adminCsv">Për Excel</button><button class="btn btn-g" style="flex:1" data-a="print">Printo / PDF</button></div></div>`,
+    space: `<div class="card stack"><h2>Hapësira në databazë</h2>${meter(st.db_bytes || 0, 500 * 1048576, 'Të dhënat')}${meter(st.storage_bytes || 0, 1024 * 1048576, 'Regjistrimet zanore')}
+      <p class="muted small">Kufijtë e planit falas të Supabase. Kur afroheni te 80%, duhet kaluar në planin Pro.</p></div>`
+  };
 }
 
 /* ---------- prova pa llogari ---------- */
@@ -1219,6 +1255,7 @@ const A = {
     const { error } = await sb.from('goals').delete().eq('id', v); if (error) { toast(errText(error)); return; }
     S.goals = S.goals.filter((x) => x.id !== v); render();
   },
+  adminTab(v) { S.adminTab = v; render(); window.scrollTo(0, 0); },
   adminCsv() {
     const st = S.admin.st || {}; const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const head = ['muaji', 'llogari_te_reja', 'femije_te_rinj', 'femije_aktive', 'seanca', 'pergjigje', 'pa_ndihme_pct', 'raporte_logopedi'];
