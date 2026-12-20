@@ -1322,32 +1322,40 @@ const A = {
   async zRec(v) {
     const t = S.frazat[Number(v)].t;
     if (VOICE.recording() === t) {
-      S.zRec = null; render(); try { await VOICE.stopRec(); toast('U ruajt.'); } catch (e) { toast(errText(e)); } render();
+      S.zRec = null; render(); try { await VOICE.stopRec(); toast('U ruajt.'); render(); setTimeout(() => A.zNext(true), 300); } catch (e) { toast(errText(e)); render(); }
       return;
     }
     if (VOICE.recording()) { try { await VOICE.stopRec(); } catch (e) {} }
     try { await VOICE.startRec(t); S.zRec = t; render(); } catch (e) { S.zRec = null; toast(/Permission|NotAllowed/i.test(e.name + e.message) ? 'Lejoni mikrofonin te shfletuesi që të regjistroni.' : errText(e)); render(); }
   },
   async zDel(v) { const t = S.frazat[Number(v)].t; try { await VOICE.remove(t); render(); } catch (e) { toast(errText(e)); } },
-  async zNext() { const list = zeriList(); const n = list.find((x) => !VOICE.recorded.has(VOICE.key(x.t))); if (!n) { toast('Të gjitha janë regjistruar.'); return; } const el = document.getElementById('z' + n.n); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
+  async zNext(auto) { const list = zeriList(); const n = list.find((x) => !VOICE.recorded.has(VOICE.key(x.t))); if (!n) { toast(auto === true ? 'Bravo! I regjistruat të gjitha në këtë listë.' : 'Të gjitha janë regjistruar.'); return; } const el = document.getElementById('z' + n.n); if (el) el.scrollIntoView({ block: 'center', behavior: 'smooth' }); }
 };
 async function loadFrazat() {
   if (S.frazat) return;
   try { const r = await fetch('frazat.json', { cache: 'no-cache' }); S.frazat = (await r.json()).map((x, n) => ({ ...x, n })); } catch (e) { S.frazat = []; toast('Lista e frazave nuk u hap. Provoni përsëri.'); }
 }
-const ZTABS = [['udhezime', 'Udhëzimet'], ['fjale', 'Fjalët'], ['lavderime', 'Lavdërimet'], ['aac', 'Fol me figura']];
-function zeriList() { return (S.frazat || []).filter((x) => x.g === (S.zeriTab || 'udhezime')); }
+const ZTABS = [['kryesoret', 'Më të rëndësishmet'], ['udhezime', 'Udhëzimet'], ['fjale', 'Fjalët'], ['lavderime', 'Lavdërime e orari'], ['aac', 'Fol me figura']];
+const ZTOP = 50;
+// frazat që fëmija i dëgjon më shpesh në lojërat e moshës së tij, sipas renditjes nga tools/frazat.js
+function zeriTop() { const bi = Math.max(0, ['b1', 'b2', 'b3', 'b4'].indexOf(bandOf()));
+  return (S.frazat || []).filter((x) => x.p && x.p[bi] > 0).sort((a, b) => b.p[bi] - a.p[bi]).slice(0, ZTOP); }
+function zeriList() { const t = S.zeriTab || 'kryesoret'; if (t === 'kryesoret') return zeriTop();
+  return (S.frazat || []).filter((x) => x.g === t || (t === 'lavderime' && x.g === 'orari')); }
 function vZeri() {
   const all = S.frazat || []; const recN = all.filter((x) => VOICE.recorded.has(VOICE.key(x.t))).length;
   const head = `<div class="top"><button class="iconbtn" aria-label="Kthehu" data-a="zeriBack">${icon('back')}</button><b class="spacer" style="font-size:19px">Zëri në lojëra</b></div>`;
   if (!S.frazat) return head + '<div class="content"><p class="muted">Po hapet…</p></div>';
   const src = VOICE.ready.size ? 'Ka zë të gatshëm shqip për frazat që nuk i keni regjistruar.' : VOICE.deviceVoice ? `Kjo pajisje ka zë shqip (${esc(VOICE.deviceVoice.name)}). Përdoret kur nuk ka regjistrim.` : 'Kjo pajisje nuk ka zë shqip. Frazat pa regjistrim do të dalin pa zë, vetëm me tinguj.';
   const intro = `<div class="card stack"><p>Regjistroni me zërin tuaj udhëzimet dhe fjalët. Fëmija i dëgjon gjatë lojës, në çdo pajisje ku hyni me këtë llogari.</p>
-    <div class="bar"><i style="width:${all.length ? Math.round(100 * recN / all.length) : 0}%;background:var(--teal)"></i></div>
-    <span class="muted small"><b>${recN}</b> nga ${all.length} fraza të regjistruara · ${src}</span>
+    ${(() => { const top = zeriTop(); const tn = top.filter((x) => VOICE.recorded.has(VOICE.key(x.t))).length;
+      return `<div class="row"><b class="spacer">Më të rëndësishmet për ${esc(bandInfo().n)}</b><b>${tn}/${top.length}</b></div>
+      <div class="bar"><i style="width:${top.length ? Math.round(100 * tn / top.length) : 0}%;background:var(--sun)"></i></div>
+      <span class="muted small">Këto ${top.length} fraza fëmija i dëgjon më shpesh. Me to zëri juaj del në shumicën e lojërave, brenda rreth 10 minutash.</span>`; })()}
+    <span class="muted small"><b>${recN}</b> nga ${all.length} fraza gjithsej · ${src}</span>
     ${VOICE.canRecord() ? '' : '<p class="err">Ky shfletues nuk lejon regjistrim zëri. Provoni Chrome ose Safari të përditësuar.</p>'}
     ${isParent() ? `<button class="btn btn-s" data-a="zNext">Shko te fraza e parë pa zë</button>` : '<p class="muted small">Zërin e regjistron prindi.</p>'}</div>`;
-  const tabs = `<div class="tabs2 ztabs" role="tablist">${ZTABS.map(([k, l]) => `<button role="tab" class="${(S.zeriTab || 'udhezime') === k ? 'on' : ''}" data-a="zeriTab" data-v="${k}">${l}</button>`).join('')}</div>`;
+  const tabs = `<div class="tabs2 ztabs" role="tablist">${ZTABS.map(([k, l]) => `<button role="tab" class="${(S.zeriTab || 'kryesoret') === k ? 'on' : ''}" data-a="zeriTab" data-v="${k}">${l}</button>`).join('')}</div>`;
   const rows = zeriList().map((x) => {
     const has = VOICE.recorded.has(VOICE.key(x.t)); const on = S.zRec === x.t;
     return `<div class="zrow ${on ? 'rec' : ''}" id="z${x.n}"><span class="zdot ${has ? 'ok' : ''}" aria-hidden="true"></span><span class="spacer">${esc(x.t)}</span>
