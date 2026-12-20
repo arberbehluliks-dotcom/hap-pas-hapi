@@ -115,6 +115,7 @@ async function afterLogin(session) {
   if (prof?.ui_lang && prof.ui_lang !== window.HPH_I18N.lang) { let mine = null; try { mine = localStorage.getItem('hph-lang-set'); } catch (e) {} if (!mine) window.HPH_I18N.setLang(prof.ui_lang); }
   S.profile = prof; S.domains = doms || []; S.games = games || [];
   if (prof?.role === 'admin') { S.view = 'admin'; render(); await loadAdmin(); flush(); return; }
+  await loadAccess();
   await loadChildren();
   setTimeout(() => detectRegion().catch(() => {}), 2500);
   flush();
@@ -138,6 +139,7 @@ async function loadChild() {
   store.set('hph-child', S.childId);
   S.child = S.children.find((c) => c.id === S.childId);
   document.body.classList.toggle('no-anim', S.child.animations_on === false);
+  sb.rpc('child_access', { p_child: S.childId }).then(({ data }) => { const was = S.childOk; S.childOk = data !== false; if (was !== S.childOk && S.view === 'parent') render(); });
   VOICE.setLang(gameLang());
   VOICE.setChild(sb, S.childId, S.child.sound_on).then(() => { if (S.view === 'zeri' || (S.view === 'parent' && S.tab === 'profili')) render(); }).catch(() => {});
   const id = S.childId, today = ymd();
@@ -180,7 +182,7 @@ function afterRender() {
 function render() {
   const v = S.view;
   if (v !== lastView) { lastView = v; window.scrollTo(0, 0); }
-  const html = v === 'auth' ? vAuth() : v === 'demo' ? vDemo() : v === 'admin' ? vAdmin() : v === 'goalForm' ? vGoalForm() : v === 'adminChild' ? vAdminChild() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
+  const html = v === 'auth' ? vAuth() : v === 'demo' ? vDemo() : v === 'admin' ? vAdmin() : v === 'abonimi' ? vAbonimi() : v === 'goalForm' ? vGoalForm() : v === 'adminChild' ? vAdminChild() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
     : v === 'parent' ? vParent() : v === 'zeri' ? vZeri() : v === 'orariEdit' ? vOrariEdit() : v === 'pyetesori' ? vPyetesori() : v === 'pyetesoriR' ? vPyetesoriR() : v === 'logoform' ? vLogoForm() : v === 'kid' ? vKid() : v === 'report' ? vReport()
     : v === 'waiting' ? `<div class="auth stack"><div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div><div class="card stack"><h2>Ende asnjë fëmijë</h2><p class="muted">Si terapist, i shihni fëmijët kur prindi ju fton. Hapni lidhjen e ftesës që ju dërgoi prindi, pastaj hyni me këtë llogari.</p></div><button class="btn btn-g" data-a="signOut">Dil nga llogaria</button></div>`
     : `<div class="boot"><p>Po hapet…</p></div>`;
@@ -218,15 +220,15 @@ function vAuth() {
     </form>
     ${reset ? '' : `<div class="card stack demo-cta"><h2>Provo pa llogari</h2><p class="muted small">Luani disa lojëra dhe një kontroll të shkurtër me fëmijën, për të parë si funksionon app-i. Asgjë nuk ruhet.</p>
       <button type="button" class="btn btn-s" data-a="demo">Provo tani</button></div>`}
-    <p class="muted small" style="text-align:center"><a href="${polHref()}">Politika e privatësisë</a></p>
+    <p class="muted small" style="text-align:center"><a href="${polHref()}">Politika e privatësisë</a> · <a href="${termsHref()}">Kushtet e përdorimit</a></p>
   </div>`;
 }
 /* ---------- paneli i administratorit: numra të përgjithshëm, pa të dhëna të fëmijëve ---------- */
 async function loadAdmin() {
-  const [o, u, k, st, ins, rg] = await Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_users'), sb.rpc('admin_children'), sb.rpc('admin_stats'), sb.rpc('admin_insights'), sb.rpc('admin_regions')]);
+  const [o, u, k, st, ins, rg, sbs] = await Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_users'), sb.rpc('admin_children'), sb.rpc('admin_stats'), sb.rpc('admin_insights'), sb.rpc('admin_regions'), sb.rpc('admin_subs')]);
   const e = o.error || u.error || k.error || st.error || ins.error || rg.error;
   if (e) { S.admin = { error: errText(e) }; render(); return; }
-  S.admin = { o: o.data, users: u.data || [], kids: k.data || [], st: st.data || {}, ins: ins.data || {}, rg: rg.data || {} }; render();
+  S.admin = { o: o.data, users: u.data || [], kids: k.data || [], st: st.data || {}, ins: ins.data || {}, rg: rg.data || {}, subs: (sbs && sbs.data) || {} }; render();
 }
 function vAdmin() {
   const top = `<div class="top"><div class="logo spacer"><img src="icon.svg" alt="">Admin</div><button class="btn btn-g" style="min-height:44px" data-a="adminReload">Rifresko</button><button class="btn btn-g" style="min-height:44px" data-a="signOut">Dil</button></div>`;
@@ -247,6 +249,10 @@ function vAdmin() {
     <div class="muted small">${c.trials} përgjigje · ${c.sessions} seanca${c.solo_pct != null ? ` · ${c.solo_pct}% pa ndihmë` : ''}${c.last_activity ? ' · aktiv ' + dmy(c.last_activity) : ''}</div>
     <div class="row" style="gap:14px;margin-top:6px">${c.grant_until ? `<button class="btn btn-s" style="min-height:40px" data-a="adminOpen" data-v="${c.id}">Hap</button>` : ''}<button class="linkbtn danger" data-a="adminDelChild" data-v="${c.id}">Fshi fëmijën</button></div></div>`).join('');
   const B = { ...adminStats(A), ...adminInsights(A), ...adminRegions(A) };
+  const SB = A.subs || {};
+  B.subs = `<div class="card stack"><h2>Abonimet</h2><div class="kpis"><div><b>${SB.active || 0}</b><span>aktive</span></div><div><b>${SB.trial || 0}</b><span>në provë</span></div><div><b>${SB.ending_7d || 0}</b><span>prova mbaron (7 ditë)</span></div><div><b>${SB.trial_ended || 0}</b><span>prova mbaroi pa abonim</span></div></div>
+    <p class="muted small">${SB.month || 0} mujore · ${SB.year || 0} vjetore · ${SB.past_due || 0} me pagesë të dështuar · ${SB.canceled || 0} të anuluara${Object.keys(SB.by_country || {}).length ? ' · ' + Object.entries(SB.by_country).map(([c, n]) => `${esc(c)} ${n}`).join(', ') : ''}</p>
+    <p class="muted small">${BILL.paddleToken ? 'Pagesat janë të lidhura me Paddle.' : 'Pagesat ende nuk janë lidhur: prindërit shohin çmimet dhe «Pagesat hapen së shpejti».'}</p></div>`;
   B.users = `<div class="card stack"><h2>Përdoruesit</h2><div class="kpis">${k(o.users, 'gjithsej')}${k(o.parents, 'prindër')}${k(o.therapists, 'terapistë')}${k(o.new_users_7d, 'të rinj (7 ditë)')}</div>
       <p class="muted small">${o.new_users_30d} të rinj në 30 ditë · ${o.unconfirmed} pa e konfirmuar emailin · ${o.admins} admin</p></div>`;
   B.usage = `<div class="card stack"><h2>Përdorimi</h2><div class="kpis">${k(o.children, 'fëmijë')}${k(o.active_children_7d, 'aktivë (7 ditë)')}${k(o.sessions_7d, 'seanca (7 ditë)')}${k(o.trials_30d, 'përgjigje (30 ditë)')}</div>
@@ -258,7 +264,7 @@ function vAdmin() {
   B.accounts = `<div class="card stack noprint"><h2>Llogaritë</h2><div class="tw"><table class="lt"><thead><tr><th>Përdoruesi dhe roli</th></tr></thead><tbody>${users}</tbody></table></div>
       <p class="muted small">Fshirja e llogarisë fshin edhe fëmijët ku ajo është i vetmi prind. Si pronar, qasje të plotë te databaza keni edhe në Supabase.</p></div>`;
   const T = S.adminTab || 'permbledhja';
-  const groups = { permbledhja: ['users', 'usage', 'funnel', 'progress', 'sessions'], perdorimi: ['activeWeekly', 'retention', 'when', 'features'],
+  const groups = { permbledhja: ['subs', 'users', 'usage', 'funnel', 'progress', 'sessions'], perdorimi: ['activeWeekly', 'retention', 'when', 'features'],
     lojerat: ['topGames', 'hard', 'domains', 'modes', 'help', 'bands'], rajonet: ['vendet', 'rajonet', 'komunat'], raporte: ['monthly', 'space'], femijet: ['kids'], llogarite: ['accounts'] };
   const tabs = [['permbledhja', 'Përmbledhja'], ['perdorimi', 'Përdorimi'], ['lojerat', 'Lojërat'], ['rajonet', 'Rajonet'], ['raporte', 'Raportet'], ['femijet', 'Fëmijët'], ['llogarite', 'Llogaritë']];
   return top + `<div class="admtabs noprint" role="tablist">${tabs.map(([k2, l]) => `<button role="tab" class="${T === k2 ? 'on' : ''}" data-a="adminTab" data-v="${k2}">${l}</button>`).join('')}</div>
@@ -508,7 +514,7 @@ function vParent() {
     ? `<select aria-label="Zgjidh fëmijën" data-ch="child">${S.children.map((k) => `<option value="${k.id}" ${k.id === S.childId ? 'selected' : ''}>${esc(k.name)}</option>`).join('')}${S.profile?.role !== 'therapist' ? '<option value="__new">+ Shto fëmijë</option>' : ''}</select>` : `<h2>${esc(c.name)}</h2>`;
   const body = S.tab === 'sot' ? tSot() : S.tab === 'ecuria' ? tEcuria() : S.tab === 'detyrat' ? tDetyrat() : tProfili();
   return `<div class="top">${sel}<span class="spacer"></span><button class="btn btn-p" style="min-height:44px;font-size:16px" data-a="kidMode">${icon('face')} Fëmija</button></div>
-    <div class="content">${body}</div>
+    <div class="content">${trialBanner()}${body}</div>
     <nav class="tabbar">${[['sot', 'Sot', 'calendar'], ['ecuria', 'Ecuria', 'chart'], ['detyrat', 'Detyrat', 'list'], ['profili', 'Profili', 'user']].map(([k, l, i]) => `<button class="${S.tab === k ? 'on' : ''}" data-a="tab" data-v="${k}" ${S.tab === k ? 'aria-current="page"' : ''}>${icon(i)}${l}</button>`).join('')}</nav>`;
 }
 function shortGame() {
@@ -619,6 +625,7 @@ function tProfili() {
     <div class="card stack"><h2>Qasje për ndihmë</h2>${S.grant
       ? `<p class="muted small">Administratori i Hap pas Hapi mund t\u2019i shohë të dhënat e ${esc(c.name)} deri më <b>${dmy(S.grant)}</b>. Pastaj qasja mbyllet vetë.</p><button class="btn btn-g" data-a="helpOff">Mbyll qasjen tani</button>`
       : `<p class="muted small">Nëse keni një problem me app-in, mund ta lejoni administratorin të shohë të dhënat e ${esc(c.name)} për 7 ditë. Pa këtë leje, ai sheh vetëm statistika pa emra.</p><button class="btn btn-s" data-a="helpOn">Lejo për 7 ditë</button>`}</div>
+    ${role() === 'parent' && S.acc && S.acc.sub ? `<div class="card stack"><h2>Abonimi</h2><p class="muted small">${S.acc.sub.status === 'active' ? `Aktiv · ${S.acc.sub.plan === 'year' ? 'vjetor' : 'mujor'}${S.acc.sub.current_period_end ? ` · deri më ${dmy(S.acc.sub.current_period_end)}` : ''}` : S.acc.sub.status === 'trialing' && S.acc.access ? `Prova falas deri më ${dmy(S.acc.sub.trial_ends_at)}` : S.acc.access ? 'Aktiv' : 'Jo aktiv'}</p><button class="btn btn-g" data-a="abonimi">${S.acc.sub.status === 'active' ? 'Shiko abonimin' : 'Abonohu'}</button></div>` : ''}
     <div class="card stack"><h2>Gjuha</h2>
       <span class="muted small">Gjuha e app-it (menytë, raportet, njoftimet)</span>${langChips()}
       <span class="muted small">Gjuha e lojërave të ${esc(c.name)}</span>
@@ -1050,7 +1057,67 @@ function testItems(band = bandOf()) {
   return seeded(band + TEST_VER + (gameLang() === 'sq' ? '' : gameLang()), () => set.filter(([g]) => GEN[g]).flatMap(([g, n, lvl = 2]) => GEN[g](lvl, n).slice(0, n)))
     .map((it) => ({ ...it, dom: it.dom || gm[it.game]?.domain_id || null }));
 }
+/* ---------- abonimi ---------- */
+const BILL = (window.HPH_CONFIG && window.HPH_CONFIG.billing) || {};
+async function loadAccess() {
+  const { data } = await sb.rpc('my_access'); S.acc = data || { access: true }; S.childOk = true;
+}
+const daysLeft = (t) => Math.max(0, Math.ceil((new Date(t) - Date.now()) / 86400000));
+const canPlay = () => S.demo || (S.childOk !== false && (!S.acc || S.acc.access !== false || role() === 'therapist'));
+function paywall() { if (canPlay()) return false; S.view = 'abonimi'; S.game = null; render(); window.scrollTo(0, 0); showLocalPrices(); return true; }
+function priceTier() {
+  const c = (S.profile && S.profile.country) || tzCountry() || '';
+  const T = BILL.tiers || {}; for (const k of Object.keys(T)) if ((T[k].countries || []).includes(c)) return T[k];
+  return T.B || { month: '', year: '' };
+}
+function trialBanner() {
+  if (!S.acc || !S.acc.sub || role() !== 'parent') return '';
+  const sb2 = S.acc.sub;
+  if (sb2.status === 'trialing' && S.acc.access) { const d = daysLeft(sb2.trial_ends_at);
+    return `<button class="trialbar" data-a="abonimi"><span class="spacer">${d <= 1 ? 'Prova falas mbaron sot' : `Prova falas: edhe <b>${d}</b> ditë`}</span><b>Abonohu</b></button>`; }
+  if (!S.acc.access) return `<button class="trialbar end" data-a="abonimi"><span class="spacer">Prova falas ka mbaruar. Të dhënat tuaja janë ruajtur.</span><b>Abonohu</b></button>`;
+  if (sb2.status === 'past_due') return `<button class="trialbar end" data-a="abonimi"><span class="spacer">Pagesa e fundit nuk kaloi. Kontrolloni kartelën.</span><b>Hap</b></button>`;
+  return '';
+}
+function vAbonimi() {
+  const t = priceTier(); const sub = S.acc && S.acc.sub; const active = sub && ['active', 'past_due'].includes(sub.status);
+  const ready = !!(BILL.paddleToken && BILL.prices && BILL.prices.month);
+  const feat = ['Të gjitha lojërat dhe programi i librit, sipas moshës', 'Loja e kontrollit dhe raporti për logopedin', 'Synimet dhe ecuria javë pas jave', 'Orari i ditës dhe detyrat', 'Zëri juaj në lojëra', 'Terapisti ose logopedi i ftuar hyn falas'];
+  const head = `<div class="top"><button class="iconbtn" aria-label="Kthehu" data-a="abBack">${icon('back')}</button><b class="spacer" style="font-size:19px">Abonimi</b></div>`;
+  if (role() === 'therapist') return head + `<div class="content stack"><div class="card stack"><h2>Abonimi i familjes ka mbaruar</h2><p class="muted">Për të vazhduar lojërat me këtë fëmijë, prindi duhet ta rinovojë abonimin. Ju si terapist nuk paguani.</p></div></div>`;
+  return head + `<div class="content stack">
+    ${active ? `<div class="card stack"><h2>Abonimi juaj është aktiv</h2><p class="muted">${sub.plan === 'year' ? 'Vjetor' : 'Mujor'}${sub.current_period_end ? ` · rinovohet më ${dmy(sub.current_period_end)}` : ''}</p>
+      ${ready ? '<button class="btn btn-g" data-a="abManage">Menaxho abonimin</button>' : ''}</div>` : `
+    <div class="card stack"><h2>${S.acc && S.acc.access ? 'Vazhdoni pa ndërprerje' : 'Prova falas ka mbaruar'}</h2>
+      <p class="muted">${S.acc && S.acc.access ? 'Abonohuni kur të jeni gati. Abonimi fillon ditën që paguani dhe anulohet kur të doni.' : 'Të dhënat, raportet dhe ecuria e fëmijës janë ruajtur dhe mund t’i shihni e t’i shkarkoni. Për lojëra të reja, abonohuni.'}</p>
+      <ul class="feat">${feat.map((f) => `<li>${f}</li>`).join('')}</ul></div>
+    <div class="plans">
+      <button class="plan" data-a="abBuy" data-v="year"><span class="badge b-ok">Më e leverdishme</span><b>Vjetor</b><span class="pp" data-price="year">${esc(t.year)}</span><span class="muted small">në vit</span></button>
+      <button class="plan" data-a="abBuy" data-v="month"><b>Mujor</b><span class="pp" data-price="month">${esc(t.month)}</span><span class="muted small">në muaj</span></button>
+    </div>
+    <p class="muted small">Çmimi përshtatet sipas shtetit ku jetoni dhe përfshin TVSH-në. Anulohet kur të doni, nga ky ekran. ${ready ? '' : '<b>Pagesat hapen së shpejti.</b>'}</p>`}
+    <p class="muted small"><a href="${polHref()}" target="_blank" rel="noopener">Politika e privatësisë</a> · <a href="${termsHref()}" target="_blank" rel="noopener">Kushtet e përdorimit</a></p></div>`;
+}
+const termsHref = () => (window.HPH_I18N.lang === 'sq' ? 'kushtet.html' : `kushtet-${window.HPH_I18N.lang}.html`);
+let paddleReady = null;
+function loadPaddle() {
+  if (!BILL.paddleToken) return Promise.resolve(null);
+  if (paddleReady) return paddleReady;
+  paddleReady = new Promise((ok) => { const sc = document.createElement('script'); sc.src = 'https://cdn.paddle.com/paddle/v2/paddle.js';
+    sc.onload = () => { try { if (BILL.paddleEnv === 'sandbox') window.Paddle.Environment.set('sandbox');
+      window.Paddle.Initialize({ token: BILL.paddleToken, eventCallback: (e) => { if (e && e.name === 'checkout.completed') setTimeout(async () => { await loadAccess(); toast('Faleminderit! Abonimi u aktivizua.'); S.view = 'parent'; render(); }, 4000); } }); ok(window.Paddle); } catch (e) { ok(null); } };
+    sc.onerror = () => ok(null); document.head.appendChild(sc); });
+  return paddleReady;
+}
+async function showLocalPrices() {
+  const P2 = await loadPaddle(); if (!P2 || !BILL.prices.month) return;
+  try { const r = await P2.PricePreview({ items: [{ priceId: BILL.prices.month, quantity: 1 }, { priceId: BILL.prices.year, quantity: 1 }] });
+    const li = r.data.details.lineItems; const m = li.find((x) => x.price.id === BILL.prices.month), y = li.find((x) => x.price.id === BILL.prices.year);
+    const set = (k, v) => { const el = document.querySelector(`[data-price=${k}]`); if (el && v) el.textContent = v.formattedTotals.total; };
+    set('month', m); set('year', y); } catch (e) {}
+}
 function startGame(gid, mode = 'loje', preset) {
+  if (paywall()) return;
   const items = preset || (mode === 'test' ? (S.demo ? demoTestItems(S.demo.band) : testItems()) : GEN[gid](bandOf() === 'b1' ? 1 : levelOf(gid)));
   const sessionId = uuid();
   enqueue('sessions', { id: sessionId, child_id: S.childId, kind: mode === 'test' ? 'test' : 'loje' });
@@ -1289,7 +1356,7 @@ const A = {
   authTab(v) { S.authTab = v; S.authErr = ''; S.authMsg = ''; render(); },
   async signOut() { await sb.auth.signOut(); },
   tab(v) { S.tab = v; render(); if (v === 'profili') loadMembers(); window.scrollTo(0, 0); },
-  kidMode() { S.view = 'kid'; S.kid = { screen: 'home' }; S.game = null; render(); window.scrollTo(0, 0); },
+  kidMode() { if (paywall()) return; S.view = 'kid'; S.kid = { screen: 'home' }; S.game = null; render(); window.scrollTo(0, 0); },
   kid(v) { if (S.demo) { S.game = null; S.view = 'demo'; render(); return; } S.kid = { screen: v }; S.game = null; render(); window.scrollTo(0, 0); },
   async helpOn() {
     if (!await ask(`Ta lejoni administratorin të shohë të dhënat e ${S.child.name} (ecurinë, raportet, pyetësorët, regjistrimet zanore) për 7 ditë? Mund ta mbyllni qasjen në çdo kohë.`, 'Lejo')) return;
@@ -1357,6 +1424,18 @@ const A = {
   async lang(v) {
     window.HPH_I18N.setLang(v); try { localStorage.setItem('hph-lang-set', '1'); } catch (e) {} render();
     if (S.user && S.profile && S.profile.ui_lang !== v) { S.profile.ui_lang = v; sb.from('profiles').update({ ui_lang: v }).eq('id', S.user.id).then(() => {}); }
+  },
+  abonimi() { S.view = 'abonimi'; render(); window.scrollTo(0, 0); showLocalPrices(); },
+  abBack() { S.view = 'parent'; render(); },
+  async abBuy(v) {
+    const P2 = await loadPaddle(); const priceId = BILL.prices && BILL.prices[v];
+    if (!P2 || !priceId) { toast('Pagesat hapen së shpejti. Ju njoftojmë me email.'); return; }
+    P2.Checkout.open({ items: [{ priceId, quantity: 1 }], customer: { email: S.user.email }, customData: { user_id: S.user.id },
+      settings: { displayMode: 'overlay', locale: window.HPH_I18N.lang === 'sq' ? 'en' : window.HPH_I18N.lang, successUrl: location.origin + location.pathname } });
+  },
+  async abManage() {
+    const { data, error } = await sb.functions.invoke('paddle-portal'); if (error || !data || !data.url) { toast('Menaxhimi nuk u hap. Provoni përsëri.'); return; }
+    window.open(data.url, '_blank', 'noopener');
   },
   async adminReload() { S.admin = null; render(); await loadAdmin(); },
   demo() { S.demo = { band: null }; S.view = 'demo'; render(); },
@@ -1451,7 +1530,7 @@ const A = {
   async zeri() { S.view = 'zeri'; render(); await loadFrazat(); render(); },
   zeriBack() { VOICE.stop(); if (VOICE.recording()) VOICE.stopRec().catch(() => {}); S.view = 'parent'; S.tab = 'profili'; render(); },
   zeriTab(v) { S.zeriTab = v; render(); },
-  startRoutine() { S.view = 'kid'; S.kid = { screen: 'orari' }; S.game = null; render(); const n = nowItem(); if (n) speak(n.label); },
+  startRoutine() { if (paywall()) return; S.view = 'kid'; S.kid = { screen: 'orari' }; S.game = null; render(); const n = nowItem(); if (n) speak(n.label); },
   shortGame(v) { S.view = 'kid'; S.kid = { screen: 'lojera' }; const items = GEN[v](bandOf() === 'b1' ? 1 : levelOf(v)).slice(0, 5); startGame(v, 'loje', items); },
   orariEdit() { S.edit = S.sched.map((x) => ({ id: x.id, label: x.label, icon: x.icon })); S.view = 'orariEdit'; render(); },
   edMove(v) { readEdit(); const [n, d] = v.split(':').map(Number); const a = S.edit; const t = a[n]; a[n] = a[n + d]; a[n + d] = t; render(); },
