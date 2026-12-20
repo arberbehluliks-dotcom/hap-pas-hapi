@@ -12,7 +12,7 @@ out += "window.HPH_I18N.add('de', " + json.dumps(de, ensure_ascii=False, indent=
 # lojërat dhe ekranet e fëmijës (gjuha e lojërave)
 G = {}
 for f in sorted(glob.glob(os.path.join(here, 'lojerat', 'g*.py'))):
-    ns = {}; exec(open(f, encoding='utf-8').read(), ns); G.update(ns['T'])
+    ns = {'__file__': f}; exec(open(f, encoding='utf-8').read(), ns); G.update(ns['T'])
 # emrat e njësive dhe mënyrave (ekrani i fëmijës) merren nga fjalori i ndërfaqes
 prog = json.load(open(os.path.join(here, 'programi.json'), encoding='utf-8'))
 inmods = set(x for v in prog['modules'].values() for x in v)

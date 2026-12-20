@@ -16,7 +16,7 @@ window.GEN=GEN; window.S=S; window.UNITS=[...P.UNITS,...L.M].map(u=>u.id); windo
 window.META=[...P.UNITS.map(u=>[u.n]),...L.M.map(u=>[u.n,...Object.values(u.modes).flatMap(m=>[m.n,m.note,m.v])])];`, ctx);
 const set = new Set(); let add = (t) => { if (typeof t === 'string' && /\p{L}/u.test(t) && !/^[a-z][a-zA-Z]*$/.test(t.trim())) set.add(t.trim()); };
 const walk = (it) => { if (!it) return; ['prompt', 'say', 'ask', 'hint', 'name', 'story', 'label', 'txt', 'title', 'target', 'cap'].forEach((k) => add(it[k]));
-  ['opts', 'steps', 'shown', 'left', 'bins', 'items'].forEach((k) => (it[k] || []).forEach((o) => { if (typeof o === 'string') add(o); else if (o) { add(o.label); add(o.txt); add(o.n); add(o.cap); } }));
+  ['opts', 'steps', 'shown', 'left', 'bins', 'items'].forEach((k) => (it[k] || []).forEach((o) => { if (typeof o === 'string') add(o); else if (o) { add(o.label); add(o.txt); add(o.n); add(o.cap); if (o.vis && typeof o.vis === 'object') add(o.vis.cap); } }));
   if (it.show) { add(it.show.label); add(it.show.txt); } if (it.obj) add(it.obj.label); if (it.vis && typeof it.vis === 'object') { add(it.vis.cap); } };
 const per = {}; const lists = {};
 for (const g of ctx.window.UNITS) { if (skip.has(g)) continue; const before = set.size; const mine = new Set(); const add0 = add;
