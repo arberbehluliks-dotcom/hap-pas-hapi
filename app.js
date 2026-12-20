@@ -21,7 +21,8 @@ const uuid = () => (crypto.randomUUID ? crypto.randomUUID() : 'xxxxxxxx-xxxx-4xx
 const ageText = (b) => { if (!b) return ''; const d = new Date(b), n = new Date(); let m = (n.getFullYear() - d.getFullYear()) * 12 + n.getMonth() - d.getMonth(); if (n.getDate() < d.getDate()) m--; return m < 0 ? '' : `${Math.floor(m / 12)} vjeç e ${m % 12} muaj`; };
 const store = { get(k, f) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : f; } catch (e) { return f; } }, set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) { /* pa hapësirë */ } } };
 
-function toast(m) { const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3200); }
+const TR = (m) => window.HPH_I18N.t(m);
+function toast(m) { m = TR(m); const t = document.getElementById('toast'); t.textContent = m; t.classList.add('show'); clearTimeout(toast.t); toast.t = setTimeout(() => t.classList.remove('show'), 3200); }
 
 const ERR = [
   [/invalid login credentials/i, 'Email-i ose fjalëkalimi nuk është i saktë.'],
@@ -103,6 +104,7 @@ async function afterLogin(session) {
     sb.from('domains').select('*').order('sort'),
     sb.from('games').select('*').eq('active', true)
   ]);
+  if (prof?.ui_lang && prof.ui_lang !== window.HPH_I18N.lang) { let mine = null; try { mine = localStorage.getItem('hph-lang-set'); } catch (e) {} if (!mine) window.HPH_I18N.setLang(prof.ui_lang); }
   S.profile = prof; S.domains = doms || []; S.games = games || [];
   if (prof?.role === 'admin') { S.view = 'admin'; render(); await loadAdmin(); flush(); return; }
   await loadChildren();
@@ -175,14 +177,20 @@ function render() {
     : `<div class="boot"><p>Po hapet…</p></div>`;
   $app.innerHTML = html;
   $app.className = v === 'kid' ? 'kid' : '';
+  if (v !== 'kid') window.HPH_I18N.apply($app);
   const f = $app.querySelector('[autofocus]'); if (f) f.focus();
   afterRender();
 }
 
 /* hyrja */
+const polHref = () => (window.HPH_I18N.lang === 'sq' ? 'politika.html' : `politika-${window.HPH_I18N.lang}.html`);
+function langChips() {
+  return `<div class="langchips" role="group" aria-label="Gjuha" data-notr>${window.HPH_I18N.LANGS.map(([k, n]) => `<button class="${window.HPH_I18N.lang === k ? 'on' : ''}" data-a="lang" data-v="${k}" lang="${k}">${n}</button>`).join('')}</div>`;
+}
 function vAuth() {
   const login = S.authTab === 'login', reset = S.authTab === 'reset';
   return `<div class="auth stack">
+    ${langChips()}
     <div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div>
     <p class="muted">Lojëra, orari i ditës dhe ecuria e fëmijës, në një vend.</p>
     ${reset ? '' : `<div class="tabs2" role="tablist"><button role="tab" class="${login ? 'on' : ''}" data-a="authTab" data-v="login">Hyr</button><button role="tab" class="${!login ? 'on' : ''}" data-a="authTab" data-v="signup">Hap llogari</button></div>`}
@@ -200,7 +208,7 @@ function vAuth() {
     </form>
     ${reset ? '' : `<div class="card stack demo-cta"><h2>Provo pa llogari</h2><p class="muted small">Luani disa lojëra dhe një kontroll të shkurtër me fëmijën, për të parë si funksionon app-i. Asgjë nuk ruhet.</p>
       <button type="button" class="btn btn-s" data-a="demo">Provo tani</button></div>`}
-    <p class="muted small" style="text-align:center"><a href="politika.html">Politika e privatësisë</a></p>
+    <p class="muted small" style="text-align:center"><a href="${polHref()}">Politika e privatësisë</a></p>
   </div>`;
 }
 /* ---------- paneli i administratorit: numra të përgjithshëm, pa të dhëna të fëmijëve ---------- */
@@ -466,7 +474,7 @@ function vChildForm(c) {
       ${first ? '' : `<div class="card stack"><h2>Ndjeshmëria</h2>
         <label class="check"><input type="checkbox" name="sound" ${c.sound_on !== false ? 'checked' : ''}>Zëri që lexon udhëzimet</label>
         <label class="check"><input type="checkbox" name="anim" ${c.animations_on !== false ? 'checked' : ''}>Lëvizjet dhe animacionet</label></div>`}
-      ${first ? `<div class="card stack"><h2>Pëlqimi</h2><label class="check"><input type="checkbox" name="consent" required><span>${esc(D.CONSENT)} <a href="politika.html" target="_blank" rel="noopener">Politika e privatësisë</a></span></label></div>` : ''}
+      ${first ? `<div class="card stack"><h2>Pëlqimi</h2><label class="check"><input type="checkbox" name="consent" required><span>${esc(D.CONSENT)} <a href="${polHref()}" target="_blank" rel="noopener">Politika e privatësisë</a></span></label></div>` : ''}
       ${S.authErr ? `<p class="err">${esc(S.authErr)}</p>` : ''}
       <button class="btn btn-p btn-big" ${S.busy ? 'disabled' : ''}>${first ? 'Vazhdo' : 'Ruaj ndryshimet'}</button>
       ${first && S.children.length ? '<button type="button" class="btn btn-g" data-a="cancelNew">Anulo</button>' : ''}
@@ -475,7 +483,7 @@ function vChildForm(c) {
 }
 function vConsent() {
   return `<div class="auth stack"><h1>Pëlqimi për të dhënat</h1>
-    <form class="card stack" data-f="consent"><label class="check"><input type="checkbox" name="consent" required><span>${esc(D.CONSENT)} <a href="politika.html" target="_blank" rel="noopener">Politika e privatësisë</a></span></label>
+    <form class="card stack" data-f="consent"><label class="check"><input type="checkbox" name="consent" required><span>${esc(D.CONSENT)} <a href="${polHref()}" target="_blank" rel="noopener">Politika e privatësisë</a></span></label>
     <button class="btn btn-p">Pranoj</button></form></div>`;
 }
 
@@ -601,6 +609,11 @@ function tProfili() {
     <div class="card stack"><h2>Qasje për ndihmë</h2>${S.grant
       ? `<p class="muted small">Administratori i Hap pas Hapi mund t\u2019i shohë të dhënat e ${esc(c.name)} deri më <b>${dmy(S.grant)}</b>. Pastaj qasja mbyllet vetë.</p><button class="btn btn-g" data-a="helpOff">Mbyll qasjen tani</button>`
       : `<p class="muted small">Nëse keni një problem me app-in, mund ta lejoni administratorin të shohë të dhënat e ${esc(c.name)} për 7 ditë. Pa këtë leje, ai sheh vetëm statistika pa emra.</p><button class="btn btn-s" data-a="helpOn">Lejo për 7 ditë</button>`}</div>
+    <div class="card stack"><h2>Gjuha</h2>
+      <span class="muted small">Gjuha e app-it (menytë, raportet, njoftimet)</span>${langChips()}
+      <span class="muted small">Gjuha e lojërave të ${esc(c.name)}</span>
+      <div class="langchips" data-notr><button class="on" disabled>Shqip</button><button disabled title="Së shpejti">English · ${TR('së shpejti')}</button><button disabled title="Së shpejti">Deutsch · ${TR('së shpejti')}</button></div>
+      <span class="muted small">Lojërat në anglisht dhe gjermanisht po përgatiten me logopedë për secilën gjuhë.</span></div>
     <form class="card stack" data-f="region"><h2>Vendi</h2><p class="muted small">App-i e gjen vetë, për statistika sipas komunave dhe shteteve: ${S.profile?.region ? `<b>${esc(S.profile.region)}</b>` : S.profile?.country ? `<b>${esc(S.profile.country)}</b>` : 'ende pa u gjetur'}. Ruhet vetëm ky emër, jo vendndodhja. Nëse nuk është i saktë, ndryshojeni:</p>
       <select name="region" aria-label="Komuna ose shteti">${regionOptions(S.profile?.region || (S.profile?.country !== 'Kosovë' ? S.profile?.country : '') || '')}</select><button class="btn btn-g">Ruaj</button></form>
     <div class="card stack"><h2>Të dhënat tuaja</h2><p class="muted small">Të dhënat ruhen në databazën e Hap pas Hapi në BE. Mund t\u2019i shkarkoni kur t\u2019ju duhen.</p>
@@ -817,7 +830,7 @@ function vLogoReport(r) {
     <div class="card stack"><h2>Sipas fushave</h2><div class="tw"><table class="lt"><thead><tr><th>Fusha</th><th>Përgj.</th><th>Pa ndihmë</th><th>Me ndihmë</th><th>Ndryshimi</th></tr></thead><tbody>${doms}</tbody></table></div></div>
     <div class="card stack"><h2>Sipas lojërave</h2><div class="tw"><table class="lt"><thead><tr><th>Loja</th><th>Përgj.</th><th>Ditë</th><th>Pa ndihmë</th><th>Me ndihmë</th><th>Niveli</th><th>Ndryshimi</th><th>Gjendja</th></tr></thead><tbody>${games}</tbody></table></div></div>
     ${s.prog && s.prog.length ? `<div class="card stack"><h2>Programi i librit: sipas mënyrës</h2><p class="muted small">Kuptueshmëri (REC), verbale (EKS), gjeneralizim dhe mënyrat e tjera të librit. Përqindja pa ndihmë dhe numri i provave.</p><div class="tw"><table class="lt"><thead><tr><th>Moduli</th><th>Mënyra</th><th>Pa ndihmë</th><th>Prova</th></tr></thead><tbody>${s.prog.map((x) => (x.rows || (x.m ? Object.entries(x.m).filter(([, v]) => v).map(([k, v]) => ({ mode: ({ r: 'Kuptueshmëri', e: 'Verbale', g: 'Gjeneralizim' })[k], ...v })) : [])).map((r, i) => `<tr><td>${i ? '' : `<b>${esc(x.name)}</b>`}</td><td>${esc(r.mode)}</td><td><b>${r.solo}%</b></td><td>${r.n}</td></tr>`).join('')).join('')}</tbody></table></div></div>` : ''}
-    ${s.hard && s.hard.length ? `<div class="card stack"><h2>Ende të vështira</h2><p class="muted small">Fjalë, sende ose koncepte me më pak se 50% pa ndihmë (të paktën 2 provë).</p><table class="lt"><thead><tr><th>Çka</th><th>Ku</th><th>Pa ndihmë</th></tr></thead><tbody>${s.hard.map((x) => `<tr><td><b>${esc(x.item)}</b></td><td>${esc(x.game)}${x.modeN ? ` · ${esc(x.modeN.toLowerCase())}` : ''}</td><td>${x.solo}% <span class="muted small">(${x.n})</span></td></tr>`).join('')}</tbody></table></div>` : ''}
+    ${s.hard && s.hard.length ? `<div class="card stack"><h2>Ende të vështira</h2><p class="muted small">Fjalë, sende ose koncepte me më pak se 50% pa ndihmë (të paktën 2 provë).</p><table class="lt"><thead><tr><th>Çka</th><th>Ku</th><th>Pa ndihmë</th></tr></thead><tbody>${s.hard.map((x) => `<tr><td data-notr><b>${esc(x.item)}</b></td><td>${esc(x.game)}${x.modeN ? ` · ${esc(x.modeN.toLowerCase())}` : ''}</td><td>${x.solo}% <span class="muted small">(${x.n})</span></td></tr>`).join('')}</tbody></table></div>` : ''}
     <div class="card stack"><h2>Sa ndihmë iu dha</h2><table class="lt"><thead><tr><th>Lloji i ndihmës</th><th>Herë</th><th>Pjesa</th></tr></thead><tbody>${help}</tbody></table></div>`
     : '<div class="card"><p>Në këtë periudhë nuk ka lojëra të regjistruara.</p></div>'}
     <div class="card stack"><h2>Loja e kontrollit</h2>${tests}</div>
@@ -1318,6 +1331,10 @@ const A = {
     const blob = new Blob(['\ufeff' + [head.join(','), ...body].join('\n')], { type: 'text/csv;charset=utf-8' });
     const a = document.createElement('a'); a.href = URL.createObjectURL(blob); a.download = `hap-pas-hapi-statistikat-${ymd()}.csv`; document.body.append(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
   },
+  async lang(v) {
+    window.HPH_I18N.setLang(v); try { localStorage.setItem('hph-lang-set', '1'); } catch (e) {} render();
+    if (S.user && S.profile && S.profile.ui_lang !== v) { S.profile.ui_lang = v; sb.from('profiles').update({ ui_lang: v }).eq('id', S.user.id).then(() => {}); }
+  },
   async adminReload() { S.admin = null; render(); await loadAdmin(); },
   demo() { S.demo = { band: null }; S.view = 'demo'; render(); },
   async demoBand(v) {
@@ -1486,7 +1503,7 @@ function vZeri() {
       ${isParent() ? `<button class="zrec ${on ? 'on' : ''}" aria-label="${on ? 'Ndalo dhe ruaje' : 'Regjistro'}" data-a="zRec" data-v="${x.n}">${on ? '■' : '●'}</button>
       ${has && !on ? `<button class="iconbtn" aria-label="Fshi regjistrimin" data-a="zDel" data-v="${x.n}">✕</button>` : ''}` : ''}</div>`;
   }).join('');
-  return `${head}<div class="content stack">${intro}${tabs}<p class="muted small">Prekni ● dhe lexoni frazën qartë e ngadalë. Prekni ■ kur të mbaroni (ndalet vetë pas 8 sekondash).</p><div class="card zlist">${rows}</div></div>`;
+  return `${head}<div class="content stack">${intro}${tabs}<p class="muted small">Prekni ● dhe lexoni frazën qartë e ngadalë. Prekni ■ kur të mbaroni (ndalet vetë pas 8 sekondash).</p><div class="card zlist" data-notr>${rows}</div></div>`;
 }
 async function loadMembers() {
   const { data: mem } = await sb.from('child_members').select('user_id,role').eq('child_id', S.childId);
@@ -1521,7 +1538,8 @@ function readEdit() { document.querySelectorAll('[data-ed]').forEach((el) => { c
 function ask(text, okLabel, mustType) {
   return new Promise((resolve) => {
     const d = document.createElement('dialog');
-    d.innerHTML = `<form method="dialog" class="stack"><p style="font-weight:800">${esc(text)}</p>${mustType ? '<input type="text" name="t" aria-label="Konfirmimi" autocomplete="off">' : ''}<div class="row"><button value="no" class="btn btn-g" style="flex:1">Anulo</button><button value="ok" class="btn btn-d" style="flex:1">${esc(okLabel)}</button></div></form>`;
+    text = TR(text); okLabel = TR(okLabel);
+    d.innerHTML = `<form method="dialog" class="stack"><p style="font-weight:800" data-notr>${esc(text)}</p>${mustType ? '<input type="text" name="t" aria-label="Konfirmimi" autocomplete="off">' : ''}<div class="row"><button value="no" class="btn btn-g" style="flex:1">${TR('Anulo')}</button><button value="ok" class="btn btn-d" style="flex:1">${esc(okLabel)}</button></div></form>`;
     document.body.appendChild(d);
     d.addEventListener('close', () => { const ok = d.returnValue === 'ok' && (!mustType || d.querySelector('[name=t]').value.trim() === mustType.trim()); if (d.returnValue === 'ok' && !ok) toast('Teksti nuk përputhet. Asgjë nuk u fshi.'); d.remove(); resolve(ok); });
     d.showModal();
@@ -1556,7 +1574,7 @@ document.addEventListener('submit', async (e) => {
   e.preventDefault();
   const fd = new FormData(f); const k = f.dataset.f;
   const busy = (b) => { S.busy = b; const btn = f.querySelector('button:not([type=button])'); if (btn) btn.disabled = b; };
-  const fail = (m) => { busy(false); let p = f.querySelector('.err'); if (!p) { p = document.createElement('p'); p.className = 'err'; p.setAttribute('role', 'alert'); const btn = f.querySelector('button:not([type=button])'); btn ? btn.before(p) : f.append(p); } p.textContent = m; };
+  const fail = (m) => { m = TR(m); busy(false); let p = f.querySelector('.err'); if (!p) { p = document.createElement('p'); p.className = 'err'; p.setAttribute('role', 'alert'); const btn = f.querySelector('button:not([type=button])'); btn ? btn.before(p) : f.append(p); } p.textContent = m; };
   S.authErr = '';
   try {
     if (k === 'login' || k === 'signup' || k === 'reset') {
