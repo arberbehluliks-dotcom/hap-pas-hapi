@@ -243,5 +243,16 @@
   const WORD_LISTS = [['top', 'gotë'], ['lugë', 'shtrat'], ['mollë', 'makinë', 'sy'], ['dorë', 'libër', 'top'], ['banane', 'gotë', 'kapelë', 'shtrat']];
   const OPPOSITE = [['Kur them «Prek kokën», ti prek këmbët!', 'head'], ['Kur them «Prek këmbët», ti prek kokën!', 'foot'], ['Kur them «Ngri duart», ti ul duart!', 'handUp'], ['Kur them «Duartrokit», ti rri i qetë!', 'clap']];
 
-  window.HPH_DATA = { I, OBJ, BODY, FEEL, ACTIONS, OBJ_ACTIONS, ANIMALS, STEMS, PAIRS, SEQS, AAC, DEFAULT_SCHEDULE, DOMAIN_STYLE, PRACTICE_TIP, CONSENT, SYLL, RHYMES, FIRST, WORD_LISTS, OPPOSITE };
+  // komunat e Kosovës sipas rajoneve dhe vendet më të shpeshta jashtë Kosovës (për statistika sipas rajoneve, opsionale)
+  const RAJONET = [
+    ['Prishtinë', ['Prishtinë', 'Fushë Kosovë', 'Obiliq', 'Lipjan', 'Podujevë', 'Graçanicë', 'Novobërdë', 'Drenas']],
+    ['Mitrovicë', ['Mitrovicë e Jugut', 'Mitrovicë e Veriut', 'Vushtrri', 'Skënderaj', 'Zveçan', 'Zubin Potok', 'Leposaviq']],
+    ['Pejë', ['Pejë', 'Istog', 'Klinë', 'Deçan']],
+    ['Gjakovë', ['Gjakovë', 'Rahovec', 'Junik']],
+    ['Prizren', ['Prizren', 'Suharekë', 'Malishevë', 'Dragash', 'Mamushë']],
+    ['Ferizaj', ['Ferizaj', 'Shtime', 'Kaçanik', 'Hani i Elezit', 'Shtërpcë']],
+    ['Gjilan', ['Gjilan', 'Kamenicë', 'Viti', 'Kllokot', 'Partesh', 'Ranillug']]
+  ];
+  const VENDET = ['Shqipëri', 'Maqedoni e Veriut', 'Luginë e Preshevës', 'Mal i Zi', 'Gjermani', 'Zvicër', 'Austri', 'Itali', 'Francë', 'Suedi', 'Belgjikë', 'Mbretëri e Bashkuar', 'SHBA', 'Vend tjetër'];
+  window.HPH_DATA = { RAJONET, VENDET, I, OBJ, BODY, FEEL, ACTIONS, OBJ_ACTIONS, ANIMALS, STEMS, PAIRS, SEQS, AAC, DEFAULT_SCHEDULE, DOMAIN_STYLE, PRACTICE_TIP, CONSENT, SYLL, RHYMES, FIRST, WORD_LISTS, OPPOSITE };
 })();

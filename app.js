@@ -188,7 +188,8 @@ function vAuth() {
     <form class="card stack" data-f="${reset ? 'reset' : login ? 'login' : 'signup'}" novalidate>
       ${reset ? '<h2>Rivendos fjalëkalimin</h2><p class="muted small">Shkruani email-in. Do t\u2019ju dërgojmë një lidhje për fjalëkalim të ri.</p>' : ''}
       ${!login && !reset ? `<label class="f">Emri juaj<input type="text" name="name" autocomplete="name" required></label>
-        <label class="f">Jam<select name="role"><option value="parent">Prind</option><option value="therapist">Terapist / logoped</option></select></label>` : ''}
+        <label class="f">Jam<select name="role"><option value="parent">Prind</option><option value="therapist">Terapist / logoped</option></select></label>
+        <label class="f">Komuna ku jetoni<select name="region">${regionOptions()}</select></label>` : ''}
       <label class="f">Email<input type="email" name="email" autocomplete="email" required autofocus></label>
       ${reset ? '' : `<label class="f">Fjalëkalimi<input type="password" name="password" autocomplete="${login ? 'current-password' : 'new-password'}" minlength="8" required></label>`}
       ${S.authErr ? `<p class="err">${esc(S.authErr)}</p>` : ''}
@@ -204,10 +205,10 @@ function vAuth() {
 }
 /* ---------- paneli i administratorit: numra të përgjithshëm, pa të dhëna të fëmijëve ---------- */
 async function loadAdmin() {
-  const [o, u, k, st, ins] = await Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_users'), sb.rpc('admin_children'), sb.rpc('admin_stats'), sb.rpc('admin_insights')]);
-  const e = o.error || u.error || k.error || st.error || ins.error;
+  const [o, u, k, st, ins, rg] = await Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_users'), sb.rpc('admin_children'), sb.rpc('admin_stats'), sb.rpc('admin_insights'), sb.rpc('admin_regions')]);
+  const e = o.error || u.error || k.error || st.error || ins.error || rg.error;
   if (e) { S.admin = { error: errText(e) }; render(); return; }
-  S.admin = { o: o.data, users: u.data || [], kids: k.data || [], st: st.data || {}, ins: ins.data || {} }; render();
+  S.admin = { o: o.data, users: u.data || [], kids: k.data || [], st: st.data || {}, ins: ins.data || {}, rg: rg.data || {} }; render();
 }
 function vAdmin() {
   const top = `<div class="top"><div class="logo spacer"><img src="icon.svg" alt="">Admin</div><button class="btn btn-g" style="min-height:44px" data-a="adminReload">Rifresko</button><button class="btn btn-g" style="min-height:44px" data-a="signOut">Dil</button></div>`;
@@ -227,7 +228,7 @@ function vAdmin() {
     <div class="muted small">${ageM(c.age_months)}${c.has_therapist ? ' · me terapist' : ''} · prindi: ${esc(c.parent_emails || '—')}</div>
     <div class="muted small">${c.trials} përgjigje · ${c.sessions} seanca${c.solo_pct != null ? ` · ${c.solo_pct}% pa ndihmë` : ''}${c.last_activity ? ' · aktiv ' + dmy(c.last_activity) : ''}</div>
     <div class="row" style="gap:14px;margin-top:6px">${c.grant_until ? `<button class="btn btn-s" style="min-height:40px" data-a="adminOpen" data-v="${c.id}">Hap</button>` : ''}<button class="linkbtn danger" data-a="adminDelChild" data-v="${c.id}">Fshi fëmijën</button></div></div>`).join('');
-  const B = { ...adminStats(A), ...adminInsights(A) };
+  const B = { ...adminStats(A), ...adminInsights(A), ...adminRegions(A) };
   B.users = `<div class="card stack"><h2>Përdoruesit</h2><div class="kpis">${k(o.users, 'gjithsej')}${k(o.parents, 'prindër')}${k(o.therapists, 'terapistë')}${k(o.new_users_7d, 'të rinj (7 ditë)')}</div>
       <p class="muted small">${o.new_users_30d} të rinj në 30 ditë · ${o.unconfirmed} pa e konfirmuar emailin · ${o.admins} admin</p></div>`;
   B.usage = `<div class="card stack"><h2>Përdorimi</h2><div class="kpis">${k(o.children, 'fëmijë')}${k(o.active_children_7d, 'aktivë (7 ditë)')}${k(o.sessions_7d, 'seanca (7 ditë)')}${k(o.trials_30d, 'përgjigje (30 ditë)')}</div>
@@ -240,8 +241,8 @@ function vAdmin() {
       <p class="muted small">Fshirja e llogarisë fshin edhe fëmijët ku ajo është i vetmi prind. Si pronar, qasje të plotë te databaza keni edhe në Supabase.</p></div>`;
   const T = S.adminTab || 'permbledhja';
   const groups = { permbledhja: ['users', 'usage', 'funnel', 'progress', 'sessions'], perdorimi: ['activeWeekly', 'retention', 'when', 'features'],
-    lojerat: ['topGames', 'hard', 'domains', 'modes', 'help', 'bands'], raporte: ['monthly', 'space'], femijet: ['kids'], llogarite: ['accounts'] };
-  const tabs = [['permbledhja', 'Përmbledhja'], ['perdorimi', 'Përdorimi'], ['lojerat', 'Lojërat'], ['raporte', 'Raportet'], ['femijet', 'Fëmijët'], ['llogarite', 'Llogaritë']];
+    lojerat: ['topGames', 'hard', 'domains', 'modes', 'help', 'bands'], rajonet: ['rajonet', 'komunat'], raporte: ['monthly', 'space'], femijet: ['kids'], llogarite: ['accounts'] };
+  const tabs = [['permbledhja', 'Përmbledhja'], ['perdorimi', 'Përdorimi'], ['lojerat', 'Lojërat'], ['rajonet', 'Rajonet'], ['raporte', 'Raportet'], ['femijet', 'Fëmijët'], ['llogarite', 'Llogaritë']];
   return top + `<div class="admtabs noprint" role="tablist">${tabs.map(([k2, l]) => `<button role="tab" class="${T === k2 ? 'on' : ''}" data-a="adminTab" data-v="${k2}">${l}</button>`).join('')}</div>
     <div class="content stack admin">${groups[T].map((g) => B[g] || '').join('')}</div>`;
 }
@@ -299,12 +300,18 @@ function vGoalForm() {
     <button class="btn btn-p btn-big" ${S.busy ? 'disabled' : ''}>Ruaj synimin</button></form>`;
 }
 
+function regionOptions(sel = '') {
+  const o = (v) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(v)}</option>`;
+  const ks = D.RAJONET.flatMap(([, l]) => l).sort((a, b) => a.localeCompare(b, 'sq'));
+  return `<option value="">— Zgjidhni (opsionale) —</option><optgroup label="Kosovë">${ks.map(o).join('')}</optgroup><optgroup label="Jashtë Kosovës">${D.VENDET.map(o).join('')}</optgroup>`;
+}
 const MON = ['jan', 'shk', 'mar', 'pri', 'maj', 'qer', 'kor', 'gus', 'sht', 'tet', 'nën', 'dhj'];
 const monName = (m) => `${MON[Number(m.slice(5, 7)) - 1]} ${m.slice(2, 4)}`;
 const mb = (b) => (b / 1048576).toFixed(b < 10485760 ? 1 : 0);
 const pc = (a, b) => (b ? Math.round(100 * a / b) : 0);
 function hbar(label, n, max, note = '', col = 'var(--teal)') {
-  return `<div class="hb"><div class="row"><span class="spacer">${label}</span><b>${n}</b>${note ? `<span class="muted small">&nbsp;${note}</span>` : ''}</div><div class="bar"><i style="width:${max ? Math.max(2, Math.round(100 * n / max)) : 0}%;background:${col}"></i></div></div>`;
+  const long = note.length > 22;
+  return `<div class="hb"><div class="row"><span class="spacer">${label}</span><b>${n}</b>${note && !long ? `<span class="muted small">&nbsp;${note}</span>` : ''}</div><div class="bar"><i style="width:${max ? Math.max(2, Math.round(100 * n / max)) : 0}%;background:${col}"></i></div>${long ? `<span class="muted small">${note}</span>` : ''}</div>`;
 }
 function adminInsights(A) {
   const I = A.ins || {}; const f = I.funnel || {}; const r = I.retention || {}; const ft = I.features || {}; const pg = I.progress || {};
@@ -333,6 +340,19 @@ function adminInsights(A) {
   return { funnel, progress, retention, when, features, domains, modes, help };
 }
 
+function adminRegions(A) {
+  const R = A.rg || {}; const kidsTxt = (x) => (x.small ? '<5' : x.kids);
+  const row = (x) => `<tr><td>${esc(x.name)}${x.rajoni && x.rajoni !== x.name && x.rajoni !== 'Pa të dhënë' ? `<br><span class="muted small">${esc(x.rajoni === 'Jashtë Kosovës' ? 'jashtë Kosovës' : 'rajoni ' + x.rajoni)}</span>` : ''}</td><td>${x.parents}</td><td>${kidsTxt(x)}</td><td>${x.active ?? '—'}</td><td>${x.solo != null ? x.solo + '%' : '—'}</td><td>${x.therapists}</td></tr>`;
+  const head = '<thead><tr><th>Vendi</th><th>Prindër</th><th>Fëmijë</th><th>Aktivë 30 ditë</th><th>Pa ndihmë</th><th>Terapistë</th></tr></thead>';
+  const rj = R.rajonet || [], km = R.komunat || [];
+  const mx = Math.max(1, ...rj.map((x) => x.parents));
+  const rajonet = `<div class="card stack"><h2>Sipas rajoneve</h2>${rj.length ? rj.map((x) => hbar(esc(x.name), x.parents, mx, `prindër · ${kidsTxt(x)} fëmijë · ${x.therapists} terapistë`)).join('') +
+    `<div class="tw"><table class="lt">${head}<tbody>${rj.map(row).join('')}</tbody></table></div>` : '<p class="muted small">Ende asnjë prind.</p>'}
+    <p class="muted small">Komunën e zgjedh vetë prindi ose terapisti, në mënyrë opsionale. Kur një vend ka më pak se 5 fëmijë, rezultatet nuk tregohen, që askush të mos njihet.</p></div>`;
+  const komunat = `<div class="card stack"><h2>Sipas komunave dhe vendeve</h2>${km.length ? `<div class="tw"><table class="lt">${head}<tbody>${km.map(row).join('')}</tbody></table></div>` : '<p class="muted small">Ende asnjë prind.</p>'}
+    <p class="muted small">Ku ka shumë fëmijë dhe pak terapistë, aty nevojitet më shumë mbështetje.</p></div>`;
+  return { rajonet, komunat };
+}
 function adminStats(A) {
   const st = A.st || {}; const months = (st.monthly || []).filter((x, n, a) => n >= a.length - 6 || x.sessions || x.new_users);
   const meter = (used, cap, label) => { const p = Math.min(100, Math.round(100 * used / cap)); return `<div><div class="row"><span class="spacer">${label}</span><b>${mb(used)} MB</b><span class="muted small">&nbsp;nga ${mb(cap)} MB</span></div>
@@ -548,6 +568,8 @@ function tProfili() {
     <div class="card stack"><h2>Qasje për ndihmë</h2>${S.grant
       ? `<p class="muted small">Administratori i Hap pas Hapi mund t\u2019i shohë të dhënat e ${esc(c.name)} deri më <b>${dmy(S.grant)}</b>. Pastaj qasja mbyllet vetë.</p><button class="btn btn-g" data-a="helpOff">Mbyll qasjen tani</button>`
       : `<p class="muted small">Nëse keni një problem me app-in, mund ta lejoni administratorin të shohë të dhënat e ${esc(c.name)} për 7 ditë. Pa këtë leje, ai sheh vetëm statistika pa emra.</p><button class="btn btn-s" data-a="helpOn">Lejo për 7 ditë</button>`}</div>
+    <form class="card stack" data-f="region"><h2>Komuna ku jetoni</h2><p class="muted small">Opsionale. Përdoret vetëm për statistika sipas komunave, pa emra dhe pa adresë.</p>
+      <select name="region" aria-label="Komuna">${regionOptions(S.profile?.region || '')}</select><button class="btn btn-g">Ruaj</button></form>
     <div class="card stack"><h2>Të dhënat tuaja</h2><p class="muted small">Të dhënat ruhen në databazën e Hap pas Hapi në BE. Mund t\u2019i shkarkoni kur t\u2019ju duhen.</p>
       <button class="btn btn-s" data-a="export">Shkarko të gjitha të dhënat (JSON)</button>
       <button class="btn btn-s" data-a="exportCsv">Shkarko rezultatet e lojërave (CSV)</button>
@@ -1515,7 +1537,7 @@ document.addEventListener('submit', async (e) => {
         if (error) throw error; busy(false); await afterLogin(data.session); return;
       }
       if (k === 'signup') {
-        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo, data: { full_name: String(fd.get('name') || '').trim(), role: fd.get('role') } } });
+        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo, data: { full_name: String(fd.get('name') || '').trim(), role: fd.get('role'), region: String(fd.get('region') || '') } } });
         if (error) throw error; busy(false);
         if (data.session) { await afterLogin(data.session); return; }
         S.authTab = 'login'; S.authMsg = 'Ju dërguam një email. Hapni lidhjen në të për ta konfirmuar llogarinë, pastaj hyni këtu.'; render(); return;
@@ -1565,6 +1587,12 @@ document.addEventListener('submit', async (e) => {
       busy(true);
       const { error } = await sb.from('tasks').insert({ child_id: S.childId, game_id: game, title, frequency: String(fd.get('freq') || '').trim() || null, week_start: S.week });
       busy(false); if (error) throw error; await loadChild(); toast('Detyra u shtua.'); return;
+    }
+    if (k === 'region') {
+      const region = String(fd.get('region') || '') || null; busy(true);
+      const { error } = await sb.from('profiles').update({ region }).eq('id', S.user.id);
+      if (error) return fail(errText(error));
+      S.profile = { ...S.profile, region }; busy(false); toast('U ruajt.'); render(); return;
     }
     if (k === 'goal') {
       const title = String(fd.get('title') || '').trim(); if (title.length < 3) return fail('Shkruani synimin.');
