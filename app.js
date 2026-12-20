@@ -128,7 +128,7 @@ async function loadChild() {
   document.body.classList.toggle('no-anim', S.child.animations_on === false);
   VOICE.setChild(sb, S.childId, S.child.sound_on).then(() => { if (S.view === 'zeri' || (S.view === 'parent' && S.tab === 'profili')) render(); }).catch(() => {});
   const id = S.childId, today = ymd();
-  const [dp, sp, rep, tok, sched, log, tasks, cons, rew, qs, gr] = await Promise.all([
+  const [dp, sp, rep, tok, sched, log, tasks, cons, rew, qs, gr, gl] = await Promise.all([
     sb.from('domain_progress').select('*').eq('child_id', id),
     sb.from('skill_progress').select('*').eq('child_id', id),
     sb.from('reports').select('id,created_at,period_end,summary').eq('child_id', id).order('created_at', { ascending: false }).limit(12),
@@ -136,14 +136,16 @@ async function loadChild() {
     sb.from('schedule_items').select('*').eq('child_id', id).eq('active', true).order('sort'),
     sb.from('schedule_log').select('item_id').eq('child_id', id).eq('day', today),
     sb.from('tasks').select('*').eq('child_id', id).eq('week_start', S.week).order('created_at'),
-    sb.from('consents').select('id', { count: 'exact', head: true }).eq('child_id', id),
+    sb.from('consents').select('id', { count: 'exact', head: true }).eq('child_id', id).eq('version', window.HPH_CONFIG.consentVersion),
     sb.from('tokens').select('source').eq('child_id', id).like('source', `orari:%:${today}`),
     sb.from('questionnaires').select('*').eq('child_id', id).order('created_at', { ascending: false }).limit(10),
-    sb.from('support_grants').select('expires_at').eq('child_id', id).gt('expires_at', new Date().toISOString()).maybeSingle()
+    sb.from('support_grants').select('expires_at').eq('child_id', id).gt('expires_at', new Date().toISOString()).maybeSingle(),
+    sb.from('goals').select('*').eq('child_id', id).order('created_at')
   ]);
   S.dp = dp.data || []; S.sp = sp.data || []; S.reports = rep.data || [];
   S.tokens = tok.count || 0; S.sched = sched.data || []; S.schedDone = (log.data || []).map((x) => x.item_id);
   S.quests = qs.data || []; S.grant = gr.data ? gr.data.expires_at : null;
+  S.goals = gl.data || []; await loadGoalTrials();
   S.schedRewarded = new Set((rew.data || []).map((x) => x.source.split(':')[1]));
   S.tasks = tasks.data || [];
   S.hasConsent = role() !== 'parent' || (cons.count || 0) > 0;
@@ -165,7 +167,7 @@ function afterRender() {
 function render() {
   const v = S.view;
   if (v !== lastView) { lastView = v; window.scrollTo(0, 0); }
-  const html = v === 'auth' ? vAuth() : v === 'demo' ? vDemo() : v === 'admin' ? vAdmin() : v === 'adminChild' ? vAdminChild() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
+  const html = v === 'auth' ? vAuth() : v === 'demo' ? vDemo() : v === 'admin' ? vAdmin() : v === 'goalForm' ? vGoalForm() : v === 'adminChild' ? vAdminChild() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
     : v === 'parent' ? vParent() : v === 'zeri' ? vZeri() : v === 'orariEdit' ? vOrariEdit() : v === 'pyetesori' ? vPyetesori() : v === 'pyetesoriR' ? vPyetesoriR() : v === 'logoform' ? vLogoForm() : v === 'kid' ? vKid() : v === 'report' ? vReport()
     : v === 'waiting' ? `<div class="auth stack"><div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div><div class="card stack"><h2>Ende asnjë fëmijë</h2><p class="muted">Si terapist, i shihni fëmijët kur prindi ju fton. Hapni lidhjen e ftesës që ju dërgoi prindi, pastaj hyni me këtë llogari.</p></div><button class="btn btn-g" data-a="signOut">Dil nga llogaria</button></div>`
     : `<div class="boot"><p>Po hapet…</p></div>`;
@@ -196,6 +198,7 @@ function vAuth() {
     </form>
     ${reset ? '' : `<div class="card stack demo-cta"><h2>Provo pa llogari</h2><p class="muted small">Luani disa lojëra dhe një kontroll të shkurtër me fëmijën, për të parë si funksionon app-i. Asgjë nuk ruhet.</p>
       <button type="button" class="btn btn-s" data-a="demo">Provo tani</button></div>`}
+    <p class="muted small" style="text-align:center"><a href="politika.html">Politika e privatësisë</a></p>
   </div>`;
 }
 /* ---------- paneli i administratorit: numra të përgjithshëm, pa të dhëna të fëmijëve ---------- */
@@ -242,6 +245,54 @@ function vAdminChild() {
   return `<div class="top"><button class="iconbtn" aria-label="Kthehu" data-a="adminBack">${icon('back')}</button><b class="spacer" style="font-size:19px">${esc(k ? k.code : 'Fëmija')}</b><span class="badge b-ok">qasje për ndihmë</span></div>
     <div class="content stack adminro">${tEcuria()}<p class="muted small">Vetëm për lexim. Qasja mbaron më ${k ? dmy(k.grant_until) : ''} ose kur prindi e mbyll.</p></div>`;
 }
+/* ---------- synimet (vendosen nga logopedi ose prindi) ---------- */
+async function loadGoalTrials() {
+  const gs = (S.goals || []).filter((g) => g.game_id); S.goalTrials = [];
+  if (!gs.length) return;
+  const from = gs.reduce((m, g) => (g.created_at < m ? g.created_at : m), gs[0].created_at);
+  const { data } = await sb.from('trials').select('game_id,mode,correct,prompt_level,created_at').eq('child_id', S.childId)
+    .in('game_id', [...new Set(gs.map((g) => g.game_id))]).gte('created_at', from).order('created_at').limit(5000);
+  S.goalTrials = data || [];
+}
+const solo = (l) => (l.length ? Math.round(100 * l.filter((t) => t.correct && t.prompt_level === 0).length / l.length) : null);
+function goalStat(g, trials = S.goalTrials || []) {
+  const l = g.game_id ? trials.filter((t) => t.game_id === g.game_id && (!g.mode || t.mode === g.mode) && t.created_at >= g.created_at) : [];
+  const start = solo(l.slice(0, 10)), now = solo(l.slice(-20));
+  return { n: l.length, start, now, ready: l.length >= 10 && now >= g.target_pct };
+}
+function goalTarget(g) { if (!g.game_id) return ''; const nm = S.games.find((x) => x.id === g.game_id)?.name || g.game_id; return g.mode ? `${nm} · ${modeName(g.game_id, g.mode)}` : nm; }
+function goalsCard() {
+  const gs = S.goals || []; const canEdit = !S.adminChild;
+  const st = { aktiv: ['Aktiv', 'b-mid'], arritur: ['Arritur', 'b-ok'], pezulluar: ['Pezulluar', 'b-low'] };
+  const rows = gs.map((g) => { const x = goalStat(g); const [l, c] = st[g.status] || st.aktiv;
+    const late = g.status === 'aktiv' && g.due_date && g.due_date < ymd();
+    return `<div class="goal"><div class="row"><b class="spacer">${esc(g.title)}</b><span class="badge ${c}">${l}</span></div>
+      ${g.game_id ? `<div class="muted small">${esc(goalTarget(g))}</div>
+      <div class="gbar"><i style="width:${Math.min(100, Math.max(3, x.now ?? 0))}%"></i><em style="left:${g.target_pct}%"></em></div>
+      <div class="muted small">${x.n ? `Tani <b>${x.now}%</b> pa ndihmë${x.n >= 20 && x.start != null ? ` · në fillim ${x.start}%` : ''} · ${x.n} përgjigje` : 'Ende pa lojëra që nga vendosja e synimit'} · kriteri ${g.target_pct}%</div>` : ''}
+      <div class="muted small">${g.due_date ? `${late ? '<b style="color:#B4233C">Afati kaloi:</b>' : 'Afati:'} ${dmy(g.due_date)} · ` : ''}vendosur ${dmy(g.created_at)}</div>
+      ${canEdit && g.status === 'aktiv' && x.ready ? `<div class="hint">E ka arritur kriterin në 20 përgjigjet e fundit.</div>` : ''}
+      ${canEdit ? `<div class="row" style="gap:14px;margin-top:4px">${g.status === 'aktiv' ? `<button class="linkbtn" data-a="goalSet" data-v="${g.id}:arritur">Shëno si të arritur</button><button class="linkbtn" data-a="goalSet" data-v="${g.id}:pezulluar">Pezullo</button>` : `<button class="linkbtn" data-a="goalSet" data-v="${g.id}:aktiv">Rihape</button>`}<button class="linkbtn danger" data-a="goalDel" data-v="${g.id}">Fshi</button></div>` : ''}</div>`; }).join('');
+  return `<div class="card stack"><h2>Synimet</h2>${rows || '<p class="muted small">Synimet i vendos zakonisht logopedi: çfarë duhet të arrijë fëmija dhe deri kur. App-i e mat vetë ecurinë drejt tyre.</p>'}
+    ${canEdit ? '<button class="btn btn-g" data-a="goalNew">+ Shto synim</button>' : ''}</div>`;
+}
+function goalOptions() {
+  const prog = [...P.UNITS, ...L.M].filter((u) => S.games.some((g) => g.id === u.id))
+    .map((u) => `<optgroup label="${esc(u.n)}">${modesOf(u.id).map(([mk, md]) => `<option value="${u.id}|${mk}">${esc(u.n)} · ${esc(md.n)}</option>`).join('')}</optgroup>`).join('');
+  const other = S.games.filter((g) => GEN[g.id] && !g.id.startsWith('p-') && !g.id.startsWith('l-')).map((g) => `<option value="${g.id}|">${esc(g.name)}</option>`).join('');
+  return `<option value="">Pa lidhje me lojë (synim i lirë)</option><optgroup label="Lojërat">${other}</optgroup>${prog}`;
+}
+function vGoalForm() {
+  return `<div class="top"><button class="iconbtn" aria-label="Kthehu" data-a="goalCancel">${icon('back')}</button><b class="spacer" style="font-size:19px">Synim i ri</b></div>
+  <form class="content stack" id="goalForm" data-f="goal">
+    <label class="f">Çfarë duhet të arrijë fëmija?<input type="text" name="title" required minlength="3" maxlength="200" placeholder="p.sh. Tregon 10 sende të shtëpisë kur i kërkohet"></label>
+    <label class="f">Loja me të cilën matet<select name="game">${goalOptions()}</select></label>
+    <label class="f">Kriteri: sa për qind pa ndihmë<input name="target" type="number" min="50" max="100" step="5" value="80"></label>
+    <label class="f">Afati<input name="due" type="date" value="${addDays(ymd(), 42)}"></label>
+    <p class="muted small">Ecuria matet në 20 përgjigjet e fundit të asaj loje, që nga dita e vendosjes së synimit. Kur kriteri arrihet, app-i e njofton.</p>
+    <button class="btn btn-p btn-big" ${S.busy ? 'disabled' : ''}>Ruaj synimin</button></form>`;
+}
+
 /* ---------- prova pa llogari ---------- */
 function vDemo() {
   const top = `<div class="top"><button class="iconbtn" aria-label="Kthehu" data-a="demoExit">${icon('back')}</button><b class="spacer" style="font-size:19px">Provo pa llogari</b></div>`;
@@ -302,7 +353,7 @@ function vChildForm(c) {
       ${first ? '' : `<div class="card stack"><h2>Ndjeshmëria</h2>
         <label class="check"><input type="checkbox" name="sound" ${c.sound_on !== false ? 'checked' : ''}>Zëri që lexon udhëzimet</label>
         <label class="check"><input type="checkbox" name="anim" ${c.animations_on !== false ? 'checked' : ''}>Lëvizjet dhe animacionet</label></div>`}
-      ${first ? `<div class="card stack"><h2>Pëlqimi</h2><label class="check"><input type="checkbox" name="consent" required>${esc(D.CONSENT)}</label></div>` : ''}
+      ${first ? `<div class="card stack"><h2>Pëlqimi</h2><label class="check"><input type="checkbox" name="consent" required><span>${esc(D.CONSENT)} <a href="politika.html" target="_blank" rel="noopener">Politika e privatësisë</a></span></label></div>` : ''}
       ${S.authErr ? `<p class="err">${esc(S.authErr)}</p>` : ''}
       <button class="btn btn-p btn-big" ${S.busy ? 'disabled' : ''}>${first ? 'Vazhdo' : 'Ruaj ndryshimet'}</button>
       ${first && S.children.length ? '<button type="button" class="btn btn-g" data-a="cancelNew">Anulo</button>' : ''}
@@ -311,7 +362,7 @@ function vChildForm(c) {
 }
 function vConsent() {
   return `<div class="auth stack"><h1>Pëlqimi për të dhënat</h1>
-    <form class="card stack" data-f="consent"><label class="check"><input type="checkbox" name="consent" required>${esc(D.CONSENT)}</label>
+    <form class="card stack" data-f="consent"><label class="check"><input type="checkbox" name="consent" required><span>${esc(D.CONSENT)} <a href="politika.html" target="_blank" rel="noopener">Politika e privatësisë</a></span></label>
     <button class="btn btn-p">Pranoj</button></form></div>`;
 }
 
@@ -387,6 +438,7 @@ function tEcuria() {
   return `<div class="card row"><div class="dom-ic" style="background:var(--teal-l);color:var(--teal)">${icon('face')}</div><div class="spacer"><b style="font-size:19px">${esc(c.name)}</b><div class="muted small">${esc(ageText(c.birth_date))}${role() === 'therapist' ? ' · ju jeni terapist' : ''}</div></div><span class="badge b-mid">${smile('ic')} ${S.tokens}</span></div>
     <button class="cta" data-a="startTest">${icon('test')}<span class="spacer"><b style="font-size:18px">Loja e kontrollit</b><br><span class="small" style="opacity:.9">${testItems().length} lojëra · rreth 12 minuta · raport në fund</span></span>${icon('next')}</button>
     <button class="btn btn-s" data-a="logoForm">${icon('chart')} Raport për logopedin</button>
+    ${goalsCard()}
     <div class="card stack"><h2>Pyetësori për prindin</h2><p class="muted small">Motorika globale, motorika fine dhe vetëkujdesi: aftësi që bëhen me trup e me duar. Rreth 5 minuta.</p>
       <button class="btn btn-g" data-a="pyetesori">Plotëso pyetësorin</button>
       ${(S.quests || []).slice(0, 3).map((q) => `<button class="gamerow" data-a="qOpen" data-v="${q.id}"><span class="spacer"><b>Pyetësori</b> · ${dmy(q.created_at)}</span>${icon('next')}</button>`).join('')}</div>
@@ -453,6 +505,12 @@ function vReport() {
     return `<div class="card dom"><div class="row"><div class="dom-ic" style="background:${st.t};color:${st.c}">${icon(st.i)}</div><b class="spacer">${esc(d.name)}</b><span class="badge ${cls}">${lab}</span></div>
       <div class="bar"><i style="width:${Math.max(4, d.pct)}%;background:${st.c}"></i></div><span class="muted small">${d.pct}% · ${d.n} lojëra</span></div>`;
   }).join('');
+  const prev = s.ver && s.ver !== 'demo' ? (S.reports || []).find((x) => x.id !== r.id && x.summary?.kind === 'test' && x.summary.band === s.band && x.summary.ver === s.ver && x.created_at < r.created_at) : null;
+  const dl = (a, b) => { const d = a - b; return `<span class="delta ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '▲ +' : d < 0 ? '▼ ' : '= '}${d}</span>`; };
+  const cmp = prev ? `<div class="card stack"><h2>Krahasuar me kontrollin e ${dmy(prev.created_at)}</h2>
+      <div class="cmprow"><b class="spacer">Gjithsej</b><span class="muted">${prev.summary.total_pct}% → <b>${s.total_pct}%</b></span>${dl(s.total_pct, prev.summary.total_pct)}</div>
+      ${(s.domains || []).map((d) => { const o = (prev.summary.domains || []).find((x) => x.id === d.id); return o ? `<div class="cmprow"><span class="spacer">${esc(d.name)}</span><span class="muted">${o.pct}% → <b>${d.pct}%</b></span>${dl(d.pct, o.pct)}</div>` : ''; }).join('')}
+      <p class="muted small">Të dy kontrollet kanë të njëjtat lojëra dhe figura, prandaj krahasimi është i drejtë.</p></div>` : '';
   const weak = (s.domains || []).filter((d) => d.pct < 80);
   const tips = (weak.length ? weak : []).map((d) => `<li>${esc(d.name)}: ${esc(D.PRACTICE_TIP[d.id] || '')}</li>`).join('') || '<li>Vazhdoni me lojërat e përditshme: sot shkoi shumë mirë.</li>';
   return `<div class="report stack">
@@ -461,7 +519,7 @@ function vReport() {
     <p class="muted"><b>${esc(S.child.name)}</b>${S.child.birth_date ? ' · ' + esc(ageText(S.child.birth_date)) : ''} · ${dmy(r.created_at)}</p>
     <div class="card row"><div style="width:84px;height:84px;border-radius:42px;background:var(--teal-l);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:26px;font-weight:900;flex:none">${s.total_pct}%</div>
       <div><b style="font-size:18px">${s.total_pct >= 80 ? 'Shumë mirë sot!' : s.total_pct >= 50 ? 'Po përparon' : 'Ka fusha për ushtrim'}</b><div class="muted small">${s.items} lojëra · "Me ndihmë" llogaritet gjysmë pike</div></div></div>
-    ${doms}
+    ${cmp}${doms}
     <div class="card"><h2>Çfarë të ushtrojmë këtë javë</h2><ul style="margin:8px 0 0;padding-left:20px">${tips}</ul></div>
     <p class="muted small">Ky raport tregon çfarë bëri fëmija gjatë lojës. Nuk është diagnozë. Për një vlerësim të plotë ndajeni me logopedin.</p>
     ${S.demo ? `<div class="card stack noprint"><h2>Ky ishte një kontroll i shkurtër provë</h2><p class="muted small">Ky raport nuk ruhet. Me llogari falas ruhet çdo lojë dhe çdo kontroll, shihni ecurinë javë pas jave dhe krijoni raportin e plotë për logopedin.</p>
@@ -576,9 +634,11 @@ async function buildLogo(from, to, notes, qs) {
     .filter((x) => x.n >= 2 && x.solo < 50).sort((a, b) => a.solo - b.solo || b.n - a.n).slice(0, 15);
   const q = (S.quests || []).find((x) => x.created_at < tTo);
   const quest = q ? { at: q.created_at, band: q.band, notes: q.notes, secs: questSummary(q).map((x) => ({ n: x.n, cnt: x.cnt, younger: x.younger.map((r) => [r.t, r.a]), now: x.now.map((r) => [r.t, r.a]) })) } : null;
+  const goals = (S.goals || []).filter((g) => g.created_at < tTo).map((g) => { const x = goalStat(g, all);
+    return { title: g.title, target: goalTarget(g), pct: g.target_pct, due: g.due_date, status: g.status, set: g.created_at, n: x.n, start: x.start, now: x.now }; });
   const ch = S.child;
   return {
-    kind: 'logoped', prog, hard, quest, band: bandOf(), from, to, made_by: S.profile?.full_name || '', made_role: role(),
+    kind: 'logoped', prog, hard, quest, goals, band: bandOf(), from, to, made_by: S.profile?.full_name || '', made_role: role(),
     child: { name: ch.name, age: ageText(ch.birth_date), birth: ch.birth_date, comm: ch.communication || [], likes: ch.likes || [], motiv: ch.motivators || [] },
     total: { trials: all.length, sessions: ses.data.length, tests: testIds.size, days: days.size, solo: pctOf(c[0], all.length), help: pctOf(c[1], all.length), no: pctOf(c[2], all.length), h1, h2 },
     helpLv, domains, games, weekly, testsList: tests, tasks: taskRows, schedDays: new Set(sched.data.map((x) => x.day)).size,
@@ -593,6 +653,25 @@ function weekChart(wk) {
   const W = 320, H = 130, bw = Math.min(36, (W - 20) / wk.length - 6);
   const bars = wk.map((x, i) => { const h = Math.round((x.solo || 0) * 0.9); const xx = 10 + i * ((W - 20) / wk.length); return `<rect x="${xx}" y="${H - 22 - h}" width="${bw}" height="${h}" rx="4" fill="var(--teal)"/><text x="${xx + bw / 2}" y="${H - 26 - h}" font-size="10" text-anchor="middle" fill="var(--ink)">${x.solo ?? ''}%</text><text x="${xx + bw / 2}" y="${H - 8}" font-size="9" text-anchor="middle" fill="var(--muted)">${x.w.slice(8, 10)}.${x.w.slice(5, 7)}</text>`; }).join('');
   return `<div class="card"><h2>Ecuria javë pas jave</h2><p class="muted small">Përqindja e përgjigjeve pa ndihmë, sipas javës (data = e hëna e javës).</p><svg viewBox="0 0 ${W} ${H}" style="width:100%;max-width:520px;display:block" role="img" aria-label="Ecuria javore"><line x1="6" x2="${W - 6}" y1="${H - 22}" y2="${H - 22}" stroke="var(--line)"/>${bars}</svg></div>`;
+}
+function logoGoals(s) {
+  if (!s.goals || !s.goals.length) return '';
+  const st = { aktiv: 'aktiv', arritur: 'arritur', pezulluar: 'pezulluar' };
+  return `<div class="card stack"><h2>Synimet</h2><div class="tw"><table class="lt"><thead><tr><th>Synimi</th><th>Kriteri</th><th>Në fillim</th><th>Tani</th><th>Statusi</th></tr></thead><tbody>
+    ${s.goals.map((g) => `<tr><td><b>${esc(g.title)}</b>${g.target ? `<br><span class="muted small">${esc(g.target)}</span>` : ''}</td><td>${g.target ? g.pct + '%' : '—'}</td><td>${g.n >= 20 && g.start != null ? g.start + '%' : '—'}</td><td>${g.now != null ? `<b>${g.now}%</b> <span class="muted small">(${g.n})</span>` : '—'}</td><td>${st[g.status]}${g.due ? `<br><span class="muted small">afati ${dmy(g.due)}</span>` : ''}</td></tr>`).join('')}
+    </tbody></table></div><p class="muted small">«Në fillim»: 10 përgjigjet e para pas vendosjes së synimit brenda periudhës; «Tani»: 20 përgjigjet e fundit; pa ndihmë.</p></div>`;
+}
+function logoCompare(r) {
+  const prev = (S.reports || []).find((x) => x.id !== r.id && x.summary?.kind === 'logoped' && x.created_at < r.created_at && x.summary.total?.trials);
+  const s = r.summary; if (!prev || !s.total.trials) return '';
+  const p = prev.summary; const dl = (a, b) => { if (a == null || b == null) return '—'; const d = a - b; return `<span class="delta ${d > 0 ? 'up' : d < 0 ? 'down' : ''}">${d > 0 ? '+' : ''}${d}</span>`; };
+  const rows = s.domains.map((d) => { const o = p.domains.find((x) => x.id === d.id); return `<tr><td>${esc(d.name)}</td><td>${o ? o.solo + '%' : '—'}</td><td><b>${d.solo}%</b></td><td>${o ? dl(d.solo, o.solo) : 'e re'}</td></tr>`; }).join('');
+  const nowM = new Set(s.mastered || []); const newM = [...nowM].filter((x) => !(p.mastered || []).includes(x));
+  return `<div class="card stack"><h2>Krahasuar me raportin e mëparshëm</h2><p class="muted small">Raporti i ${dmy(prev.created_at)}, periudha ${dmy(p.from)} – ${dmy(p.to)}. Shifrat janë përgjigje pa ndihmë.</p>
+    <div class="tw"><table class="lt"><thead><tr><th>Fusha</th><th>Atëherë</th><th>Tani</th><th>Ndryshimi</th></tr></thead><tbody>
+    <tr><td><b>Gjithsej</b></td><td>${p.total.solo}%</td><td><b>${s.total.solo}%</b></td><td>${dl(s.total.solo, p.total.solo)}</td></tr>${rows}</tbody></table></div>
+    ${newM.length ? `<p><b>Të përvetësuara që nga raporti i kaluar:</b> ${newM.map(esc).join(', ')}.</p>` : ''}
+    <p class="muted small">Ditë me ushtrime: ${p.total.days} atëherë, ${s.total.days} tani.</p></div>`;
 }
 function vLogoReport(r) {
   const s = r.summary; const t = s.total; const ch = s.child;
@@ -618,6 +697,7 @@ function vLogoReport(r) {
       ${strong.length ? `<p><b>Më të sigurtat:</b> ${strong.map(esc).join(', ')}.</p>` : ''}
       ${weak.length ? `<p><b>Kanë nevojë për më shumë ushtrim:</b> ${weak.map(esc).join(', ')}.</p>` : ''}
       ${s.mastered.length ? `<p><b>Të përvetësuara</b> (≥80% pa ndihmë në 3 seancat e fundit): ${s.mastered.map(esc).join(', ')}.</p>` : ''}</div>
+    ${logoGoals(s)}${logoCompare(r)}
     ${weekChart(s.weekly)}
     <div class="card stack"><h2>Sipas fushave</h2><div class="tw"><table class="lt"><thead><tr><th>Fusha</th><th>Përgj.</th><th>Pa ndihmë</th><th>Me ndihmë</th><th>Ndryshimi</th></tr></thead><tbody>${doms}</tbody></table></div></div>
     <div class="card stack"><h2>Sipas lojërave</h2><div class="tw"><table class="lt"><thead><tr><th>Loja</th><th>Përgj.</th><th>Ditë</th><th>Pa ndihmë</th><th>Me ndihmë</th><th>Niveli</th><th>Ndryshimi</th><th>Gjendja</th></tr></thead><tbody>${games}</tbody></table></div></div>
@@ -805,9 +885,26 @@ Object.assign(GEN, {
   'shprehjet': (lvl, n = 5) => pickN(D.IDIOMS, n).map(([q, ok, no]) => pickItem('shprehjet', 'folurit', q, [ok, ...no.slice(0, lvl >= 2 ? 2 : 1)].map((x) => ({ key: x, txt: x, label: x, long: true })), ok, { target: q })),
   'trego-historine': () => Object.values(D.SEQS).slice(0, 3).map((s) => ({ ...parentItem('trego-historine', 'tregimi', `Trego: ${s.title}`, s.i, 'Tregojini fëmijës fotot dhe pyesni: çka ndodhi së pari, pastaj, në fund? A e tregoi me radhë?'), steps: s.steps.slice(0, 3) }))
 });
-function testItems() {
-  const one = (g, n, lvl = 2) => GEN[g](lvl, n);
-  return [...one('me-trego', 2), ...one('pjeset-trupit', 1), ...one('madh-vogel', 2), ...one('pak-shume', 1), ...one('cka-nuk-shkon', 1), ...one('loja-motit', 1), ...one('radhit-hapat', 1, 1), ...one('si-ndihet', 1), ...one('emerto', 2), ...one('bej-si-une', 2), ...one('ciftet-fjaleve', 1), ...one('rrokjet', 1), ...one('cfare-u-zhduk', 1, 1), ...one('ku-po-shikon', 1, 1), ...one('prit-sinjalin', 3)];
+/* Loja e kontrollit: e njëjta bateri për çdo grup moshe (versioni T1), me të njëjtat figura çdo herë,
+   që rezultatet e muajve të ndryshëm të krahasohen drejtpërdrejt. */
+const TEST_VER = 'T1';
+const TESTS = {
+  b1: [['bej-si-une', 2, 1], ['imitim-objekte', 1, 1], ['me-trego', 3, 1], ['pjeset-trupit', 2, 1], ['zerat-kafsheve', 2, 1], ['emerto', 2, 1], ['si-ndihet', 1, 1]],
+  b2: [['me-trego', 2], ['pjeset-trupit', 1], ['madh-vogel', 2], ['pak-shume', 2], ['si-ndihet', 2], ['cka-nuk-shkon', 1], ['radhit-hapat', 1, 1], ['emerto', 2], ['rimat', 1, 1], ['rrokjet', 1, 1], ['loja-motit', 1], ['ploteso-fjaline', 1]],
+  b3: [['nje-shume', 2], ['rimat', 2], ['rrokjet', 1], ['tingulli-pare', 2], ['tingulli-fundit', 1], ['bashko-tingujt', 2], ['shkronja-e-pare', 1], ['si-ndihet', 1], ['radhit-hapat', 1], ['cfare-u-zhduk', 1], ['ploteso-fjaline', 1]],
+  b4: [['cfare-eshte', 2], ['kupto-tregimin', 2], ['shprehjet', 2], ['bashko-tingujt', 2, 3], ['rimat', 1, 3], ['tingulli-fundit', 1, 3], ['nje-shume', 1, 3], ['cka-nuk-shkon', 1, 3], ['radhit-hapat', 1, 3], ['cfare-u-zhduk', 1, 3]]
+};
+function seeded(seed, fn) {
+  let h = 2166136261; for (const ch of seed) { h ^= ch.charCodeAt(0); h = Math.imul(h, 16777619); }
+  let a = h >>> 0; const rnd = Math.random;
+  Math.random = () => { a = (a + 0x6D2B79F5) | 0; let t = Math.imul(a ^ (a >>> 15), 1 | a); t = (t + Math.imul(t ^ (t >>> 7), 61 | t)) ^ t; return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
+  try { return fn(); } finally { Math.random = rnd; }
+}
+function testItems(band = bandOf()) {
+  const set = TESTS[band] || TESTS.b2;
+  const gm = Object.fromEntries((S.games || []).map((g) => [g.id, g]));
+  return seeded(band + TEST_VER, () => set.filter(([g]) => GEN[g]).flatMap(([g, n, lvl = 2]) => GEN[g](lvl, n).slice(0, n)))
+    .map((it) => ({ ...it, dom: it.dom || gm[it.game]?.domain_id || null }));
 }
 function startGame(gid, mode = 'loje', preset) {
   const items = preset || (mode === 'test' ? (S.demo ? demoTestItems(S.demo.band) : testItems()) : GEN[gid](bandOf() === 'b1' ? 1 : levelOf(gid)));
@@ -940,7 +1037,7 @@ async function finishGame() {
     for (const r of g.results) { (by[r.dom] = by[r.dom] || []).push(r.correct ? (r.prompt === 0 ? 1 : 0.5) : 0); }
     const domains = S.domains.filter((d) => by[d.id]).map((d) => ({ id: d.id, name: d.name, n: by[d.id].length, pct: Math.round(100 * by[d.id].reduce((a, b) => a + b, 0) / by[d.id].length) }));
     const all = Object.values(by).flat();
-    const summary = { kind: 'test', items: all.length, total_pct: Math.round(100 * all.reduce((a, b) => a + b, 0) / all.length), domains };
+    const summary = { kind: 'test', band: S.demo ? S.demo.band : bandOf(), ver: S.demo ? 'demo' : TEST_VER, items: all.length, total_pct: Math.round(100 * all.reduce((a, b) => a + b, 0) / all.length), domains };
     const today = ymd();
     const rep = { id: uuid(), child_id: S.childId, period_start: today, period_end: today, summary };
     enqueue('reports', rep);
@@ -1071,18 +1168,33 @@ const A = {
   },
   async adminOpen(v) {
     const id = v;
-    const [ch, dp, sp, rep, qs] = await Promise.all([
+    const [ch, dp, sp, rep, qs, gl] = await Promise.all([
       sb.from('children').select('*').eq('id', id).maybeSingle(),
       sb.from('domain_progress').select('*').eq('child_id', id),
       sb.from('skill_progress').select('*').eq('child_id', id),
       sb.from('reports').select('id,created_at,period_end,summary').eq('child_id', id).order('created_at', { ascending: false }).limit(12),
-      sb.from('questionnaires').select('*').eq('child_id', id).order('created_at', { ascending: false }).limit(10)
+      sb.from('questionnaires').select('*').eq('child_id', id).order('created_at', { ascending: false }).limit(10),
+      sb.from('goals').select('*').eq('child_id', id).order('created_at')
     ]);
     if (ch.error || !ch.data) { toast(ch.error ? errText(ch.error) : 'Prindi nuk ka dhënë qasje për këtë fëmijë.'); return; }
-    Object.assign(S, { child: ch.data, childId: id, children: [ch.data], roles: {}, dp: dp.data || [], sp: sp.data || [], reports: rep.data || [], quests: qs.data || [], adminChild: id, view: 'adminChild' });
-    render(); window.scrollTo(0, 0);
+    Object.assign(S, { child: ch.data, childId: id, children: [ch.data], roles: {}, dp: dp.data || [], sp: sp.data || [], reports: rep.data || [], quests: qs.data || [], goals: gl.data || [], adminChild: id, view: 'adminChild' });
+    await loadGoalTrials(); render(); window.scrollTo(0, 0);
   },
   adminBack() { S.adminChild = null; S.child = null; S.view = 'admin'; render(); },
+  goalNew() { S.view = 'goalForm'; render(); window.scrollTo(0, 0); },
+  goalCancel() { S.view = 'parent'; S.tab = 'ecuria'; render(); },
+  async goalSet(v) {
+    const [id, st] = v.split(':');
+    const { error } = await sb.from('goals').update({ status: st, achieved_at: st === 'arritur' ? new Date().toISOString() : null }).eq('id', id);
+    if (error) { toast(errText(error)); return; }
+    const g = S.goals.find((x) => x.id === id); if (g) { g.status = st; g.achieved_at = st === 'arritur' ? new Date().toISOString() : null; }
+    if (st === 'arritur') { fx('win'); toast('Bravo! Synimi u arrit.'); } render();
+  },
+  async goalDel(v) {
+    if (!await ask('Të fshihet ky synim?', 'Fshi')) return;
+    const { error } = await sb.from('goals').delete().eq('id', v); if (error) { toast(errText(error)); return; }
+    S.goals = S.goals.filter((x) => x.id !== v); render();
+  },
   async adminReload() { S.admin = null; render(); await loadAdmin(); },
   demo() { S.demo = { band: null }; S.view = 'demo'; render(); },
   async demoBand(v) {
@@ -1378,6 +1490,15 @@ document.addEventListener('submit', async (e) => {
       const { error } = await sb.from('tasks').insert({ child_id: S.childId, game_id: game, title, frequency: String(fd.get('freq') || '').trim() || null, week_start: S.week });
       busy(false); if (error) throw error; await loadChild(); toast('Detyra u shtua.'); return;
     }
+    if (k === 'goal') {
+      const title = String(fd.get('title') || '').trim(); if (title.length < 3) return fail('Shkruani synimin.');
+      const [game_id, mode] = String(fd.get('game') || '|').split('|');
+      const target_pct = Math.min(100, Math.max(50, Number(fd.get('target')) || 80));
+      busy(true);
+      const { data, error } = await sb.from('goals').insert({ child_id: S.childId, title, game_id: game_id || null, mode: mode || null, target_pct, status: 'aktiv', due_date: fd.get('due') || null }).select().single();
+      if (error) return fail(errText(error));
+      S.goals = [...(S.goals || []), data]; busy(false); S.view = 'parent'; S.tab = 'ecuria'; await loadGoalTrials(); render(); toast('Synimi u ruajt.'); return;
+    }
     if (k === 'invite') {
       const email = String(fd.get('email') || '').trim(); if (!/^\S+@\S+\.\S+$/.test(email)) return fail('Shkruani një email të vlefshëm.');
       busy(true);
@@ -1391,5 +1512,6 @@ document.addEventListener('submit', async (e) => {
 });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
+if (location.hostname === 'localhost') window.__hph = { S, render, loadGoalTrials }; // vetëm për provat lokale
 boot();
 }

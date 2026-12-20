@@ -47,7 +47,7 @@ label.pill:focus-within{outline:3px solid var(--blue);outline-offset:2px}
 
 /* fushat e formularit */
 label.f{display:flex;flex-direction:column;gap:6px;font-size:14px;font-weight:800;color:var(--muted)}
-input[type=text],input[type=email],input[type=password],input[type=date],select{height:52px;border-radius:14px;border:2px solid var(--line);padding:0 14px;font-size:17px;background:#fff;color:var(--ink);width:100%}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],select{height:52px;border-radius:14px;border:2px solid var(--line);padding:0 14px;font-size:17px;background:#fff;color:var(--ink);width:100%}
 input:focus,select:focus{border-color:var(--teal);outline:none}
 .check{display:flex;gap:12px;align-items:flex-start;font-size:15px;font-weight:700}
 .check input{width:24px;height:24px;margin-top:2px;flex:none;accent-color:var(--teal)}
@@ -315,3 +315,12 @@ form:has(select[name=per] option[value=x]:checked) .logodates{display:flex}
 .kidrow:first-of-type{border-top:0}
 .linkbtn.danger{color:#B4233C}
 .adminro [data-a=startTest],.adminro [data-a=logoForm],.adminro [data-a=pyetesori]{display:none}
+.cmprow{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.delta{font-weight:800;font-size:14px;min-width:56px;text-align:right;color:var(--muted)}
+.delta.up{color:#1F7A4D}.delta.down{color:#B4233C}
+.goal{padding:10px 0;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.goal:first-of-type{border-top:0}
+.gbar{position:relative;height:12px;border-radius:6px;background:var(--line);margin:4px 0}
+.gbar i{display:block;height:100%;border-radius:6px;background:var(--teal)}
+.gbar em{position:absolute;top:-4px;bottom:-4px;width:3px;margin-left:-1px;background:var(--sun-d, #C78A00);border-radius:2px}
+.goal .hint{background:#E6F4EC;color:#1F7A4D;border-radius:10px;padding:6px 10px;font-size:14px;font-weight:700}
