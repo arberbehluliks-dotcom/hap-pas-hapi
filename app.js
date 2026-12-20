@@ -106,6 +106,7 @@ async function afterLogin(session) {
   S.profile = prof; S.domains = doms || []; S.games = games || [];
   if (prof?.role === 'admin') { S.view = 'admin'; render(); await loadAdmin(); flush(); return; }
   await loadChildren();
+  setTimeout(() => detectRegion().catch(() => {}), 2500);
   flush();
 }
 
@@ -188,8 +189,7 @@ function vAuth() {
     <form class="card stack" data-f="${reset ? 'reset' : login ? 'login' : 'signup'}" novalidate>
       ${reset ? '<h2>Rivendos fjalëkalimin</h2><p class="muted small">Shkruani email-in. Do t\u2019ju dërgojmë një lidhje për fjalëkalim të ri.</p>' : ''}
       ${!login && !reset ? `<label class="f">Emri juaj<input type="text" name="name" autocomplete="name" required></label>
-        <label class="f">Jam<select name="role"><option value="parent">Prind</option><option value="therapist">Terapist / logoped</option></select></label>
-        <label class="f">Komuna ku jetoni<select name="region">${regionOptions()}</select></label>` : ''}
+        <label class="f">Jam<select name="role"><option value="parent">Prind</option><option value="therapist">Terapist / logoped</option></select></label>` : ''}
       <label class="f">Email<input type="email" name="email" autocomplete="email" required autofocus></label>
       ${reset ? '' : `<label class="f">Fjalëkalimi<input type="password" name="password" autocomplete="${login ? 'current-password' : 'new-password'}" minlength="8" required></label>`}
       ${S.authErr ? `<p class="err">${esc(S.authErr)}</p>` : ''}
@@ -241,7 +241,7 @@ function vAdmin() {
       <p class="muted small">Fshirja e llogarisë fshin edhe fëmijët ku ajo është i vetmi prind. Si pronar, qasje të plotë te databaza keni edhe në Supabase.</p></div>`;
   const T = S.adminTab || 'permbledhja';
   const groups = { permbledhja: ['users', 'usage', 'funnel', 'progress', 'sessions'], perdorimi: ['activeWeekly', 'retention', 'when', 'features'],
-    lojerat: ['topGames', 'hard', 'domains', 'modes', 'help', 'bands'], rajonet: ['rajonet', 'komunat'], raporte: ['monthly', 'space'], femijet: ['kids'], llogarite: ['accounts'] };
+    lojerat: ['topGames', 'hard', 'domains', 'modes', 'help', 'bands'], rajonet: ['vendet', 'rajonet', 'komunat'], raporte: ['monthly', 'space'], femijet: ['kids'], llogarite: ['accounts'] };
   const tabs = [['permbledhja', 'Përmbledhja'], ['perdorimi', 'Përdorimi'], ['lojerat', 'Lojërat'], ['rajonet', 'Rajonet'], ['raporte', 'Raportet'], ['femijet', 'Fëmijët'], ['llogarite', 'Llogaritë']];
   return top + `<div class="admtabs noprint" role="tablist">${tabs.map(([k2, l]) => `<button role="tab" class="${T === k2 ? 'on' : ''}" data-a="adminTab" data-v="${k2}">${l}</button>`).join('')}</div>
     <div class="content stack admin">${groups[T].map((g) => B[g] || '').join('')}</div>`;
@@ -300,6 +300,35 @@ function vGoalForm() {
     <button class="btn btn-p btn-big" ${S.busy ? 'disabled' : ''}>Ruaj synimin</button></form>`;
 }
 
+/* ---------- vendi për statistikat: shteti nga zona kohore, komuna (me lejen e pajisjes) nga qendra më e afërt;
+   koordinatat mbeten në pajisje, në databazë shkon vetëm emri i komunës ose i shtetit ---------- */
+function tzCountry() {
+  let tz = ''; try { tz = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  if (D.TZ[tz]) return D.TZ[tz];
+  if (/^America\//.test(tz)) return 'SHBA';
+  if (/^Australia\//.test(tz)) return 'Australi';
+  return tz ? 'Vend tjetër' : null;
+}
+function nearestSeat(lat, lon) {
+  const km = (a, b, c, d) => { const r = Math.PI / 180, x = (d - b) * r * Math.cos((a + c) * r / 2), y = (c - a) * r; return 6371 * Math.hypot(x, y); };
+  let best = null, bd = 1e9; for (const [n, a, b] of D.SEATS) { const d = km(lat, lon, a, b); if (d < bd) { bd = d; best = n; } }
+  return bd <= 30 ? best : null;
+}
+async function detectRegion() {
+  const p = S.profile; if (!p || p.role === 'admin' || p.region_src === 'dore' || p.region_src === 'gps' || S.demo) return;
+  const country = tzCountry(); const set = { country, region: null, region_src: 'zona' };
+  if (country === 'Kosovë' && navigator.geolocation && !store.get('hph-geo-asked')) {
+    store.set('hph-geo-asked', 1);
+    toast('Për statistikat sipas komunave. Ruhet vetëm emri i komunës, jo vendndodhja.');
+    const pos = await new Promise((res) => navigator.geolocation.getCurrentPosition(res, () => res(null), { enableHighAccuracy: false, timeout: 15000, maximumAge: 86400000 }));
+    if (pos) { const k = nearestSeat(pos.coords.latitude, pos.coords.longitude);
+      if (k === 'Luginë e Preshevës') Object.assign(set, { country: 'Luginë e Preshevës', region: null, region_src: 'gps' });
+      else if (k) Object.assign(set, { region: k, region_src: 'gps' }); }
+  }
+  if (set.country === p.country && set.region === p.region && set.region_src === p.region_src) return;
+  const { error } = await sb.from('profiles').update(set).eq('id', S.user.id);
+  if (!error) S.profile = { ...p, ...set };
+}
 function regionOptions(sel = '') {
   const o = (v) => `<option value="${esc(v)}" ${v === sel ? 'selected' : ''}>${esc(v)}</option>`;
   const ks = D.RAJONET.flatMap(([, l]) => l).sort((a, b) => a.localeCompare(b, 'sq'));
@@ -346,12 +375,16 @@ function adminRegions(A) {
   const head = '<thead><tr><th>Vendi</th><th>Prindër</th><th>Fëmijë</th><th>Aktivë 30 ditë</th><th>Pa ndihmë</th><th>Terapistë</th></tr></thead>';
   const rj = R.rajonet || [], km = R.komunat || [];
   const mx = Math.max(1, ...rj.map((x) => x.parents));
-  const rajonet = `<div class="card stack"><h2>Sipas rajoneve</h2>${rj.length ? rj.map((x) => hbar(esc(x.name), x.parents, mx, `prindër · ${kidsTxt(x)} fëmijë · ${x.therapists} terapistë`)).join('') +
+  const rajonet = `<div class="card stack"><h2>Sipas rajoneve të Kosovës</h2>${rj.length ? rj.map((x) => hbar(esc(x.name), x.parents, mx, `prindër · ${kidsTxt(x)} fëmijë · ${x.therapists} terapistë`)).join('') +
     `<div class="tw"><table class="lt">${head}<tbody>${rj.map(row).join('')}</tbody></table></div>` : '<p class="muted small">Ende asnjë prind.</p>'}
-    <p class="muted small">Komunën e zgjedh vetë prindi ose terapisti, në mënyrë opsionale. Kur një vend ka më pak se 5 fëmijë, rezultatet nuk tregohen, që askush të mos njihet.</p></div>`;
+    <p class="muted small">Kur një vend ka më pak se 5 fëmijë, rezultatet nuk tregohen, që askush të mos njihet.</p></div>`;
   const komunat = `<div class="card stack"><h2>Sipas komunave dhe vendeve</h2>${km.length ? `<div class="tw"><table class="lt">${head}<tbody>${km.map(row).join('')}</tbody></table></div>` : '<p class="muted small">Ende asnjë prind.</p>'}
     <p class="muted small">Ku ka shumë fëmijë dhe pak terapistë, aty nevojitet më shumë mbështetje.</p></div>`;
-  return { rajonet, komunat };
+  const vd = R.vendet || []; const vmx = Math.max(1, ...vd.map((x) => x.parents));
+  const B2 = R.burimi || {};
+  const vendet = `<div class="card stack"><h2>Sipas shteteve</h2>${vd.length ? vd.map((x) => hbar(esc(x.name), x.parents, vmx, `prindër · ${kidsTxt(x)} fëmijë · ${x.therapists} terapistë`, x.name === 'Kosovë' ? 'var(--teal)' : 'var(--sun)')).join('') : '<p class="muted small">Ende asnjë prind.</p>'}
+    <p class="muted small">Shteti gjendet nga zona kohore e pajisjes; komuna në Kosovë nga vendndodhja e telefonit, me lejen e prindit (${B2.gps || 0} me vendndodhje · ${B2.zona || 0} vetëm me zonë kohore · ${B2.dore || 0} të ndryshuara me dorë · ${B2['asnjë'] || 0} pa të dhënë). Koordinatat nuk dërgohen kurrë.</p></div>`;
+  return { rajonet, komunat, vendet };
 }
 function adminStats(A) {
   const st = A.st || {}; const months = (st.monthly || []).filter((x, n, a) => n >= a.length - 6 || x.sessions || x.new_users);
@@ -568,8 +601,8 @@ function tProfili() {
     <div class="card stack"><h2>Qasje për ndihmë</h2>${S.grant
       ? `<p class="muted small">Administratori i Hap pas Hapi mund t\u2019i shohë të dhënat e ${esc(c.name)} deri më <b>${dmy(S.grant)}</b>. Pastaj qasja mbyllet vetë.</p><button class="btn btn-g" data-a="helpOff">Mbyll qasjen tani</button>`
       : `<p class="muted small">Nëse keni një problem me app-in, mund ta lejoni administratorin të shohë të dhënat e ${esc(c.name)} për 7 ditë. Pa këtë leje, ai sheh vetëm statistika pa emra.</p><button class="btn btn-s" data-a="helpOn">Lejo për 7 ditë</button>`}</div>
-    <form class="card stack" data-f="region"><h2>Komuna ku jetoni</h2><p class="muted small">Opsionale. Përdoret vetëm për statistika sipas komunave, pa emra dhe pa adresë.</p>
-      <select name="region" aria-label="Komuna">${regionOptions(S.profile?.region || '')}</select><button class="btn btn-g">Ruaj</button></form>
+    <form class="card stack" data-f="region"><h2>Vendi</h2><p class="muted small">App-i e gjen vetë, për statistika sipas komunave dhe shteteve: ${S.profile?.region ? `<b>${esc(S.profile.region)}</b>` : S.profile?.country ? `<b>${esc(S.profile.country)}</b>` : 'ende pa u gjetur'}. Ruhet vetëm ky emër, jo vendndodhja. Nëse nuk është i saktë, ndryshojeni:</p>
+      <select name="region" aria-label="Komuna ose shteti">${regionOptions(S.profile?.region || (S.profile?.country !== 'Kosovë' ? S.profile?.country : '') || '')}</select><button class="btn btn-g">Ruaj</button></form>
     <div class="card stack"><h2>Të dhënat tuaja</h2><p class="muted small">Të dhënat ruhen në databazën e Hap pas Hapi në BE. Mund t\u2019i shkarkoni kur t\u2019ju duhen.</p>
       <button class="btn btn-s" data-a="export">Shkarko të gjitha të dhënat (JSON)</button>
       <button class="btn btn-s" data-a="exportCsv">Shkarko rezultatet e lojërave (CSV)</button>
@@ -1537,7 +1570,7 @@ document.addEventListener('submit', async (e) => {
         if (error) throw error; busy(false); await afterLogin(data.session); return;
       }
       if (k === 'signup') {
-        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo, data: { full_name: String(fd.get('name') || '').trim(), role: fd.get('role'), region: String(fd.get('region') || '') } } });
+        const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo, data: { full_name: String(fd.get('name') || '').trim(), role: fd.get('role') } } });
         if (error) throw error; busy(false);
         if (data.session) { await afterLogin(data.session); return; }
         S.authTab = 'login'; S.authMsg = 'Ju dërguam një email. Hapni lidhjen në të për ta konfirmuar llogarinë, pastaj hyni këtu.'; render(); return;
@@ -1589,10 +1622,11 @@ document.addEventListener('submit', async (e) => {
       busy(false); if (error) throw error; await loadChild(); toast('Detyra u shtua.'); return;
     }
     if (k === 'region') {
-      const region = String(fd.get('region') || '') || null; busy(true);
-      const { error } = await sb.from('profiles').update({ region }).eq('id', S.user.id);
+      const v = String(fd.get('region') || ''); const isK = D.RAJONET.some(([, l]) => l.includes(v));
+      const set = v ? { region: isK ? v : null, country: isK ? 'Kosovë' : v, region_src: 'dore' } : { region: null, country: tzCountry(), region_src: 'zona' }; busy(true);
+      const { error } = await sb.from('profiles').update(set).eq('id', S.user.id);
       if (error) return fail(errText(error));
-      S.profile = { ...S.profile, region }; busy(false); toast('U ruajt.'); render(); return;
+      S.profile = { ...S.profile, ...set }; busy(false); toast('U ruajt.'); render(); return;
     }
     if (k === 'goal') {
       const title = String(fd.get('title') || '').trim(); if (title.length < 3) return fail('Shkruani synimin.');

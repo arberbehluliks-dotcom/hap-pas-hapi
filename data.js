@@ -254,5 +254,30 @@
     ['Gjilan', ['Gjilan', 'Kamenicë', 'Viti', 'Kllokot', 'Partesh', 'Ranillug']]
   ];
   const VENDET = ['Shqipëri', 'Maqedoni e Veriut', 'Luginë e Preshevës', 'Mal i Zi', 'Gjermani', 'Zvicër', 'Austri', 'Itali', 'Francë', 'Suedi', 'Belgjikë', 'Mbretëri e Bashkuar', 'SHBA', 'Vend tjetër'];
-  window.HPH_DATA = { RAJONET, VENDET, I, OBJ, BODY, FEEL, ACTIONS, OBJ_ACTIONS, ANIMALS, STEMS, PAIRS, SEQS, AAC, DEFAULT_SCHEDULE, DOMAIN_STYLE, PRACTICE_TIP, CONSENT, SYLL, RHYMES, FIRST, WORD_LISTS, OPPOSITE };
+  // qendrat e komunave (afërsisht), për ta gjetur komunën në pajisje: ruhet vetëm emri i komunës, kurrë koordinatat
+  const SEATS = [
+    ['Prishtinë', 42.663, 21.166], ['Fushë Kosovë', 42.637, 21.096], ['Obiliq', 42.687, 21.070], ['Lipjan', 42.522, 21.125], ['Podujevë', 42.911, 21.193],
+    ['Graçanicë', 42.600, 21.194], ['Novobërdë', 42.616, 21.431], ['Drenas', 42.625, 20.893],
+    ['Mitrovicë e Jugut', 42.881, 20.866], ['Mitrovicë e Veriut', 42.896, 20.865], ['Vushtrri', 42.823, 20.968], ['Skënderaj', 42.747, 20.789],
+    ['Zveçan', 42.908, 20.840], ['Zubin Potok', 42.915, 20.690], ['Leposaviq', 43.104, 20.803],
+    ['Pejë', 42.659, 20.288], ['Istog', 42.781, 20.488], ['Klinë', 42.622, 20.578], ['Deçan', 42.540, 20.288],
+    ['Gjakovë', 42.380, 20.431], ['Rahovec', 42.399, 20.655], ['Junik', 42.476, 20.278],
+    ['Prizren', 42.214, 20.740], ['Suharekë', 42.359, 20.825], ['Malishevë', 42.483, 20.746], ['Dragash', 42.062, 20.653], ['Mamushë', 42.325, 20.725],
+    ['Ferizaj', 42.370, 21.155], ['Shtime', 42.433, 21.040], ['Kaçanik', 42.232, 21.259], ['Hani i Elezit', 42.150, 21.297], ['Shtërpcë', 42.239, 21.027],
+    ['Gjilan', 42.464, 21.469], ['Kamenicë', 42.578, 21.580], ['Viti', 42.321, 21.358], ['Kllokot', 42.367, 21.376], ['Partesh', 42.402, 21.434], ['Ranillug', 42.492, 21.599],
+    ['Luginë e Preshevës', 42.309, 21.650], ['Luginë e Preshevës', 42.460, 21.767], ['Luginë e Preshevës', 42.843, 21.585]
+  ];
+  // zona kohore e pajisjes → shteti (pa leje, pa vendndodhje)
+  const TZ = {
+    'Europe/Belgrade': 'Kosovë', 'Europe/Tirane': 'Shqipëri', 'Europe/Skopje': 'Maqedoni e Veriut', 'Europe/Podgorica': 'Mal i Zi',
+    'Europe/Berlin': 'Gjermani', 'Europe/Busingen': 'Gjermani', 'Europe/Zurich': 'Zvicër', 'Europe/Vienna': 'Austri', 'Europe/Rome': 'Itali', 'Europe/Paris': 'Francë',
+    'Europe/Stockholm': 'Suedi', 'Europe/Brussels': 'Belgjikë', 'Europe/London': 'Mbretëri e Bashkuar', 'Europe/Oslo': 'Norvegji', 'Europe/Copenhagen': 'Danimarkë',
+    'Europe/Helsinki': 'Finlandë', 'Europe/Amsterdam': 'Holandë', 'Europe/Luxembourg': 'Luksemburg', 'Europe/Dublin': 'Irlandë', 'Europe/Madrid': 'Spanjë',
+    'Europe/Athens': 'Greqi', 'Europe/Istanbul': 'Turqi', 'Europe/Zagreb': 'Kroaci', 'Europe/Ljubljana': 'Slloveni', 'Europe/Sarajevo': 'Bosnjë e Hercegovinë',
+    'Europe/Sofia': 'Bullgari', 'Europe/Bucharest': 'Rumani', 'Europe/Budapest': 'Hungari', 'Europe/Prague': 'Çeki', 'Europe/Bratislava': 'Sllovaki',
+    'Europe/Warsaw': 'Poloni', 'Europe/Monaco': 'Monako', 'Europe/Malta': 'Maltë', 'Europe/Lisbon': 'Portugali', 'Europe/Vaduz': 'Lihtenshtajn',
+    'America/Toronto': 'Kanada', 'America/Vancouver': 'Kanada', 'America/Montreal': 'Kanada', 'America/Edmonton': 'Kanada', 'America/Winnipeg': 'Kanada', 'America/Halifax': 'Kanada',
+    'Australia/Sydney': 'Australi', 'Australia/Melbourne': 'Australi', 'Australia/Perth': 'Australi', 'Australia/Brisbane': 'Australi', 'Asia/Dubai': 'Emiratet e Bashkuara Arabe', 'Asia/Qatar': 'Katar'
+  };
+  window.HPH_DATA = { SEATS, TZ, RAJONET, VENDET, I, OBJ, BODY, FEEL, ACTIONS, OBJ_ACTIONS, ANIMALS, STEMS, PAIRS, SEQS, AAC, DEFAULT_SCHEDULE, DOMAIN_STYLE, PRACTICE_TIP, CONSENT, SYLL, RHYMES, FIRST, WORD_LISTS, OPPOSITE };
 })();
