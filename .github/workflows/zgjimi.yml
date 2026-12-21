@@ -1,12 +1,16 @@
-# Mban databazën e planit falas të Supabase zgjuar: pa aktivitet për një javë, Supabase e ndal projektin.
-# Bën një lexim të vogël të katalogut të lojërave (të dhëna publike, pa të dhëna të fëmijëve) çdo 3 ditë.
+# Mban app-in aktiv:
+# 1) Databaza e planit falas të Supabase ndalet pas një jave pa aktivitet. Çdo ditë bëhet një lexim i vogël
+#    i katalogut të lojërave (të dhëna publike, pa të dhëna të fëmijëve).
+# 2) GitHub i ndal vetë detyrat e planifikuara pas 60 ditësh pa aktivitet në depo. Çdo ditë ky workflow
+#    ndizet përsëri vetë, që ky afat të nisë nga e para.
 name: Mbaje databazën zgjuar
 on:
   schedule:
-    - cron: '17 6 */3 * *'
+    - cron: '17 5 * * *'
   workflow_dispatch:
 permissions:
   contents: read
+  actions: write
 jobs:
   ping:
     runs-on: ubuntu-latest
@@ -21,3 +25,7 @@ jobs:
             -H "apikey: $KEY" -H "Authorization: Bearer $KEY" \
             "$URL/rest/v1/games?select=id&limit=1" > /dev/null
           echo "Databaza u përgjigj."
+      - name: Mos lejo që GitHub ta ndalë këtë detyrë
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh api -X PUT "repos/${{ github.repository }}/actions/workflows/zgjimi.yml/enable" && echo "Detyra mbetet aktive."
