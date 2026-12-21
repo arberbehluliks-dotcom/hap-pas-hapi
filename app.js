@@ -89,6 +89,7 @@ addEventListener('online', flush);
 async function boot() {
   if (!window.supabase || !window.supabase.createClient) { $app.innerHTML = `<div class="boot"><p>Nuk u ngarkua lidhja me databazën. Kontrolloni internetin dhe rifreskoni faqen.</p></div>`; return; }
   sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
+  watchErrors();
   const q = new URLSearchParams(location.search);
   if (q.get('ftesa')) { sessionStorage.setItem('hph-ftesa', q.get('ftesa')); history.replaceState(null, '', location.pathname + location.hash); }
   sb.auth.onAuthStateChange((ev, session) => {
@@ -226,10 +227,10 @@ function vAuth() {
 }
 /* ---------- paneli i administratorit: numra të përgjithshëm, pa të dhëna të fëmijëve ---------- */
 async function loadAdmin() {
-  const [o, u, k, st, ins, rg, sbs] = await Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_users'), sb.rpc('admin_children'), sb.rpc('admin_stats'), sb.rpc('admin_insights'), sb.rpc('admin_regions'), sb.rpc('admin_subs')]);
+  const [o, u, k, st, ins, rg, sbs, ers] = await Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_users'), sb.rpc('admin_children'), sb.rpc('admin_stats'), sb.rpc('admin_insights'), sb.rpc('admin_regions'), sb.rpc('admin_subs'), sb.rpc('admin_errors')]);
   const e = o.error || u.error || k.error || st.error || ins.error || rg.error;
   if (e) { S.admin = { error: errText(e) }; render(); return; }
-  S.admin = { o: o.data, users: u.data || [], kids: k.data || [], st: st.data || {}, ins: ins.data || {}, rg: rg.data || {}, subs: (sbs && sbs.data) || {} }; render();
+  S.admin = { o: o.data, users: u.data || [], kids: k.data || [], st: st.data || {}, ins: ins.data || {}, rg: rg.data || {}, subs: (sbs && sbs.data) || {}, errs: (ers && ers.data) || {} }; render();
 }
 function vAdmin() {
   const top = `<div class="top"><div class="logo spacer"><img src="icon.svg" alt="">Admin</div><button class="btn btn-g" style="min-height:44px" data-a="adminReload">Rifresko</button><button class="btn btn-g" style="min-height:44px" data-a="signOut">Dil</button></div>`;
@@ -250,6 +251,8 @@ function vAdmin() {
     <div class="muted small">${c.trials} përgjigje · ${c.sessions} seanca${c.solo_pct != null ? ` · ${c.solo_pct}% pa ndihmë` : ''}${c.last_activity ? ' · aktiv ' + dmy(c.last_activity) : ''}</div>
     <div class="row" style="gap:14px;margin-top:6px">${c.grant_until ? `<button class="btn btn-s" style="min-height:40px" data-a="adminOpen" data-v="${c.id}">Hap</button>` : ''}<button class="linkbtn danger" data-a="adminDelChild" data-v="${c.id}">Fshi fëmijën</button></div></div>`).join('');
   const B = { ...adminStats(A), ...adminInsights(A), ...adminRegions(A) };
+  const ER = A.errs || {};
+  B.errs = `<div class="card stack"><h2>Gabimet në pajisjet e përdoruesve (7 ditë)</h2>${ER.n7 ? `<p class="muted small">${ER.n7} gabime te ${ER.users7 || 0} përdorues.</p>${(ER.top || []).map((x) => `<div class="gamerow"><span class="spacer small"><b>${esc(x.msg)}</b><br><span class="muted">${x.n}× · ${x.users} përdorues · ${esc(x.view || '')} · ${esc(x.ver || '')} · ${dmy(x.last)}</span></span></div>`).join('')}` : '<p class="muted small">Asnjë gabim. ✓</p>'}</div>`;
   const SB = A.subs || {};
   B.subs = `<div class="card stack"><h2>Abonimet</h2><div class="kpis"><div><b>${SB.active || 0}</b><span>aktive</span></div><div><b>${SB.trial || 0}</b><span>në provë</span></div><div><b>${SB.ending_7d || 0}</b><span>prova mbaron (7 ditë)</span></div><div><b>${SB.trial_ended || 0}</b><span>prova mbaroi pa abonim</span></div></div>
     <p class="muted small">${SB.month || 0} mujore · ${SB.year || 0} vjetore · ${SB.past_due || 0} me pagesë të dështuar · ${SB.canceled || 0} të anuluara${Object.keys(SB.by_country || {}).length ? ' · ' + Object.entries(SB.by_country).map(([c, n]) => `${esc(c)} ${n}`).join(', ') : ''}</p>
@@ -265,7 +268,7 @@ function vAdmin() {
   B.accounts = `<div class="card stack noprint"><h2>Llogaritë</h2><div class="tw"><table class="lt"><thead><tr><th>Përdoruesi dhe roli</th></tr></thead><tbody>${users}</tbody></table></div>
       <p class="muted small">Fshirja e llogarisë fshin edhe fëmijët ku ajo është i vetmi prind. Si pronar, qasje të plotë te databaza keni edhe në Supabase.</p></div>`;
   const T = S.adminTab || 'permbledhja';
-  const groups = { permbledhja: ['subs', 'users', 'usage', 'funnel', 'progress', 'sessions'], perdorimi: ['activeWeekly', 'retention', 'when', 'features'],
+  const groups = { permbledhja: ['subs', 'errs', 'users', 'usage', 'funnel', 'progress', 'sessions'], perdorimi: ['activeWeekly', 'retention', 'when', 'features'],
     lojerat: ['topGames', 'hard', 'domains', 'modes', 'help', 'bands'], rajonet: ['vendet', 'rajonet', 'komunat'], raporte: ['monthly', 'space'], femijet: ['kids'], llogarite: ['accounts'] };
   const tabs = [['permbledhja', 'Përmbledhja'], ['perdorimi', 'Përdorimi'], ['lojerat', 'Lojërat'], ['rajonet', 'Rajonet'], ['raporte', 'Raportet'], ['femijet', 'Fëmijët'], ['llogarite', 'Llogaritë']];
   return top + `<div class="admtabs noprint" role="tablist">${tabs.map(([k2, l]) => `<button role="tab" class="${T === k2 ? 'on' : ''}" data-a="adminTab" data-v="${k2}">${l}</button>`).join('')}</div>
@@ -1129,6 +1132,20 @@ function startGame(gid, mode = 'loje', preset) {
   S.view = 'kid'; render(); sayPrompt();
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
+/* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
+const APP_VER = 'hph-v25';
+function watchErrors() {
+  let sent = 0; const seen = new Set();
+  const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
+  const send = (msg, src, stack) => {
+    msg = clean(msg, 500); if (!msg || sent >= 5 || seen.has(msg) || location.hostname === 'localhost') return;
+    if (/ResizeObserver loop|Script error\.?$|AbortError|NotAllowedError|Load failed|Failed to fetch|NetworkError/i.test(msg)) return;
+    seen.add(msg); sent++;
+    sb.from('client_errors').insert({ msg, src: clean(src, 300), stack: clean(stack, 2000), ua: navigator.userAgent.slice(0, 300), ver: APP_VER, view: String(S.view || '').slice(0, 40) }).then(() => {}, () => {});
+  };
+  window.addEventListener('error', (e) => { if (e.filename && !e.filename.startsWith(location.origin)) return; send(e.message, e.filename ? `${e.filename.replace(location.origin, '')}:${e.lineno}:${e.colno}` : '', e.error && e.error.stack); });
+  window.addEventListener('unhandledrejection', (e) => { const r = e.reason || {}; send(r.message || String(r), '', r.stack); });
+}
 /* ---------- videoja e prindit dhe mikrofoni ---------- */
 const VERBAL = ['folurit', 'artikulimi', 'kujtesa', 'tregimi', 'gramatika', 'fjalori'];
 const isVoiceItem = (it) => it && it.type === 'parent' && (it.mode === 'e' || VERBAL.includes(it.dom) || it.game === 'zerat-kafsheve' || /imitimi-verbal|peremrat|tingu|rrokj|rim/.test(it.game || ''));

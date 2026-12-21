@@ -1,0 +1,18 @@
+# Nis të gjitha provat e app-it me një databazë të simuluar (pa të dhëna të vërteta).
+# Përdorimi: python3 tests/run_all.py   — kthen kod gabimi nëse ndonjë provë dështon.
+import subprocess, sys, os, re
+here = os.path.dirname(os.path.abspath(__file__))
+PROVAT = [
+  ('Të gjitha lojërat dhe mënyrat', 'run10.py', [r'pa gabime\s*$']),
+  ('Paneli i administratorit', 'run12.py', [r'pa gabime\s*$']),
+  ('Abonimi: prova dhe skadimi', 'run_pay.py', [r'^provë kid', r'^skaduar abonimi', r'pa gabime\s*$']),
+  ('Videoja e prindit dhe mikrofoni', 'run_vid.py', [r'^ear ok voiced True', r'^vids \[.v', r'pa gabime\s*$']),
+]
+fail = 0
+for name, f, checks in PROVAT:
+  r = subprocess.run([sys.executable, os.path.join(here, f)], capture_output=True, text=True, timeout=600)
+  out = '\n'.join(l for l in (r.stdout + r.stderr).splitlines() if not l.startswith(('[agent-proxy]', '- ', 'If a host', 'Allowed domains', 'Use the Read', "Don't test")))
+  ok = r.returncode == 0 and all(re.search(c, out, re.M) for c in checks)
+  print(('✅ ' if ok else '❌ ') + name)
+  if not ok: fail += 1; print(out[-3000:])
+sys.exit(1 if fail else 0)

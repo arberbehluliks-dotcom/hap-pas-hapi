@@ -28,4 +28,7 @@ T = {
 'Fëmija shtypi «Fol!» në {0} ushtrime të të folurit. Mikrofoni dëgjoi zë në {1}% të tyre ({2} herë). Prindi shënoi «vetë» në {3} prej tyre.': ('The child pressed “Speak!” in {0} speaking exercises. The microphone heard a sound in {1}% of them ({2} times). The parent marked “on their own” in {3} of them.', 'Das Kind tippte in {0} Sprechübungen auf „Sprich!“. Das Mikrofon hörte in {1}% davon einen Laut ({2}-mal). Der Elternteil markierte {3}-mal „selbst“.'),
 'Përpjekjet për të folur': ('Attempts to speak', 'Sprechversuche'),
 'Mikrofoni dallon vetëm nëse fëmija nxori zë; nuk e kupton fjalën dhe nuk e regjistron zërin.': ('The microphone only notices whether the child made a sound; it does not understand the word and does not record the voice.', 'Das Mikrofon erkennt nur, ob das Kind einen Laut gemacht hat; es versteht das Wort nicht und nimmt die Stimme nicht auf.'),
+'Gabimet në pajisjet e përdoruesve (7 ditë)': ('Errors on users’ devices (7 days)', 'Fehler auf den Geräten der Nutzer (7 Tage)'),
+'{0} gabime te {1} përdorues.': ('{0} errors for {1} users.', '{0} Fehler bei {1} Nutzern.'),
+'Asnjë gabim. ✓': ('No errors. ✓', 'Keine Fehler. ✓'),
 }

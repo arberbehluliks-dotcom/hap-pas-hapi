@@ -916,7 +916,10 @@ window.HPH_I18N.add('en', {
 "Gjatë lojërave të të folurit dhe të imitimit, prekni «Filmo veten». Fëmija pastaj ju sheh në video dhe ju imiton.": "During speaking and imitation games, tap “Film yourself”. Your child then sees you on video and imitates you.",
 "Fëmija shtypi «Fol!» në {0} ushtrime të të folurit. Mikrofoni dëgjoi zë në {1}% të tyre ({2} herë). Prindi shënoi «vetë» në {3} prej tyre.": "The child pressed “Speak!” in {0} speaking exercises. The microphone heard a sound in {1}% of them ({2} times). The parent marked “on their own” in {3} of them.",
 "Përpjekjet për të folur": "Attempts to speak",
-"Mikrofoni dallon vetëm nëse fëmija nxori zë; nuk e kupton fjalën dhe nuk e regjistron zërin.": "The microphone only notices whether the child made a sound; it does not understand the word and does not record the voice."
+"Mikrofoni dallon vetëm nëse fëmija nxori zë; nuk e kupton fjalën dhe nuk e regjistron zërin.": "The microphone only notices whether the child made a sound; it does not understand the word and does not record the voice.",
+"Gabimet në pajisjet e përdoruesve (7 ditë)": "Errors on users’ devices (7 days)",
+"{0} gabime te {1} përdorues.": "{0} errors for {1} users.",
+"Asnjë gabim. ✓": "No errors. ✓"
 });
 window.HPH_I18N.add('de', {
 "\"Bëj si unë\" për {0} minuta para ngrënies.": "„Mach es wie ich\" {0} Minuten vor dem Essen.",
@@ -1835,7 +1838,10 @@ window.HPH_I18N.add('de', {
 "Gjatë lojërave të të folurit dhe të imitimit, prekni «Filmo veten». Fëmija pastaj ju sheh në video dhe ju imiton.": "Tippen Sie in Sprech- und Nachahmungsspielen auf „Filmen Sie sich“. Ihr Kind sieht Sie dann im Video und ahmt Sie nach.",
 "Fëmija shtypi «Fol!» në {0} ushtrime të të folurit. Mikrofoni dëgjoi zë në {1}% të tyre ({2} herë). Prindi shënoi «vetë» në {3} prej tyre.": "Das Kind tippte in {0} Sprechübungen auf „Sprich!“. Das Mikrofon hörte in {1}% davon einen Laut ({2}-mal). Der Elternteil markierte {3}-mal „selbst“.",
 "Përpjekjet për të folur": "Sprechversuche",
-"Mikrofoni dallon vetëm nëse fëmija nxori zë; nuk e kupton fjalën dhe nuk e regjistron zërin.": "Das Mikrofon erkennt nur, ob das Kind einen Laut gemacht hat; es versteht das Wort nicht und nimmt die Stimme nicht auf."
+"Mikrofoni dallon vetëm nëse fëmija nxori zë; nuk e kupton fjalën dhe nuk e regjistron zërin.": "Das Mikrofon erkennt nur, ob das Kind einen Laut gemacht hat; es versteht das Wort nicht und nimmt die Stimme nicht auf.",
+"Gabimet në pajisjet e përdoruesve (7 ditë)": "Fehler auf den Geräten der Nutzer (7 Tage)",
+"{0} gabime te {1} përdorues.": "{0} Fehler bei {1} Nutzern.",
+"Asnjë gabim. ✓": "Keine Fehler. ✓"
 });
 window.HPH_GL_MODULES = ["l-aktivitetet", "l-bashke", "l-funksioni", "l-imitimi", "l-imitimi-obj", "l-instruksionet", "l-kerkesat", "l-klasifiko", "l-konceptet2", "l-motorika-fine", "l-motorika-globale", "l-nuk-shkon", "l-pershkruaj", "l-pojo", "l-pyetjet", "l-rreth-meje", "l-thuaj", "l-tregimet", "l-trupi", "l-vemendja", "l-vendet", "l-vetekujdesi", "l-vizuale", "p-dhomat", "p-emocionet", "p-kategorite", "p-konceptet", "p-ngjyrat", "p-objektet", "p-profesionet", "p-veprimet"];
 window.HPH_I18N.add('g-en', {
@@ -5784,7 +5790,10 @@ window.HPH_I18N.add('g-en', {
 "Gjatë lojërave të të folurit dhe të imitimit, prekni «Filmo veten». Fëmija pastaj ju sheh në video dhe ju imiton.": "During speaking and imitation games, tap “Film yourself”. Your child then sees you on video and imitates you.",
 "Fëmija shtypi «Fol!» në {0} ushtrime të të folurit. Mikrofoni dëgjoi zë në {1}% të tyre ({2} herë). Prindi shënoi «vetë» në {3} prej tyre.": "The child pressed “Speak!” in {0} speaking exercises. The microphone heard a sound in {1}% of them ({2} times). The parent marked “on their own” in {3} of them.",
 "Përpjekjet për të folur": "Attempts to speak",
-"Mikrofoni dallon vetëm nëse fëmija nxori zë; nuk e kupton fjalën dhe nuk e regjistron zërin.": "The microphone only notices whether the child made a sound; it does not understand the word and does not record the voice."
+"Mikrofoni dallon vetëm nëse fëmija nxori zë; nuk e kupton fjalën dhe nuk e regjistron zërin.": "The microphone only notices whether the child made a sound; it does not understand the word and does not record the voice.",
+"Gabimet në pajisjet e përdoruesve (7 ditë)": "Errors on users’ devices (7 days)",
+"{0} gabime te {1} përdorues.": "{0} errors for {1} users.",
+"Asnjë gabim. ✓": "No errors. ✓"
 });
 window.HPH_I18N.add('g-de', {
 "A e tha fëmija \"akullorja\"? Pranohet edhe fjala e tij për këtë send.": "Hat das Kind „Eis\" gesagt? Auch sein eigenes Wort dafür zählt.",
@@ -9732,5 +9741,8 @@ window.HPH_I18N.add('g-de', {
 "Gjatë lojërave të të folurit dhe të imitimit, prekni «Filmo veten». Fëmija pastaj ju sheh në video dhe ju imiton.": "Tippen Sie in Sprech- und Nachahmungsspielen auf „Filmen Sie sich“. Ihr Kind sieht Sie dann im Video und ahmt Sie nach.",
 "Fëmija shtypi «Fol!» në {0} ushtrime të të folurit. Mikrofoni dëgjoi zë në {1}% të tyre ({2} herë). Prindi shënoi «vetë» në {3} prej tyre.": "Das Kind tippte in {0} Sprechübungen auf „Sprich!“. Das Mikrofon hörte in {1}% davon einen Laut ({2}-mal). Der Elternteil markierte {3}-mal „selbst“.",
 "Përpjekjet për të folur": "Sprechversuche",
-"Mikrofoni dallon vetëm nëse fëmija nxori zë; nuk e kupton fjalën dhe nuk e regjistron zërin.": "Das Mikrofon erkennt nur, ob das Kind einen Laut gemacht hat; es versteht das Wort nicht und nimmt die Stimme nicht auf."
+"Mikrofoni dallon vetëm nëse fëmija nxori zë; nuk e kupton fjalën dhe nuk e regjistron zërin.": "Das Mikrofon erkennt nur, ob das Kind einen Laut gemacht hat; es versteht das Wort nicht und nimmt die Stimme nicht auf.",
+"Gabimet në pajisjet e përdoruesve (7 ditë)": "Fehler auf den Geräten der Nutzer (7 Tage)",
+"{0} gabime te {1} përdorues.": "{0} Fehler bei {1} Nutzern.",
+"Asnjë gabim. ✓": "Keine Fehler. ✓"
 });
