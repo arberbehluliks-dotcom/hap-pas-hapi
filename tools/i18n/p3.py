@@ -1,5 +1,5 @@
 T = {
-'Nëse fëmija ka vonesë në të folur, zgjidhni grupin që i përshtatet më shumë.': ('If your child has a speech delay, choose the group that fits best.', 'Wenn Ihr Kind eine Sprachverzögerung hat, wählen Sie die Gruppe, die am besten passt.'),
+'Zgjidhni grupin që i përshtatet më shumë asaj që fëmija bën tani.': ('Choose the group that best fits what your child does now.', 'Wählen Sie die Gruppe, die am besten zu dem passt, was Ihr Kind jetzt kann.'),
 'Nëse keni një problem me app-in, mund ta lejoni administratorin të shohë të dhënat e {s} për {0} ditë. Pa këtë leje, ai sheh vetëm statistika pa emra.': ("If you have a problem with the app, you can allow the administrator to see {s}'s data for {0} days. Without this permission, they only see anonymous statistics.", 'Wenn Sie ein Problem mit der App haben, können Sie dem Administrator erlauben, die Daten von {s} {0} Tage lang zu sehen. Ohne diese Erlaubnis sieht er nur anonyme Statistiken.'),
 'Objektet dhe ushqimet': ('Objects and food', 'Gegenstände und Essen'),
 'Objektet janë mbi tavolinë.': ('The objects are on the table.', 'Die Gegenstände liegen auf dem Tisch.'),

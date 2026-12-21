@@ -419,8 +419,8 @@ window.HPH_I18N.add('en', {
 "Në vend": "On the spot",
 "Në vend dhe në distancë.": "On the spot and at a distance.",
 "Në zhvillim": "Developing",
-"Nëse fëmija ka vonesë në të folur, zgjidhni grupin që i përshtatet më shumë, edhe nëse është më i ri se mosha e tij.": "If your child has a speech delay, choose the group that fits best, even if it is younger than their age.",
-"Nëse fëmija ka vonesë në të folur, zgjidhni grupin që i përshtatet më shumë.": "If your child has a speech delay, choose the group that fits best.",
+"Zgjidhni grupin që i përshtatet më shumë asaj që fëmija bën tani, edhe nëse është për një moshë më të re.": "Choose the group that best fits what your child does now, even if it is for a younger age.",
+"Zgjidhni grupin që i përshtatet më shumë asaj që fëmija bën tani.": "Choose the group that best fits what your child does now.",
 "Nëse keni një problem me app-in, mund ta lejoni administratorin të shohë të dhënat e {s} për {0} ditë. Pa këtë leje, ai sheh vetëm statistika pa emra.": "If you have a problem with the app, you can allow the administrator to see {s}'s data for {0} days. Without this permission, they only see anonymous statistics.",
 "Objektet dhe ushqimet": "Objects and food",
 "Objektet janë mbi tavolinë.": "The objects are on the table.",
@@ -919,7 +919,12 @@ window.HPH_I18N.add('en', {
 "Mikrofoni dallon vetëm nëse fëmija nxori zë; nuk e kupton fjalën dhe nuk e regjistron zërin.": "The microphone only notices whether the child made a sound; it does not understand the word and does not record the voice.",
 "Gabimet në pajisjet e përdoruesve (7 ditë)": "Errors on users’ devices (7 days)",
 "{0} gabime te {1} përdorues.": "{0} errors for {1} users.",
-"Asnjë gabim. ✓": "No errors. ✓"
+"Asnjë gabim. ✓": "No errors. ✓",
+"Për t’i ushtruar dhe për t’i biseduar me logopedin": "To practise and to talk about with the speech therapist",
+"Po i mëson tani": "Learning now",
+"Disa aftësi janë shënuar «ende jo».": "Some skills are marked “not yet”.",
+"Mund ta ndani këtë pasqyrë me pediatrin, logopedin ose terapistin okupacional.": "You can share this overview with the paediatrician, speech therapist or occupational therapist.",
+"Kjo është pasqyrë e asaj që prindi sheh në shtëpi. Nuk është vlerësim dhe as diagnozë. Çdo fëmijë zhvillohet me ritmin e vet.": "This is an overview of what the parent sees at home. It is not an assessment or a diagnosis. Every child develops at their own pace."
 });
 window.HPH_I18N.add('de', {
 "\"Bëj si unë\" për {0} minuta para ngrënies.": "„Mach es wie ich\" {0} Minuten vor dem Essen.",
@@ -1341,8 +1346,8 @@ window.HPH_I18N.add('de', {
 "Në vend": "Auf der Stelle",
 "Në vend dhe në distancë.": "Auf der Stelle und aus der Ferne.",
 "Në zhvillim": "In Entwicklung",
-"Nëse fëmija ka vonesë në të folur, zgjidhni grupin që i përshtatet më shumë, edhe nëse është më i ri se mosha e tij.": "Wenn Ihr Kind eine Sprachverzögerung hat, wählen Sie die Gruppe, die am besten passt, auch wenn sie jünger ist als sein Alter.",
-"Nëse fëmija ka vonesë në të folur, zgjidhni grupin që i përshtatet më shumë.": "Wenn Ihr Kind eine Sprachverzögerung hat, wählen Sie die Gruppe, die am besten passt.",
+"Zgjidhni grupin që i përshtatet më shumë asaj që fëmija bën tani, edhe nëse është për një moshë më të re.": "Wählen Sie die Gruppe, die am besten zu dem passt, was Ihr Kind jetzt kann, auch wenn sie für ein jüngeres Alter ist.",
+"Zgjidhni grupin që i përshtatet më shumë asaj që fëmija bën tani.": "Wählen Sie die Gruppe, die am besten zu dem passt, was Ihr Kind jetzt kann.",
 "Nëse keni një problem me app-in, mund ta lejoni administratorin të shohë të dhënat e {s} për {0} ditë. Pa këtë leje, ai sheh vetëm statistika pa emra.": "Wenn Sie ein Problem mit der App haben, können Sie dem Administrator erlauben, die Daten von {s} {0} Tage lang zu sehen. Ohne diese Erlaubnis sieht er nur anonyme Statistiken.",
 "Objektet dhe ushqimet": "Gegenstände und Essen",
 "Objektet janë mbi tavolinë.": "Die Gegenstände liegen auf dem Tisch.",
@@ -1841,7 +1846,12 @@ window.HPH_I18N.add('de', {
 "Mikrofoni dallon vetëm nëse fëmija nxori zë; nuk e kupton fjalën dhe nuk e regjistron zërin.": "Das Mikrofon erkennt nur, ob das Kind einen Laut gemacht hat; es versteht das Wort nicht und nimmt die Stimme nicht auf.",
 "Gabimet në pajisjet e përdoruesve (7 ditë)": "Fehler auf den Geräten der Nutzer (7 Tage)",
 "{0} gabime te {1} përdorues.": "{0} Fehler bei {1} Nutzern.",
-"Asnjë gabim. ✓": "Keine Fehler. ✓"
+"Asnjë gabim. ✓": "Keine Fehler. ✓",
+"Për t’i ushtruar dhe për t’i biseduar me logopedin": "Zum Üben und zum Besprechen mit der Logopädin",
+"Po i mëson tani": "Lernt gerade",
+"Disa aftësi janë shënuar «ende jo».": "Einige Fähigkeiten sind mit „noch nicht“ markiert.",
+"Mund ta ndani këtë pasqyrë me pediatrin, logopedin ose terapistin okupacional.": "Sie können diese Übersicht mit der Kinderärztin, der Logopädin oder der Ergotherapeutin teilen.",
+"Kjo është pasqyrë e asaj që prindi sheh në shtëpi. Nuk është vlerësim dhe as diagnozë. Çdo fëmijë zhvillohet me ritmin e vet.": "Dies ist eine Übersicht dessen, was die Eltern zu Hause beobachten. Es ist weder eine Beurteilung noch eine Diagnose. Jedes Kind entwickelt sich in seinem eigenen Tempo."
 });
 window.HPH_GL_MODULES = ["l-aktivitetet", "l-bashke", "l-funksioni", "l-imitimi", "l-imitimi-obj", "l-instruksionet", "l-kerkesat", "l-klasifiko", "l-konceptet2", "l-motorika-fine", "l-motorika-globale", "l-nuk-shkon", "l-pershkruaj", "l-pojo", "l-pyetjet", "l-rreth-meje", "l-thuaj", "l-tregimet", "l-trupi", "l-vemendja", "l-vendet", "l-vetekujdesi", "l-vizuale", "p-dhomat", "p-emocionet", "p-kategorite", "p-konceptet", "p-ngjyrat", "p-objektet", "p-profesionet", "p-veprimet"];
 window.HPH_I18N.add('g-en', {
@@ -5381,8 +5391,8 @@ window.HPH_I18N.add('g-en', {
 "Në këtë periudhë nuk ka lojëra të regjistruara.": "No games were recorded in this period.",
 "Në mbrëmje, tregoni bashkë tri gjëra që ndodhën gjatë ditës.": "In the evening, tell each other three things that happened during the day.",
 "Në zhvillim": "Developing",
-"Nëse fëmija ka vonesë në të folur, zgjidhni grupin që i përshtatet më shumë, edhe nëse është më i ri se mosha e tij.": "If your child has a speech delay, choose the group that fits best, even if it is younger than their age.",
-"Nëse fëmija ka vonesë në të folur, zgjidhni grupin që i përshtatet më shumë.": "If your child has a speech delay, choose the group that fits best.",
+"Zgjidhni grupin që i përshtatet më shumë asaj që fëmija bën tani, edhe nëse është për një moshë më të re.": "Choose the group that best fits what your child does now, even if it is for a younger age.",
+"Zgjidhni grupin që i përshtatet më shumë asaj që fëmija bën tani.": "Choose the group that best fits what your child does now.",
 "Nëse keni një problem me app-in, mund ta lejoni administratorin të shohë të dhënat e {s} për {0} ditë. Pa këtë leje, ai sheh vetëm statistika pa emra.": "If you have a problem with the app, you can allow the administrator to see {s}'s data for {0} days. Without this permission, they only see anonymous statistics.",
 "Orari i ditës u përdor": "Daily schedule used",
 "Orari u ruajt.": "Schedule saved.",
@@ -5793,7 +5803,12 @@ window.HPH_I18N.add('g-en', {
 "Mikrofoni dallon vetëm nëse fëmija nxori zë; nuk e kupton fjalën dhe nuk e regjistron zërin.": "The microphone only notices whether the child made a sound; it does not understand the word and does not record the voice.",
 "Gabimet në pajisjet e përdoruesve (7 ditë)": "Errors on users’ devices (7 days)",
 "{0} gabime te {1} përdorues.": "{0} errors for {1} users.",
-"Asnjë gabim. ✓": "No errors. ✓"
+"Asnjë gabim. ✓": "No errors. ✓",
+"Për t’i ushtruar dhe për t’i biseduar me logopedin": "To practise and to talk about with the speech therapist",
+"Po i mëson tani": "Learning now",
+"Disa aftësi janë shënuar «ende jo».": "Some skills are marked “not yet”.",
+"Mund ta ndani këtë pasqyrë me pediatrin, logopedin ose terapistin okupacional.": "You can share this overview with the paediatrician, speech therapist or occupational therapist.",
+"Kjo është pasqyrë e asaj që prindi sheh në shtëpi. Nuk është vlerësim dhe as diagnozë. Çdo fëmijë zhvillohet me ritmin e vet.": "This is an overview of what the parent sees at home. It is not an assessment or a diagnosis. Every child develops at their own pace."
 });
 window.HPH_I18N.add('g-de', {
 "A e tha fëmija \"akullorja\"? Pranohet edhe fjala e tij për këtë send.": "Hat das Kind „Eis\" gesagt? Auch sein eigenes Wort dafür zählt.",
@@ -9332,8 +9347,8 @@ window.HPH_I18N.add('g-de', {
 "Në këtë periudhë nuk ka lojëra të regjistruara.": "In diesem Zeitraum wurden keine Spiele aufgezeichnet.",
 "Në mbrëmje, tregoni bashkë tri gjëra që ndodhën gjatë ditës.": "Erzählen Sie sich abends gegenseitig drei Dinge, die am Tag passiert sind.",
 "Në zhvillim": "In Entwicklung",
-"Nëse fëmija ka vonesë në të folur, zgjidhni grupin që i përshtatet më shumë, edhe nëse është më i ri se mosha e tij.": "Wenn Ihr Kind eine Sprachverzögerung hat, wählen Sie die Gruppe, die am besten passt, auch wenn sie jünger ist als sein Alter.",
-"Nëse fëmija ka vonesë në të folur, zgjidhni grupin që i përshtatet më shumë.": "Wenn Ihr Kind eine Sprachverzögerung hat, wählen Sie die Gruppe, die am besten passt.",
+"Zgjidhni grupin që i përshtatet më shumë asaj që fëmija bën tani, edhe nëse është për një moshë më të re.": "Wählen Sie die Gruppe, die am besten zu dem passt, was Ihr Kind jetzt kann, auch wenn sie für ein jüngeres Alter ist.",
+"Zgjidhni grupin që i përshtatet më shumë asaj që fëmija bën tani.": "Wählen Sie die Gruppe, die am besten zu dem passt, was Ihr Kind jetzt kann.",
 "Nëse keni një problem me app-in, mund ta lejoni administratorin të shohë të dhënat e {s} për {0} ditë. Pa këtë leje, ai sheh vetëm statistika pa emra.": "Wenn Sie ein Problem mit der App haben, können Sie dem Administrator erlauben, die Daten von {s} {0} Tage lang zu sehen. Ohne diese Erlaubnis sieht er nur anonyme Statistiken.",
 "Orari i ditës u përdor": "Tagesplan genutzt",
 "Orari u ruajt.": "Tagesplan gespeichert.",
@@ -9744,5 +9759,10 @@ window.HPH_I18N.add('g-de', {
 "Mikrofoni dallon vetëm nëse fëmija nxori zë; nuk e kupton fjalën dhe nuk e regjistron zërin.": "Das Mikrofon erkennt nur, ob das Kind einen Laut gemacht hat; es versteht das Wort nicht und nimmt die Stimme nicht auf.",
 "Gabimet në pajisjet e përdoruesve (7 ditë)": "Fehler auf den Geräten der Nutzer (7 Tage)",
 "{0} gabime te {1} përdorues.": "{0} Fehler bei {1} Nutzern.",
-"Asnjë gabim. ✓": "Keine Fehler. ✓"
+"Asnjë gabim. ✓": "Keine Fehler. ✓",
+"Për t’i ushtruar dhe për t’i biseduar me logopedin": "Zum Üben und zum Besprechen mit der Logopädin",
+"Po i mëson tani": "Lernt gerade",
+"Disa aftësi janë shënuar «ende jo».": "Einige Fähigkeiten sind mit „noch nicht“ markiert.",
+"Mund ta ndani këtë pasqyrë me pediatrin, logopedin ose terapistin okupacional.": "Sie können diese Übersicht mit der Kinderärztin, der Logopädin oder der Ergotherapeutin teilen.",
+"Kjo është pasqyrë e asaj që prindi sheh në shtëpi. Nuk është vlerësim dhe as diagnozë. Çdo fëmijë zhvillohet me ritmin e vet.": "Dies ist eine Übersicht dessen, was die Eltern zu Hause beobachten. Es ist weder eine Beurteilung noch eine Diagnose. Jedes Kind entwickelt sich in seinem eigenen Tempo."
 });

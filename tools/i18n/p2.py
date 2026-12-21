@@ -208,5 +208,5 @@ T = {
 'Në vend': ('On the spot', 'Auf der Stelle'),
 'Në vend dhe në distancë.': ('On the spot and at a distance.', 'Auf der Stelle und aus der Ferne.'),
 'Në zhvillim': ('Developing', 'In Entwicklung'),
-'Nëse fëmija ka vonesë në të folur, zgjidhni grupin që i përshtatet më shumë, edhe nëse është më i ri se mosha e tij.': ('If your child has a speech delay, choose the group that fits best, even if it is younger than their age.', 'Wenn Ihr Kind eine Sprachverzögerung hat, wählen Sie die Gruppe, die am besten passt, auch wenn sie jünger ist als sein Alter.'),
+'Zgjidhni grupin që i përshtatet më shumë asaj që fëmija bën tani, edhe nëse është për një moshë më të re.': ('Choose the group that best fits what your child does now, even if it is for a younger age.', 'Wählen Sie die Gruppe, die am besten zu dem passt, was Ihr Kind jetzt kann, auch wenn sie für ein jüngeres Alter ist.'),
 }

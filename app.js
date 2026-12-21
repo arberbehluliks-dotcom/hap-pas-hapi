@@ -440,7 +440,7 @@ function vDemo() {
   if (!S.demo || !S.demo.band) {
     return `${top}<div class="content stack"><p class="muted">Sa vjeç është fëmija? Lojërat dhe kontrolli përshtaten sipas moshës.</p>
       ${D.BANDS.map((b) => `<button class="card demo-band" data-a="demoBand" data-v="${b.id}"><b>${esc(b.n)}</b><span class="muted small">${esc(b.note)}</span></button>`).join('')}
-      <p class="muted small">Nëse fëmija ka vonesë në të folur, zgjidhni grupin që i përshtatet më shumë.</p></div>`;
+      <p class="muted small">Zgjidhni grupin që i përshtatet më shumë asaj që fëmija bën tani.</p></div>`;
   }
   if (!S.games.length) return `${top}<div class="content"><p class="muted">Po hapet…</p></div>`;
   const b = bandInfo(S.demo.band); const n = demoTestItems(S.demo.band, true).length;
@@ -486,7 +486,7 @@ function vChildForm(c) {
         <label class="f">Emri i fëmijës<input type="text" name="name" value="${esc(c?.name)}" required ${first ? 'autofocus' : ''}></label>
         <label class="f">Data e lindjes<input type="date" name="birth" value="${esc(c?.birth_date)}" max="${ymd()}"></label>
         <label class="f">Lojërat për moshën<select name="track"><option value="">Sipas datës së lindjes</option>${D.BANDS.map((b) => `<option value="${b.id}" ${c?.track === b.id ? 'selected' : ''}>${esc(b.n)}</option>`).join('')}</select></label>
-        <p class="muted small">Nëse fëmija ka vonesë në të folur, zgjidhni grupin që i përshtatet më shumë, edhe nëse është më i ri se mosha e tij.</p>
+        <p class="muted small">Zgjidhni grupin që i përshtatet më shumë asaj që fëmija bën tani, edhe nëse është për një moshë më të re.</p>
       </div>
       <div class="card stack"><h2>Si komunikon?</h2>${chips('comm', COMM, c?.communication || [])}</div>
       <div class="card stack"><h2>Çfarë i pëlqen?</h2>${chips('likes', LIKES, c?.likes || [])}</div>
@@ -708,12 +708,12 @@ function vPyetesoriR() {
     <h1>Pyetësori i prindit</h1><p class="muted">${esc(S.child.name)} · ${esc(ageText(S.child.birth_date) || bandInfo(q.band).n)} · ${dmy(q.created_at)} · grupi ${esc(bandInfo(q.band).n)}</p>
     ${sum.map((x) => `<div class="card stack"><h2>${esc(x.n)}</h2>
       <div class="qsum"><span class="q-po">${x.cnt.po} vetë</span><span class="q-ndihme">${x.cnt.ndihme} me ndihmë</span><span class="q-jo">${x.cnt.jo} ende jo</span>${x.cnt.dij ? `<span class="q-dij">${x.cnt.dij} nuk e di</span>` : ''}</div>
-      ${x.younger.length ? `<p><b>Për t\u2019i përmendur te specialisti</b> <span class="muted small">(zakonisht i bëjnë edhe fëmijët më të vegjël)</span></p><ul>${x.younger.map((r) => `<li>${esc(r.t)} – <b>${r.a === 'jo' ? 'ende jo' : 'me ndihmë'}</b></li>`).join('')}</ul>` : ''}
-      ${x.now.length ? `<p><b>Në zhvillim për këtë moshë</b></p><ul>${x.now.map((r) => `<li>${esc(r.t)} – ${r.a === 'jo' ? 'ende jo' : 'me ndihmë'}</li>`).join('')}</ul>` : ''}
+      ${x.younger.length ? `<p><b>Për t\u2019i ushtruar dhe për t\u2019i biseduar me logopedin</b></p><ul>${x.younger.map((r) => `<li>${esc(r.t)} – <b>${r.a === 'jo' ? 'ende jo' : 'me ndihmë'}</b></li>`).join('')}</ul>` : ''}
+      ${x.now.length ? `<p><b>Po i mëson tani</b></p><ul>${x.now.map((r) => `<li>${esc(r.t)} – ${r.a === 'jo' ? 'ende jo' : 'me ndihmë'}</li>`).join('')}</ul>` : ''}
       ${!x.younger.length && !x.now.length ? '<p class="muted">Të gjitha të shënuara si «po, vetë» ose «nuk e di».</p>' : ''}</div>`).join('')}
     ${q.notes ? `<div class="card stack"><h2>Shënimet e prindit</h2><p style="white-space:pre-wrap">${esc(q.notes)}</p></div>` : ''}
-    <div class="card stack small"><p>${flag ? '<b>Disa aftësi që zakonisht shfaqen më herët janë shënuar «ende jo».</b> Kjo nuk do të thotë diagnozë. Ia vlen t\u2019i bisedoni me pediatrin, logopedin ose terapistin okupacional.' : 'Ky pyetësor jep vetëm një pamje të përafërt.'}</p>
-      <p class="muted">Moshat janë të përafërta dhe çdo fëmijë zhvillohet me ritmin e vet. Pyetësori nuk është vlerësim i standardizuar.</p></div></div>`;
+    <div class="card stack small"><p>${flag ? '<b>Disa aftësi janë shënuar «ende jo».</b> Mund ta ndani këtë pasqyrë me pediatrin, logopedin ose terapistin okupacional.' : 'Ky pyetësor jep vetëm një pamje të përafërt.'}</p>
+      <p class="muted">Kjo është pasqyrë e asaj që prindi sheh në shtëpi. Nuk është vlerësim dhe as diagnozë. Çdo fëmijë zhvillohet me ritmin e vet.</p></div></div>`;
 }
 
 /* ---------- raporti për logopedin ---------- */
@@ -1133,7 +1133,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v25';
+const APP_VER = 'hph-v26';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);

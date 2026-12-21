@@ -31,4 +31,9 @@ T = {
 'Gabimet në pajisjet e përdoruesve (7 ditë)': ('Errors on users’ devices (7 days)', 'Fehler auf den Geräten der Nutzer (7 Tage)'),
 '{0} gabime te {1} përdorues.': ('{0} errors for {1} users.', '{0} Fehler bei {1} Nutzern.'),
 'Asnjë gabim. ✓': ('No errors. ✓', 'Keine Fehler. ✓'),
+'Për t’i ushtruar dhe për t’i biseduar me logopedin': ('To practise and to talk about with the speech therapist', 'Zum Üben und zum Besprechen mit der Logopädin'),
+'Po i mëson tani': ('Learning now', 'Lernt gerade'),
+'Disa aftësi janë shënuar «ende jo».': ('Some skills are marked “not yet”.', 'Einige Fähigkeiten sind mit „noch nicht“ markiert.'),
+'Mund ta ndani këtë pasqyrë me pediatrin, logopedin ose terapistin okupacional.': ('You can share this overview with the paediatrician, speech therapist or occupational therapist.', 'Sie können diese Übersicht mit der Kinderärztin, der Logopädin oder der Ergotherapeutin teilen.'),
+'Kjo është pasqyrë e asaj që prindi sheh në shtëpi. Nuk është vlerësim dhe as diagnozë. Çdo fëmijë zhvillohet me ritmin e vet.': ('This is an overview of what the parent sees at home. It is not an assessment or a diagnosis. Every child develops at their own pace.', 'Dies ist eine Übersicht dessen, was die Eltern zu Hause beobachten. Es ist weder eine Beurteilung noch eine Diagnose. Jedes Kind entwickelt sich in seinem eigenen Tempo.'),
 }
