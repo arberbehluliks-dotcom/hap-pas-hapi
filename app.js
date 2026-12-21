@@ -528,6 +528,12 @@ function shortGame() {
   // lojën më pak të luajtur, pastaj atë me përqindjen më të ulët
   return list.sort((a, b) => (Number(spBy[a.id]?.total_trials) || 0) - (Number(spBy[b.id]?.total_trials) || 0) || (Number(spBy[a.id]?.recent_pct) || 0) - (Number(spBy[b.id]?.recent_pct) || 0))[0];
 }
+function coachCard() {
+  const day = Math.floor((Date.now() - new Date(new Date().getFullYear(), 0, 0)) / 864e5);
+  const n = ((S.coachN ?? day) % D.COACH.length + D.COACH.length) % D.COACH.length; const c = D.COACH[n];
+  return `<div class="card coach"><span class="coachic">${icon(c.i)}</span><div class="spacer"><span class="small muted" style="font-weight:900">KËSHILLA E DITËS · ${n + 1}/${D.COACH.length}</span><h2 style="margin:2px 0 4px">${esc(c.t)}</h2><p class="small" style="margin:0">${esc(c.d)}</p>
+    <button class="linkbtn" style="margin-top:6px" data-a="coachNext" data-v="${n + 1}">Këshilla tjetër ${icon('next')}</button></div></div>`;
+}
 function tSot() {
   const done = S.sched.filter((x) => S.schedDone.includes(x.id)).length, now = nowItem(), nx = nextAfter(now);
   const g = shortGame(); const today = ymd();
@@ -542,6 +548,7 @@ function tSot() {
     ${g ? `<div class="card stack"><h2>Një lojë e shkurtër</h2><p class="muted small">${esc(g.name)} · 5 pyetje · rreth 3 minuta. E zgjedhim sipas asaj që fëmija ka luajtur më pak.</p>
       <button class="btn btn-s" data-a="shortGame" data-v="${g.id}">${icon('cards')} Luaj një lojë të shkurtër</button></div>` : ''}
     ${S.tasks.length ? `<div class="card stack"><h2>Detyrat e sotme</h2>${tasks}</div>` : ''}
+    ${coachCard()}
     <button class="btn btn-g" data-a="tab" data-v="ecuria">${icon('chart')} Ecuria dhe raportet</button>`;
 }
 const SCHED_ICONS = [['sun', 'Mëngjes / dielli'], ['eat', 'Ushqim'], ['brush', 'Dhëmbët'], ['hands', 'Larja e duarve'], ['toilet', 'Tualeti'], ['shirt', 'Veshja'], ['shoe', 'Këpucët'], ['home', 'Shtëpia'], ['car', 'Rruga / makina'], ['book', 'Libri'], ['ball', 'Loja me top'], ['beads', 'Rruazat'], ['blocks', 'Lodrat'], ['run', 'Ushtrime'], ['music', 'Muzika'], ['cards', 'Lojëra'], ['talkBoard', 'Terapia'], ['bed', 'Shtrati'], ['sleep', 'Gjumi'], ['moon', 'Mbrëmja']];
@@ -924,9 +931,14 @@ function vKid() {
       + (artic.length ? `<h2 class="kidh">Artikulimi</h2><p class="muted small">Tingujt ushtrohen sipas nevojës, jo sipas moshës.</p><div class="grid2">${artic.map((g) => `<button class="tile" style="background:${D.DOMAIN_STYLE.artikulimi.t};height:150px;font-size:18px;padding:8px" data-a="play" data-v="${g.id}"><span class="circ" style="color:${D.DOMAIN_STYLE.artikulimi.c};width:64px;height:64px;font-size:40px">${icon(D.DOMAIN_STYLE.artikulimi.i)}</span>${esc(g.name)}</button>`).join('')}</div>` : '');
   }
   if (k.screen === 'aac') {
+    const ci = Math.min(Number(S.aacCat) || 0, D.AAC_CATS.length - 1); const cat = D.AAC_CATS[ci];
+    const card = (x, v) => `<button class="aac-${x.k || 'n'}" data-a="aac" data-v="${v}">${icon(x.i)}<span>${esc(x.t)}</span></button>`;
     return kidTop('Fol me figura') + `<div class="stack"><div class="strip" aria-live="polite">${S.aac.map((w) => `<span>${esc(w)}</span>`).join(' ') || '<span class="muted small">Prek figurat</span>'}</div>
       <div class="row"><button class="btn btn-p" style="flex:2" data-a="aacSay">${icon('speaker')} Fol</button><button class="btn btn-g" style="flex:1" data-a="aacClear">Fshi</button></div>
-      <div class="aac">${D.AAC.map((x, n) => `<button data-a="aac" data-v="${n}">${icon(x.i)}${esc(x.t)}</button>`).join('')}</div></div>`;
+      <div class="aac core">${D.AAC.map((x, n) => card(x, 'c' + n)).join('')}</div>
+      <div class="aactabs" role="tablist">${D.AAC_CATS.map((c, n) => `<button role="tab" aria-selected="${n === ci}" class="${n === ci ? 'on' : ''}" data-a="aacCat" data-v="${n}">${icon(c.i)}<span>${esc(c.n)}</span></button>`).join('')}</div>
+      <div class="aac">${cat.items.map((x, n) => card(x, `k${ci}-${n}`)).join('')}</div>
+      <p class="muted small" style="text-align:center">Fjalët lart janë gjithmonë në të njëjtin vend, që fëmija t’i gjejë pa kërkuar.</p></div>`;
   }
   if (k.screen === 'shperblime') {
     const full = S.tokens >= 5, rewards = (S.child.motivators && S.child.motivators.length ? S.child.motivators : ['Lodër', 'Muzikë', 'Pushim']);
@@ -1133,7 +1145,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v26';
+const APP_VER = 'hph-v27';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1558,8 +1570,10 @@ const A = {
     try { for (const k of [...VOICE.vids]) await VOICE.delVid(k); toast('Videot u fshinë.'); } catch (e) { toast(errText(e)); } render();
   },
   score(v) { const g = S.game; if (!g || g.lock) return; VOICE.stopListen(); if (g.vrec) return; const p = Number(v); record(p < 3, p); g.fb = g.mode === 'test' ? 'n' : (p === 0 ? 'ok' : ''); if (p === 0 && g.mode !== 'test') fx('ok'); nextItem(500); },
-  aac(v) { const x = D.AAC[Number(v)]; S.aac = [...S.aac, x.t].slice(-6); render(); if (!speak(x.t)) fx('tap'); },
-  async aacSay() { if (!S.aac.length) return; if (!speak(S.aac[0])) { toast('Ende pa zë. Prindi mund ta regjistrojë te Profili → Zëri në lojëra.'); return; } for (const w of S.aac) { await VOICE.say(w); await new Promise((r) => setTimeout(r, 150)); } },
+  aac(v) { const m = /^k(\d+)-(\d+)$/.exec(v); const x = m ? D.AAC_CATS[Number(m[1])].items[Number(m[2])] : D.AAC[Number(String(v).replace('c', ''))]; if (!x) return; S.aac = [...S.aac, x.t].slice(-6); render(); if (!speak(x.t)) fx('tap'); },
+  coachNext(v) { S.coachN = Number(v) || 0; render(); },
+  aacCat(v) { S.aacCat = Number(v) || 0; render(); },
+  async aacSay() { if (!S.aac.length) return; if ((S.child && S.child.sound_on === false) || !VOICE.hasVoice()) { toast('Ende pa zë. Prindi mund ta regjistrojë te Profili → Zëri në lojëra.'); return; } for (const w of S.aac) { await VOICE.say(GT(w)); await new Promise((r) => setTimeout(r, 150)); } },
   aacClear() { S.aac = []; render(); },
   async reward(v) {
     S.kid.picked = v; render();

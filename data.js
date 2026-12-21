@@ -177,10 +177,32 @@
     veshja: { title: 'Veshja', i: 'shirt', steps: [['Vish maicën', 'shirt'], ['Vish çorapet', 'sock'], ['Vish pantallonat', 'pants'], ['Mbath këpucët', 'shoe'], ['Vish xhaketën', 'jacket']] }
   };
 
+  // Tabela e komunikimit: fjalët bazë janë gjithmonë në të njëjtin vend (që fëmija t'i gjejë pa kërkuar),
+  // pastaj grupet sipas temës. Ngjyrat ndjekin rregullën e zakonshme: veprime jeshile, njerëz të verdhë, ndjenja vjollcë.
   const AAC = [
-    { t: 'Dua', i: 'want' }, { t: 'Ujë', i: 'cup' }, { t: 'Ha', i: 'eat' }, { t: 'Lodër', i: 'ball' },
-    { t: 'Ndihmë', i: 'help' }, { t: 'Mbaro', i: 'stop' }, { t: 'Po', i: 'yes' }, { t: 'Jo', i: 'no' },
-    { t: 'Tualet', i: 'toilet' }, { t: 'Gjumë', i: 'sleep' }, { t: 'Muzikë', i: 'music' }, { t: 'Shtëpi', i: 'home' }
+    { t: 'Dua', i: 'want', k: 'v' }, { t: 'Më shumë', i: 'plus', k: 'v' }, { t: 'Mbaro', i: 'stop', k: 'v' },
+    { t: 'Ndihmë', i: 'help', k: 'v' }, { t: 'Po', i: 'yes', k: 's' }, { t: 'Jo', i: 'no', k: 's' }
+  ];
+  const AAC_CATS = [
+    { n: 'Ushqimi', i: 'eat', items: [{ t: 'Ha', i: 'eat', k: 'v' }, { t: 'Pi', i: 'cupFull', k: 'v' }, { t: 'Ujë', i: 'cup' }, { t: 'Bukë', i: 'bread' }, { t: 'Mollë', i: 'apple' }, { t: 'Banane', i: 'banana' }, { t: 'Portokall', i: 'orange' }, { t: 'Akullore', i: 'icecream' }, { t: 'Lugë', i: 'spoon' }] },
+    { n: 'Loja', i: 'ball', items: [{ t: 'Luaj', i: 'blocks', k: 'v' }, { t: 'Top', i: 'ball' }, { t: 'Kube', i: 'blocks' }, { t: 'Libër', i: 'book' }, { t: 'Makinë', i: 'car' }, { t: 'Muzikë', i: 'music' }, { t: 'Rruaza', i: 'beads' }, { t: 'Vizato', i: 'trace', k: 'v' }, { t: 'Përsëri', i: 'next', k: 'v' }] },
+    { n: 'Ndjenjat', i: 'happy', items: [{ t: 'I gëzuar', i: 'happy', k: 'f' }, { t: 'I mërzitur', i: 'sad', k: 'f' }, { t: 'I zemëruar', i: 'angry', k: 'f' }, { t: 'I habitur', i: 'surprised', k: 'f' }, { t: 'I lodhur', i: 'sleep', k: 'f' }, { t: 'Më dhemb', i: 'hand', k: 'f' }] },
+    { n: 'Njerëzit', i: 'user', items: [{ t: 'Unë', i: 'point', k: 'p' }, { t: 'Ti', i: 'handUp', k: 'p' }, { t: 'Mami', i: 'user', k: 'p' }, { t: 'Babi', i: 'user', k: 'p' }, { t: 'Përqafim', i: 'hands', k: 'v' }, { t: 'Përshëndetje', i: 'wave', k: 's' }] },
+    { n: 'Vendet', i: 'home', items: [{ t: 'Shtëpi', i: 'home' }, { t: 'Jashtë', i: 'sun' }, { t: 'Tualet', i: 'toilet' }, { t: 'Gjumë', i: 'bed', k: 'v' }, { t: 'Banjë', i: 'drop' }, { t: 'Shko', i: 'run', k: 'v' }] }
+  ];
+
+  // Këshilla të shkurtra për prindin: mënyra të përditshme për ta nxitur të folurit (një në ditë)
+  const COACH = [
+    { i: 'eye', t: 'Shiko, prit, dëgjo', d: 'Uluni në lartësinë e fëmijës, shikojeni çka i intereson dhe prisni 5 sekonda para se të flisni ju.' },
+    { i: 'talk', t: 'Thuaje fjalën ju', d: 'Mos kërkoni «thuaj top». Thuajeni ju «top» qartë, 2–3 herë, kur fëmija e mban topin.' },
+    { i: 'plus', t: 'Shto një fjalë', d: 'Kur fëmija thotë «top», ju thoni «top i madh» ose «hedh topin». Një fjalë më shumë se ai.' },
+    { i: 'groups', t: 'Jepni dy zgjedhje', d: '«Ujë apo qumësht?» Tregoni të dyja. Fëmija ka arsye të flasë ose të tregojë me gisht.' },
+    { i: 'story', t: 'Tregoni çka bëni', d: 'Gjatë larjes, ngrënies ose veshjes, thoni me fjalë të shkurtra çka po bëni ju dhe çka po bën fëmija.' },
+    { i: 'ball', t: 'Ndiqeni lojën e tij', d: 'Luani me atë që zgjedh fëmija. Fjalët mësohen më lehtë kur fëmija është vetë i interesuar.' },
+    { i: 'help', t: 'Më pak pyetje', d: 'Në vend të «Çka është kjo?», thoni «Oh, një mace!». Komentet e lehtësojnë, pyetjet shpesh e ndalin.' },
+    { i: 'star', t: 'Lavdëroni përpjekjen', d: 'Edhe një tingull ose një gjest është hap. Përgjigjuni menjëherë dhe me gëzim, pa e korrigjuar.' },
+    { i: 'mirror', t: 'Fytyrë me fytyrë', d: 'Kur flisni, mbajeni fytyrën pranë fytyrës së fëmijës. Ai e sheh gojën dhe e imiton më lehtë.' },
+    { i: 'memory', t: 'Përsëritja ndihmon', d: 'Të njëjtat lojëra, libra dhe këngë çdo ditë. Fëmija e di çka vjen dhe provon ta thotë vetë.' }
   ];
 
   const DEFAULT_SCHEDULE = [
@@ -282,5 +304,5 @@
     'America/Toronto': 'Kanada', 'America/Vancouver': 'Kanada', 'America/Montreal': 'Kanada', 'America/Edmonton': 'Kanada', 'America/Winnipeg': 'Kanada', 'America/Halifax': 'Kanada',
     'Australia/Sydney': 'Australi', 'Australia/Melbourne': 'Australi', 'Australia/Perth': 'Australi', 'Australia/Brisbane': 'Australi', 'Asia/Dubai': 'Emiratet e Bashkuara Arabe', 'Asia/Qatar': 'Katar'
   };
-  window.HPH_DATA = { SEATS, TZ, RAJONET, VENDET, I, OBJ, BODY, FEEL, ACTIONS, OBJ_ACTIONS, ANIMALS, STEMS, PAIRS, SEQS, AAC, DEFAULT_SCHEDULE, DOMAIN_STYLE, PRACTICE_TIP, CONSENT, SYLL, RHYMES, FIRST, WORD_LISTS, OPPOSITE };
+  window.HPH_DATA = { SEATS, TZ, RAJONET, VENDET, I, OBJ, BODY, FEEL, ACTIONS, OBJ_ACTIONS, ANIMALS, STEMS, PAIRS, SEQS, AAC, AAC_CATS, COACH, DEFAULT_SCHEDULE, DOMAIN_STYLE, PRACTICE_TIP, CONSENT, SYLL, RHYMES, FIRST, WORD_LISTS, OPPOSITE };
 })();

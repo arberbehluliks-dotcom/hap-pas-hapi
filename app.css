@@ -365,3 +365,21 @@ form:has(select[name=per] option[value=x]:checked) .logodates{display:flex}
 .ear.ok .ic{color:#E0A020}
 @keyframes earpop{0%{transform:scale(.9)}60%{transform:scale(1.06)}100%{transform:scale(1)}}
 @media (prefers-reduced-motion:reduce){.ear.ok{animation:none}}
+
+/* tabela e komunikimit: ngjyrat sipas llojit të fjalës */
+.aac.core button{aspect-ratio:auto;min-height:96px}
+.aac .aac-v{background:#E5F4EA}.aac .aac-v .ic{color:#2E7D4F}
+.aac .aac-p{background:#FFF4D6}.aac .aac-p .ic{color:#9A5B00}
+.aac .aac-f{background:#F1E8F7}.aac .aac-f .ic{color:#7A4A9C}
+.aac .aac-s{background:#FDECEA}.aac .aac-s .ic{color:#B4443C}
+.aac button span{line-height:1.1;text-align:center}
+.aactabs{display:flex;gap:8px;overflow-x:auto;padding:2px 0 4px;-webkit-overflow-scrolling:touch}
+.aactabs button{flex:0 0 auto;display:flex;align-items:center;gap:6px;border:2px solid var(--line,#E4DED3);background:#fff;border-radius:999px;padding:8px 14px;font-weight:800;font-size:16px;font-family:inherit;color:var(--ink)}
+.aactabs button .ic{width:22px;height:22px;font-size:22px;color:var(--teal)}
+.aactabs button.on{background:var(--teal);border-color:var(--teal);color:#fff}
+.aactabs button.on .ic{color:#fff}
+
+.coach{display:flex;gap:14px;align-items:flex-start;background:#FFF7E0;border:2px solid #F3D88A}
+.coachic{flex:0 0 auto;width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--sun-d,#9A5B00)}
+.coachic .ic{width:32px;height:32px;font-size:32px}
+.coach .linkbtn .ic{width:16px;height:16px;vertical-align:-3px}
