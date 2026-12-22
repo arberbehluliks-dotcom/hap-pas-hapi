@@ -81,7 +81,7 @@
     { t: 'Era doli në oborr. Filloi të binte shi. Ajo u kthye në shtëpi dhe mori ombrellën.', q: 'Çfarë mori Era?', o: [['ombrelle', 'umbrella', 'Ombrellën'], ['top', 'ball', 'Topin'], ['kapele', 'cap', 'Kapelën']], a: 'ombrelle' },
     { t: 'Arbi ishte i uritur. Mami i dha një banane. Arbi e hëngri dhe u gëzua.', q: 'Çfarë hëngri Arbi?', o: [['banane', 'banana', 'Bananen'], ['molle', 'apple', 'Mollën'], ['buke', 'bread', 'Bukën']], a: 'banane' },
     { t: 'Lira humbi topin. E kërkoi në kuzhinë, pastaj nën shtrat. Topi ishte nën shtrat.', q: 'Ku ishte topi?', o: [['shtrat', 'bed', 'Nën shtrat'], ['karrige', 'chair', 'Nën karrige'], ['kuti', 'box', 'Në kuti']], a: 'shtrat' },
-    { t: 'Sot dielli ishte shumë i fortë. Bleri vuri syzet e diellit dhe kapelën.', q: 'Si ishte moti sot?', o: [['sun', 'sun', 'Me diell'], ['rain', 'rain', 'Me shi']], a: 'sun' },
+    { t: 'Sot dielli ishte shumë i fortë. Bleri vuri syzet e diellit dhe kapelën.', q: 'Si ishte moti sot?', o: [['sun', 'sun', 'Me diell'], ['rain', 'rain', 'Me shi'], ['snow', 'snow', 'Me borë']], a: 'sun' },
     { t: 'Dea po vraponte në park. Ajo ra dhe e vrau gjurin. Dea filloi të qante.', q: 'Si u ndie Dea?', o: [['sad', 'sad', 'E mërzitur'], ['happy', 'happy', 'E lumtur'], ['surprised', 'surprised', 'E habitur']], a: 'sad' },
     { t: 'Gzimi vuri çorapet, pastaj këpucët. Në fund vuri kapelën dhe doli jashtë.', q: 'Çfarë vuri Gzimi në fund?', o: [['kapele', 'cap', 'Kapelën'], ['corape', 'sock', 'Çorapet'], ['kepuce', 'shoe', 'Këpucët']], a: 'kapele' }
   ];

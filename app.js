@@ -968,23 +968,23 @@ function celebrate(text, back) {
 /* ---------- lojërat ---------- */
 const levelOf = (gid) => { const p = S.sp.find((x) => x.game_id === gid); const v = p ? Number(p.recent_pct) : null; return v == null || v < 50 ? 1 : v < 80 ? 2 : 3; };
 const O = (o) => ({ key: o.id || o.key, i: o.i, label: o.n || o.label });
+const ND = (lvl) => Math.max(2, lvl); // gjithmonë të paktën 3 zgjedhje: e sakta dhe dy të tjera
 const pickItem = (game, dom, prompt, opts, ans, extra = {}) => ({ type: 'pick', game, dom, prompt, opts: extra.noShuffle ? opts : shuffle(opts), ans, ...extra });
 const parentItem = (game, dom, prompt, i, hint) => ({ type: 'parent', game, dom, prompt, i, hint });
 const GEN = {
-  'me-trego': (lvl, n = 6) => pickN(D.OBJ, n).map((t) => pickItem('me-trego', 'kuptimi', `Më trego ${t.acc}`, [O(t), ...pickN(D.OBJ, lvl, [t]).map(O)], t.id)),
-  'pjeset-trupit': (lvl, n = 6) => Array.from({ length: n }, () => { const t = pickN(D.BODY, 1)[0]; return pickItem('pjeset-trupit', 'kuptimi', `Më trego ${t.acc}`, [O(t), ...pickN(D.BODY, lvl, [t]).map(O)], t.id); }),
+  'me-trego': (lvl, n = 6) => pickN(D.OBJ, n).map((t) => pickItem('me-trego', 'kuptimi', `Më trego ${t.acc}`, [O(t), ...pickN(D.OBJ, ND(lvl), [t]).map(O)], t.id)),
+  'pjeset-trupit': (lvl, n = 6) => Array.from({ length: n }, () => { const t = pickN(D.BODY, 1)[0]; return pickItem('pjeset-trupit', 'kuptimi', `Më trego ${t.acc}`, [O(t), ...pickN(D.BODY, ND(lvl), [t]).map(O)], t.id); }),
   'madh-vogel': (lvl, n = 6) => Array.from({ length: n }, (_, k) => {
     const v = k % 3, flip = Math.random() < 0.5;
-    if (v === 0) return pickItem('madh-vogel', 'konceptet', flip ? 'Cili top është i madh?' : 'Cili top është i vogël?', [{ key: 'big', i: 'ball', label: 'Top i madh' }, { key: 'small', i: 'ball', label: 'Top i vogël', sm: true }], flip ? 'big' : 'small');
-    if (v === 1) return pickItem('madh-vogel', 'konceptet', flip ? 'Ku është topi brenda kutisë?' : 'Ku është topi jashtë kutisë?', [{ key: 'in', i: 'boxIn', label: 'Brenda' }, { key: 'out', i: 'boxOut', label: 'Jashtë' }], flip ? 'in' : 'out');
-    return pickItem('madh-vogel', 'konceptet', flip ? 'Cila gotë është plot?' : 'Cila gotë është bosh?', [{ key: 'full', i: 'cupFull', label: 'Plot' }, { key: 'empty', i: 'cup', label: 'Bosh' }], flip ? 'full' : 'empty');
+    if (v === 0) return pickItem('madh-vogel', 'konceptet', flip ? 'Cili top është i madh?' : 'Cili top është i vogël?', [{ key: 'big', i: 'ball', label: 'Top i madh' }, { key: 'mid', i: 'ball', label: 'Top i mesëm', md: true }, { key: 'small', i: 'ball', label: 'Top i vogël', sm: true }], flip ? 'big' : 'small');
+    if (v === 1) return pickItem('madh-vogel', 'konceptet', flip ? 'Ku është topi brenda kutisë?' : 'Ku është topi jashtë kutisë?', [{ key: 'in', i: 'boxIn', label: 'Brenda' }, { key: 'out', i: 'boxOut', label: 'Jashtë' }, { key: 'on', i: 'boxOn', label: 'Mbi kuti' }], flip ? 'in' : 'out');
+    return pickItem('madh-vogel', 'konceptet', flip ? 'Cila gotë është plot?' : 'Cila gotë është bosh?', [{ key: 'full', i: 'cupFull', label: 'Plot' }, { key: 'half', i: 'cupHalf', label: 'Gjysmë' }, { key: 'empty', i: 'cupEmpty', label: 'Bosh' }], flip ? 'full' : 'empty');
   }),
   'pak-shume': (lvl, n = 6) => Array.from({ length: n }, () => {
-    const a = 1 + Math.floor(Math.random() * 5); let b = a; while (b === a) b = 1 + Math.floor(Math.random() * 5);
-    const more = Math.random() < 0.5;
-    return pickItem('pak-shume', 'konceptet', more ? 'Ku ka më shumë mollë?' : 'Ku ka më pak mollë?', [{ key: 'a', count: a, label: `${a} mollë` }, { key: 'b', count: b, label: `${b} mollë` }], (more ? a > b : a < b) ? 'a' : 'b');
+    const c = pickN([1, 2, 3, 4, 5, 6], 3); const more = Math.random() < 0.5; const best = more ? Math.max(...c) : Math.min(...c);
+    return pickItem('pak-shume', 'konceptet', more ? 'Ku ka më shumë mollë?' : 'Ku ka më pak mollë?', c.map((x) => ({ key: 'c' + x, count: x, label: `${x} mollë` })), 'c' + best);
   }),
-  'loja-motit': (lvl, n = 6) => pickN(D.OBJ.filter((o) => o.weather), n).map((t) => pickItem('loja-motit', 'kategorite', `${t.n}: kur e përdorim?`, [{ key: 'sun', i: 'sun', label: 'Me diell' }, { key: 'rain', i: 'rain', label: 'Me shi' }], t.weather, { show: { i: t.i, label: t.n } })),
+  'loja-motit': (lvl, n = 6) => pickN(D.OBJ.filter((o) => o.weather), n).map((t) => pickItem('loja-motit', 'kategorite', `${t.n}: kur e përdorim?`, [{ key: 'sun', i: 'sun', label: 'Me diell' }, { key: 'rain', i: 'rain', label: 'Me shi' }, { key: 'snow', i: 'snow', label: 'Me borë' }], t.weather, { show: { i: t.i, label: t.n } })),
   'cka-nuk-shkon': (lvl, n = 5) => Array.from({ length: n }, () => {
     const cats = ['ushqim', 'veshje', 'lodra']; const c = pickN(cats, 1)[0];
     const same = pickN(D.OBJ.filter((o) => o.cat === c), 3); const odd = pickN(D.OBJ.filter((o) => o.cat !== c && o.cat !== 'shtepia'), 1)[0];
@@ -994,7 +994,7 @@ const GEN = {
     const s = D.SEQS[id]; const k = lvl >= 2 ? 4 : 3; const steps = s.steps.slice(0, k).map(([t, i], j) => ({ key: 'k' + j, i, label: t }));
     return { type: 'order', game: 'radhit-hapat', dom: 'kategorite', prompt: `${s.title}: çka bëjmë së pari?`, steps, opts: shuffle(steps), chosen: [] };
   }),
-  'si-ndihet': (lvl, n = 6) => Array.from({ length: n }, () => { const t = pickN(D.FEEL, 1)[0]; return pickItem('si-ndihet', 'emocionet', t.q, [O(t), ...pickN(D.FEEL, lvl, [t]).map(O)], t.id); }),
+  'si-ndihet': (lvl, n = 6) => Array.from({ length: n }, () => { const t = pickN(D.FEEL, 1)[0]; return pickItem('si-ndihet', 'emocionet', t.q, [O(t), ...pickN(D.FEEL, ND(lvl), [t]).map(O)], t.id); }),
   'bej-si-une': (lvl, n = 4) => pickN(D.ACTIONS, n).map((a) => parentItem('bej-si-une', 'imitimi', `Bëj si unë: ${a.t}`, a.i, 'Bëjeni ju së pari. A e përsëriti fëmija?')),
   'imitim-objekte': (lvl, n = 4) => pickN(D.OBJ_ACTIONS, n).map((a) => parentItem('imitim-objekte', 'imitimi', a.t, a.i, 'Bëjeni ju me sendin e vërtetë, pastaj jepjani fëmijës. A e bëri njësoj?')),
   'zerat-kafsheve': (lvl, n = 4) => pickN(D.ANIMALS, n).map((a) => parentItem('zerat-kafsheve', 'imitimi', a.t, a.i, 'Bëni zërin ju së pari. A e përsëriti fëmija?')),
@@ -1014,39 +1014,39 @@ Object.assign(GEN, {
   'bej-te-kunderten': () => D.OPPOSITE.map(([t, i]) => parentItem('bej-te-kunderten', 'ekzekutive', t, i, 'Jepni urdhrin pa e bërë vetë lëvizjen. A bëri fëmija të kundërtën?')),
   'prit-sinjalin': (lvl, n = 10) => shuffle(Array.from({ length: n }, (_, k) => ({ type: 'gonogo', game: 'prit-sinjalin', dom: 'ekzekutive', prompt: 'Prek vetëm kur del DIELLI!', go: k < Math.round(n * 0.7), ms: lvl >= 3 ? 1600 : lvl === 2 ? 2000 : 2500 }))),
   'rrokjet': (lvl, n = 6) => pickN(D.SYLL, n).map(([w, s, i]) => pickItem('rrokjet', 'fonologjia', `Duartrokit: ${w}. Sa herë?`, Array.from({ length: Math.max(lvl >= 2 ? 4 : 3, s) }, (_, k) => ({ key: String(k + 1), txt: String(k + 1), label: (k + 1) + ' herë' })), String(s), { show: { i, label: w, txt: w }, noShuffle: true })),
-  'rimat': (lvl, n = 5) => pickN(D.RHYMES, n).map(([w, r, no]) => pickItem('rimat', 'fonologjia', `Cila tingëllon si «${w}» në fund?`, [{ key: r, txt: r, label: r }, ...no.slice(0, lvl >= 2 ? 2 : 1).map((x) => ({ key: x, txt: x, label: x }))], r, { show: { txt: w, label: w } })),
+  'rimat': (lvl, n = 5) => pickN(D.RHYMES, n).map(([w, r, no]) => pickItem('rimat', 'fonologjia', `Cila tingëllon si «${w}» në fund?`, [{ key: r, txt: r, label: r }, ...no.slice(0, 2).map((x) => ({ key: x, txt: x, label: x }))], r, { show: { txt: w, label: w } })),
   'tingulli-pare': (lvl, n = 6) => {
     const ids = Object.keys(D.FIRST); const obj = (id) => D.OBJ.find((o) => o.id === id);
     return Array.from({ length: n }, () => {
       const ref = obj(pickN(ids, 1)[0]); const s = D.FIRST[ref.id];
       const same = ids.filter((x) => x !== ref.id && D.FIRST[x] === s); if (!same.length) return null;
-      const t = obj(pickN(same, 1)[0]); const other = pickN(ids.filter((x) => D.FIRST[x] !== s), lvl).map(obj);
+      const t = obj(pickN(same, 1)[0]); const other = pickN(ids.filter((x) => D.FIRST[x] !== s), ND(lvl)).map(obj);
       return pickItem('tingulli-pare', 'fonologjia', `Cila fillon si «${ref.n.toLowerCase()}»?`, [O(t), ...other.map(O)], t.id, { show: { i: ref.i, label: ref.n } });
     }).filter(Boolean);
   },
   'ku-po-shikon': (lvl, n = 6) => Array.from({ length: n }, () => {
-    const k = lvl >= 2 ? 4 : 2; const opts = pickN(D.OBJ, k).map(O); const a = Math.floor(Math.random() * k);
-    const ang = k === 2 ? [180, 0][a] : [-135, -45, 135, 45][a];
+    const k = lvl >= 2 ? 4 : 3; const opts = pickN(D.OBJ, k).map(O); const a = Math.floor(Math.random() * k);
+    const ang = [-135, -45, 135, 45][a];
     return pickItem('ku-po-shikon', 'vemendja', 'Shiko ku tregon shigjeta. Prek atë!', opts, opts[a].key, { noShuffle: true, arrow: ang });
   }),
   'tregoja-mamit': () => [['Kur sheh diçka interesante, a ta tregon me gisht dhe pastaj të shikon?', 'point'], ['Kur i tregon ti diçka me gisht, a e shikon atë që tregon?', 'eye'], ['A ta sjell një lodër vetëm që ta shohësh?', 'ball']].map(([t, i]) => parentItem('tregoja-mamit', 'vemendja', t, i, 'Provojeni tani ose mendoni për ditët e fundit.')),
   'perserit': () => D.WORD_LISTS.map((w) => parentItem('perserit', 'kujtesa', `Thuaji pas meje: ${w.join(', ')}`, 'memory', `Thoni ${w.length} fjalët ngadalë, një herë. A i përsëriti të gjitha me radhë?`)),
   'cfare-u-zhduk': (lvl, n = 5) => Array.from({ length: n }, () => {
     const k = lvl >= 2 ? 4 : 3; const shown = pickN(D.OBJ, k); const gone = pickN(shown, 1)[0];
-    const extra = pickN(D.OBJ, lvl >= 3 ? 2 : 1, shown);
+    const extra = pickN(D.OBJ, lvl >= 3 ? 3 : 2, shown);
     return { type: 'memory', game: 'cfare-u-zhduk', dom: 'kujtesa', prompt: 'Mbaji mend këto sende!', ask: 'Cili send u zhduk?', shown: shown.map(O), left: shown.filter((x) => x !== gone).map(O), opts: shuffle([O(gone), ...extra.map(O)]), ans: gone.id, phase: 'show', ms: lvl >= 3 ? 2500 : 3500 };
   }),
   'ndiq-vijen': (lvl) => [
     'M40 150 L260 150', 'M40 230 C100 60 200 60 260 230', 'M30 200 L90 100 L150 200 L210 100 L270 200', 'M150 60 a90 90 0 1 1 -0.1 0'
   ].slice(0, lvl >= 2 ? 4 : 3).map((d) => ({ type: 'trace', game: 'ndiq-vijen', dom: 'motorika', prompt: 'Ndiq vijën me gisht, nga pika e gjelbër!', d })),
   'prek-e-shiko': (lvl, n = 6) => pickN(D.REVEAL, n).map((id) => { const o = D.OBJ.find((x) => x.id === id); return { type: 'reveal', game: 'prek-e-shiko', dom: 'vemendja', prompt: 'Prek kutinë!', obj: O(o), name: o.n, open: false, target: o.n }; }),
-  'nje-shume': (lvl, n = 6) => pickN(D.PLURAL, n).map(([id, one, many]) => { const o = D.OBJ.find((x) => x.id === id); const pl = Math.random() < 0.5; return pickItem('nje-shume', 'gramatika', pl ? many : one, [{ key: '1', count: 1, ci: o.i, label: 'Një' }, { key: 'n', count: 3, ci: o.i, label: 'Shumë' }], pl ? 'n' : '1', { target: pl ? 'shumësi' : 'njëjësi' }); }),
-  'tingulli-fundit': (lvl, n = 6) => pickN(D.LAST, n).map(([w, i, snd]) => { const pool = [...new Set(D.LAST.map((x) => x[2]))].filter((x) => x !== snd); return pickItem('tingulli-fundit', 'fonologjia', `Me çka mbaron «${w}»?`, [snd, ...pickN(pool, lvl >= 2 ? 2 : 1)].map((x) => ({ key: x, txt: x, label: x })), snd, { show: { i, label: w, txt: w }, target: w }); }),
-  'bashko-tingujt': (lvl, n = 6) => pickN(D.BLEND, n).map(([ph, i]) => { const w = ph.join(''); const others = pickN(D.BLEND.filter((b) => b[1] !== i), lvl >= 2 ? 2 : 1); return pickItem('bashko-tingujt', 'fonologjia', `Dëgjo: ${ph.join(' – ')}. Cila fjalë është?`, [{ key: w, i, label: w }, ...others.map(([p2, i2]) => ({ key: p2.join(''), i: i2, label: p2.join('') }))], w, { target: w }); }),
-  'shkronja-e-pare': (lvl, n = 6) => pickN(D.LETTER, n).map(([w, i, L]) => pickItem('shkronja-e-pare', 'leximi', `Me cilën shkronjë fillon «${w}»?`, [L, ...pickN(D.ALPHA.filter((x) => x !== L), lvl >= 2 ? 2 : 1)].map((x) => ({ key: x, txt: `${x} ${x.toLowerCase()}`, label: x })), L, { show: { i, label: w }, target: w })),
-  'cfare-eshte': (lvl, n = 5) => pickN(D.DEFS, n).map(([w, i, ok, no]) => pickItem('cfare-eshte', 'kuptimi', `Çfarë është ${w}?`, [ok, ...no.slice(0, lvl >= 2 ? 2 : 1)].map((x) => ({ key: x, txt: x, label: x, long: true })), ok, { show: { i, label: w }, target: w })),
+  'nje-shume': (lvl, n = 6) => pickN(D.PLURAL, n).map(([id, one, many]) => { const o = D.OBJ.find((x) => x.id === id); const pl = Math.random() < 0.5; const oth = pickN(D.OBJ.filter((x) => x.id !== id && x.cat !== 'veshje'), 1)[0]; return pickItem('nje-shume', 'gramatika', pl ? many : one, [{ key: '1', count: 1, ci: o.i, label: 'Një' }, { key: 'n', count: 3, ci: o.i, label: 'Shumë' }, { key: 'x', count: pl ? 3 : 1, ci: oth.i, label: oth.n }], pl ? 'n' : '1', { target: pl ? 'shumësi' : 'njëjësi' }); }),
+  'tingulli-fundit': (lvl, n = 6) => pickN(D.LAST, n).map(([w, i, snd]) => { const pool = [...new Set(D.LAST.map((x) => x[2]))].filter((x) => x !== snd); return pickItem('tingulli-fundit', 'fonologjia', `Me çka mbaron «${w}»?`, [snd, ...pickN(pool, 2)].map((x) => ({ key: x, txt: x, label: x })), snd, { show: { i, label: w, txt: w }, target: w }); }),
+  'bashko-tingujt': (lvl, n = 6) => pickN(D.BLEND, n).map(([ph, i]) => { const w = ph.join(''); const others = pickN(D.BLEND.filter((b) => b[1] !== i), 2); return pickItem('bashko-tingujt', 'fonologjia', `Dëgjo: ${ph.join(' – ')}. Cila fjalë është?`, [{ key: w, i, label: w }, ...others.map(([p2, i2]) => ({ key: p2.join(''), i: i2, label: p2.join('') }))], w, { target: w }); }),
+  'shkronja-e-pare': (lvl, n = 6) => pickN(D.LETTER, n).map(([w, i, L]) => pickItem('shkronja-e-pare', 'leximi', `Me cilën shkronjë fillon «${w}»?`, [L, ...pickN(D.ALPHA.filter((x) => x !== L), 2)].map((x) => ({ key: x, txt: `${x} ${x.toLowerCase()}`, label: x })), L, { show: { i, label: w }, target: w })),
+  'cfare-eshte': (lvl, n = 5) => pickN(D.DEFS, n).map(([w, i, ok, no]) => pickItem('cfare-eshte', 'kuptimi', `Çfarë është ${w}?`, [ok, ...no.slice(0, 2)].map((x) => ({ key: x, txt: x, label: x, long: true })), ok, { show: { i, label: w }, target: w })),
   'kupto-tregimin': (lvl, n = 4) => pickN(D.STORIES, n).map((st) => pickItem('kupto-tregimin', 'tregimi', st.q, st.o.map(([k, i, l]) => ({ key: k, i, label: l })), st.a, { story: st.t, say: `${st.t} ${st.q}`, target: st.q })),
-  'shprehjet': (lvl, n = 5) => pickN(D.IDIOMS, n).map(([q, ok, no]) => pickItem('shprehjet', 'folurit', q, [ok, ...no.slice(0, lvl >= 2 ? 2 : 1)].map((x) => ({ key: x, txt: x, label: x, long: true })), ok, { target: q })),
+  'shprehjet': (lvl, n = 5) => pickN(D.IDIOMS, n).map(([q, ok, no]) => pickItem('shprehjet', 'folurit', q, [ok, ...no.slice(0, 2)].map((x) => ({ key: x, txt: x, label: x, long: true })), ok, { target: q })),
   'trego-historine': () => Object.values(D.SEQS).slice(0, 3).map((s) => ({ ...parentItem('trego-historine', 'tregimi', `Trego: ${s.title}`, s.i, 'Tregojini fëmijës fotot dhe pyesni: çka ndodhi së pari, pastaj, në fund? A e tregoi me radhë?'), steps: s.steps.slice(0, 3) }))
 });
 /* Loja e kontrollit: e njëjta bateri për çdo grup moshe (versioni T1), me të njëjtat figura çdo herë,
@@ -1145,7 +1145,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v27';
+const APP_VER = 'hph-v28';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1216,7 +1216,7 @@ function progGen(u, mode, lvl, n = 6) {
   }
   if (u === 'p-konceptet') {
     const pool = P.CONC.filter((c) => c.l <= lvl);
-    if (mode === 'r') return pickN(pool, n).map((c) => { const a = Math.random() < 0.5 ? 0 : 1; return pk(u, 'r', c.R[a], [{ key: 'a', vis: c.a, label: c.a.n }, { key: 'b', vis: c.b, label: c.b.n }], a ? 'b' : 'a', (a ? c.b : c.a).n.toLowerCase()); });
+    if (mode === 'r') return pickN(pool, n).map((c) => { const a = Math.random() < 0.5 ? 0 : 1; const oc = pickN(P.CONC.filter((x) => x.k !== c.k), 1)[0]; const ox = Math.random() < 0.5 ? oc.a : oc.b; return pk(u, 'r', c.R[a], [{ key: 'a', vis: c.a, label: c.a.n }, { key: 'b', vis: c.b, label: c.b.n }, { key: 'x', vis: ox, label: ox.n }], a ? 'b' : 'a', (a ? c.b : c.a).n.toLowerCase()); });
     if (mode === 'e') return pickN(pool, n).map((c) => { const x = Math.random() < 0.5 ? c.a : c.b; return pp(u, 'e', c.q, x, `A tha «${x.n}»?`, x.n.toLowerCase()); });
     return pickN(pool, n).map((c) => pp(u, 'g', c.g, null, 'A e bëri ose e tha saktë në situatën e shtëpisë?', c.k));
   }
@@ -1330,7 +1330,7 @@ function vGame() {
   let body = '';
   const optInner = (o) => o.vis ? vis(o.vis) : o.count ? `<span class="apples">${Array.from({ length: o.count }, () => icon(o.ci || 'apple')).join('')}</span>`
     : o.long ? `<span class="optlong">${esc(o.txt)}</span>` : o.txt ? `<span class="optxt">${esc(o.txt)}</span>` : o.color ? `<span style="color:${o.color}">${icon(o.i, 'fill')}</span>` : icon(o.i);
-  const opts = (list, act = 'pick') => `<div class="opts ${list.some((o) => o.long) ? 'optslong' : ''}">${list.map((o) => `<button class="opt ${o.sm ? 'sm' : ''} ${g.hint === o.key ? 'hint' : ''} ${g.picked === o.key ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="${act}" data-v="${esc(o.key)}">${optInner(o)}</button>`).join('')}</div>`;
+  const opts = (list, act = 'pick') => `<div class="opts ${list.some((o) => o.long) ? 'optslong' : ''}">${list.map((o) => `<button class="opt ${o.sm ? 'sm' : o.md ? 'md' : ''} ${g.hint === o.key ? 'hint' : ''} ${g.picked === o.key ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="${act}" data-v="${esc(o.key)}">${optInner(o)}</button>`).join('')}</div>`;
   const show = (sh) => !sh ? '' : sh.vis ? `<div class="bigpic progpic small">${vis(sh.vis)}</div>` : `<div class="card showcard">${sh.i ? `<span style="color:${sh.color || 'var(--ink)'}">${icon(sh.i, sh.color ? 'fill' : '')}</span>` : ''}${sh.txt ? `<span class="optxt">${esc(sh.txt)}</span>` : ''}</div>`;
   if (it.type === 'pick') {
     const arrow = it.arrow == null ? '' : `<div class="card showcard"><span style="color:var(--sun-d)">${icon('face')}</span><span class="arrowic" style="transform:rotate(${it.arrow}deg)">${icon('point')}</span></div>`;
@@ -1865,6 +1865,6 @@ document.addEventListener('submit', async (e) => {
 });
 
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-if (location.hostname === 'localhost') window.__hph = { S, render, loadGoalTrials, startGame }; // vetëm për provat lokale
+if (location.hostname === 'localhost') window.__hph = { S, render, loadGoalTrials, startGame, GEN, modesOf }; // vetëm për provat lokale
 boot();
 }
