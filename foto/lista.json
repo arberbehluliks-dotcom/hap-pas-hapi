@@ -19,7 +19,7 @@
 },
 {
 "k": "buke",
-"q": "loaf of bread white background",
+"q": "loaf bread",
 "keys": [
 "bread",
 "🍞",
@@ -29,7 +29,7 @@
 },
 {
 "k": "qumesht",
-"q": "glass of milk white background",
+"q": "milk glass",
 "keys": [
 "🥛"
 ],
@@ -119,7 +119,7 @@
 },
 {
 "k": "limon",
-"q": "lemon fruit white background",
+"q": "lemons",
 "keys": [
 "🍋"
 ],
@@ -248,7 +248,7 @@
 },
 {
 "k": "supe",
-"q": "bowl of soup",
+"q": "soup bowl",
 "keys": [
 "🍲"
 ],
@@ -304,7 +304,7 @@
 },
 {
 "k": "arra",
-"q": "peanuts",
+"q": "peanut shell",
 "keys": [
 "🥜"
 ],
@@ -328,7 +328,7 @@
 },
 {
 "k": "shishe-bebi",
-"q": "baby bottle",
+"q": "feeding bottle baby",
 "keys": [
 "🍼"
 ],
@@ -345,7 +345,7 @@
 },
 {
 "k": "pjate",
-"q": "empty plate with fork and knife",
+"q": "plate cutlery table",
 "keys": [
 "🍽️",
 "🍴"
@@ -370,7 +370,7 @@
 },
 {
 "k": "gote-plot",
-"q": "glass full of water",
+"q": "glass of water",
 "keys": [
 "cupFull"
 ],
@@ -421,7 +421,7 @@
 },
 {
 "k": "celes",
-"q": "house key white background",
+"q": "keys metal",
 "keys": [
 "🔑"
 ],
@@ -438,7 +438,7 @@
 },
 {
 "k": "peshqir",
-"q": "folded towel",
+"q": "towels",
 "keys": [
 "towel"
 ],
@@ -455,7 +455,7 @@
 },
 {
 "k": "paste",
-"q": "toothpaste tube",
+"q": "toothpaste",
 "keys": [
 "paste"
 ],
@@ -463,7 +463,7 @@
 },
 {
 "k": "tualet",
-"q": "toilet bowl bathroom",
+"q": "toilet",
 "keys": [
 "toilet",
 "🚽"
@@ -472,7 +472,7 @@
 },
 {
 "k": "leter-tualeti",
-"q": "toilet paper roll",
+"q": "toilet paper",
 "keys": [
 "paper"
 ],
@@ -513,7 +513,7 @@
 },
 {
 "k": "kuti",
-"q": "cardboard box",
+"q": "cardboard boxes",
 "keys": [
 "box",
 "📦"
@@ -522,7 +522,7 @@
 },
 {
 "k": "telefon",
-"q": "smartphone white background",
+"q": "smartphone",
 "keys": [
 "📱"
 ],
@@ -538,7 +538,7 @@
 },
 {
 "k": "fshese",
-"q": "broom",
+"q": "broom sweep",
 "keys": [
 "🧹"
 ],
@@ -546,7 +546,7 @@
 },
 {
 "k": "llambe",
-"q": "light bulb",
+"q": "lightbulb",
 "keys": [
 "💡"
 ],
@@ -613,7 +613,7 @@
 },
 {
 "k": "kube",
-"q": "toy building blocks",
+"q": "lego bricks",
 "keys": [
 "blocks",
 "🧱"
@@ -622,7 +622,7 @@
 },
 {
 "k": "liber",
-"q": "closed book white background",
+"q": "book cover old",
 "keys": [
 "book",
 "📕",
@@ -632,7 +632,7 @@
 },
 {
 "k": "liber-hapur",
-"q": "open book",
+"q": "book open pages",
 "keys": [
 "📖"
 ],
@@ -648,7 +648,7 @@
 },
 {
 "k": "laps",
-"q": "pencil white background",
+"q": "pencils",
 "keys": [
 "✏️"
 ],
@@ -656,7 +656,7 @@
 },
 {
 "k": "lapsa-ngjyra",
-"q": "crayons",
+"q": "colored pencils",
 "keys": [
 "🖍️"
 ],
@@ -664,7 +664,7 @@
 },
 {
 "k": "ngjyra",
-"q": "paint palette brushes",
+"q": "watercolor paint palette",
 "keys": [
 "🎨"
 ],
@@ -672,7 +672,7 @@
 },
 {
 "k": "arush",
-"q": "teddy bear",
+"q": "teddy bear toy",
 "keys": [
 "🧸"
 ],
@@ -680,7 +680,7 @@
 },
 {
 "k": "balon",
-"q": "red balloon",
+"q": "balloons",
 "keys": [
 "🎈"
 ],
@@ -688,7 +688,7 @@
 },
 {
 "k": "rruaza",
-"q": "wooden beads toy",
+"q": "beads colorful",
 "keys": [
 "beads"
 ],
@@ -696,7 +696,7 @@
 },
 {
 "k": "cante",
-"q": "school backpack",
+"q": "backpack",
 "keys": [
 "🎒"
 ],
@@ -704,7 +704,7 @@
 },
 {
 "k": "muzike",
-"q": "musical notes headphones",
+"q": "guitar",
 "keys": [
 "music",
 "🎵"
@@ -729,7 +729,7 @@
 },
 {
 "k": "numerator",
-"q": "abacus toy",
+"q": "abacus",
 "keys": [
 "🧮"
 ],
@@ -737,7 +737,7 @@
 },
 {
 "k": "maice",
-"q": "t-shirt white background",
+"q": "t-shirt",
 "keys": [
 "shirt",
 "👕"
@@ -746,7 +746,7 @@
 },
 {
 "k": "pantallona",
-"q": "jeans trousers white background",
+"q": "jeans denim",
 "keys": [
 "pants",
 "👖"
@@ -782,7 +782,7 @@
 },
 {
 "k": "xhakete",
-"q": "winter jacket white background",
+"q": "jacket",
 "keys": [
 "jacket",
 "🧥"
@@ -791,7 +791,7 @@
 },
 {
 "k": "syze-dielli",
-"q": "sunglasses white background",
+"q": "sunglasses",
 "keys": [
 "glasses",
 "🕶️"
@@ -808,7 +808,7 @@
 },
 {
 "k": "cizme",
-"q": "rubber rain boots",
+"q": "rubber boots wellington",
 "keys": [
 "boots",
 "👢"
@@ -817,7 +817,7 @@
 },
 {
 "k": "cizme-dimri",
-"q": "winter hiking boots",
+"q": "hiking boots",
 "keys": [
 "🥾"
 ],
@@ -825,7 +825,7 @@
 },
 {
 "k": "shall",
-"q": "knitted scarf",
+"q": "scarf wool",
 "keys": [
 "scarf",
 "🧣"
@@ -834,7 +834,7 @@
 },
 {
 "k": "doreza",
-"q": "winter gloves",
+"q": "gloves mittens",
 "keys": [
 "🧤"
 ],
@@ -842,7 +842,7 @@
 },
 {
 "k": "ombrelle",
-"q": "umbrella open",
+"q": "umbrella",
 "keys": [
 "umbrella",
 "☂️",
@@ -852,23 +852,15 @@
 },
 {
 "k": "pantallona-shkurta",
-"q": "shorts clothing",
+"q": "shorts trousers",
 "keys": [
 "🩳"
 ],
 "n": "pantallona të shkurtra"
 },
 {
-"k": "rroba-banje",
-"q": "swimsuit",
-"keys": [
-"👙"
-],
-"n": "rroba banje"
-},
-{
 "k": "papuce",
-"q": "flip flops sandals",
+"q": "flip-flops",
 "keys": [
 "🩴"
 ],
@@ -892,7 +884,7 @@
 },
 {
 "k": "lope",
-"q": "cow",
+"q": "cow cattle",
 "keys": [
 "🐮",
 "🐄"
@@ -909,7 +901,7 @@
 },
 {
 "k": "pule",
-"q": "hen chicken",
+"q": "chicken hen",
 "keys": [
 "🐔"
 ],
@@ -942,7 +934,7 @@
 },
 {
 "k": "breshke",
-"q": "tortoise",
+"q": "turtle",
 "keys": [
 "🐢"
 ],
@@ -982,7 +974,7 @@
 },
 {
 "k": "dhelper",
-"q": "red fox",
+"q": "fox",
 "keys": [
 "🦊"
 ],
@@ -990,7 +982,7 @@
 },
 {
 "k": "elefant",
-"q": "elephant",
+"q": "elephant africa",
 "keys": [
 "🐘"
 ],
@@ -1006,7 +998,7 @@
 },
 {
 "k": "gjarper",
-"q": "snake",
+"q": "snake reptile",
 "keys": [
 "🐍"
 ],
@@ -1022,7 +1014,7 @@
 },
 {
 "k": "milingone",
-"q": "ant insect",
+"q": "ant macro",
 "keys": [
 "🐜"
 ],
@@ -1038,7 +1030,7 @@
 },
 {
 "k": "mollekuqe",
-"q": "ladybug",
+"q": "ladybird beetle",
 "keys": [
 "🐞"
 ],
@@ -1054,7 +1046,7 @@
 },
 {
 "k": "zogth",
-"q": "chick baby chicken",
+"q": "chicks duckling",
 "keys": [
 "🐤",
 "🐥",
@@ -1105,7 +1097,7 @@
 },
 {
 "k": "hipopotam",
-"q": "hippopotamus",
+"q": "hippo",
 "keys": [
 "🦛"
 ],
@@ -1121,7 +1113,7 @@
 },
 {
 "k": "delfin",
-"q": "dolphin",
+"q": "dolphins",
 "keys": [
 "🐬"
 ],
@@ -1129,7 +1121,7 @@
 },
 {
 "k": "oktapod",
-"q": "octopus",
+"q": "octopus vulgaris",
 "keys": [
 "🐙"
 ],
@@ -1145,7 +1137,7 @@
 },
 {
 "k": "peshkaqen",
-"q": "shark",
+"q": "shark underwater",
 "keys": [
 "🦈"
 ],
@@ -1153,7 +1145,7 @@
 },
 {
 "k": "kastor",
-"q": "beaver",
+"q": "castor fiber beaver",
 "keys": [
 "🦫"
 ],
@@ -1211,7 +1203,7 @@
 },
 {
 "k": "tren",
-"q": "train",
+"q": "train locomotive",
 "keys": [
 "🚂"
 ],
@@ -1235,7 +1227,7 @@
 },
 {
 "k": "plazh",
-"q": "beach sea",
+"q": "beach",
 "keys": [
 "🏖️"
 ],
@@ -1259,7 +1251,7 @@
 },
 {
 "k": "spital",
-"q": "hospital building",
+"q": "hospital",
 "keys": [
 "🏥"
 ],
@@ -1275,7 +1267,7 @@
 },
 {
 "k": "pompe",
-"q": "gas station",
+"q": "gas station pump",
 "keys": [
 "⛽"
 ],
@@ -1307,7 +1299,7 @@
 },
 {
 "k": "diell",
-"q": "sun sky",
+"q": "sun sky sunrise",
 "keys": [
 "sun",
 "🌞"
@@ -1316,7 +1308,7 @@
 },
 {
 "k": "shi",
-"q": "rain drops",
+"q": "rain window street",
 "keys": [
 "rain",
 "🌧️"
@@ -1334,7 +1326,7 @@
 },
 {
 "k": "hene",
-"q": "moon night",
+"q": "full moon",
 "keys": [
 "🌙"
 ],
@@ -1358,7 +1350,7 @@
 },
 {
 "k": "gur",
-"q": "rock stone",
+"q": "stones pebbles",
 "keys": [
 "🪨"
 ],
@@ -1376,7 +1368,7 @@
 },
 {
 "k": "hunde",
-"q": "human nose close up",
+"q": "nose face",
 "keys": [
 "nose",
 "👃"
@@ -1403,7 +1395,7 @@
 },
 {
 "k": "kembe",
-"q": "human foot barefoot",
+"q": "feet toes",
 "keys": [
 "foot"
 ],
@@ -1424,13 +1416,5 @@
 "🦷"
 ],
 "n": "dhëmb"
-},
-{
-"k": "kembet",
-"q": "human leg",
-"keys": [
-"🦵"
-],
-"n": "këmbë"
 }
 ]

@@ -16,9 +16,16 @@ def get(url, tries=3):
 def strip(h): return re.sub(r'<[^>]+>', '', h or '').strip()[:160]
 def commons(q, n=8):
     u = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode({'action': 'query', 'format': 'json', 'generator': 'search', 'gsrsearch': q + ' filetype:bitmap', 'gsrnamespace': 6, 'gsrlimit': 50, 'prop': 'imageinfo', 'iiprop': 'url|extmetadata|size|mime', 'iiurlwidth': 320})
-    raw = get(u); out = []
-    if not raw: return out
-    pages = sorted(json.loads(raw).get('query', {}).get('pages', {}).values(), key=lambda p: p.get('index', 99))
+    out = []; PG = {}; cont = {}
+    for _ in range(6):  # përgjigjja vjen me pjesë: lexo edhe vazhdimin
+        raw = get(u + ('&' + urllib.parse.urlencode(cont) if cont else ''))
+        if not raw: break
+        j = json.loads(raw)
+        for pid, p in j.get('query', {}).get('pages', {}).items(): PG.setdefault(pid, {}).update(p)
+        cont = j.get('continue') or {}
+        if not cont or 'gsroffset' in cont and 'iicontinue' not in cont and 'iistart' not in cont: break
+        time.sleep(0.5)
+    pages = sorted(PG.values(), key=lambda p: p.get('index', 99))
     for p in pages:
         ii = (p.get('imageinfo') or [{}])[0]; md = ii.get('extmetadata', {})
         lic = (md.get('LicenseShortName', {}) or {}).get('value', '')
@@ -52,14 +59,15 @@ def main():
     L = json.load(open('foto/lista.json')); cpath = 'foto/kandidatet.json'
     C = json.load(open(cpath)) if os.path.exists(cpath) else {}
     redo = set(json.load(open('foto/rikerko.json'))) if os.path.exists('foto/rikerko.json') else set()
+    DONE = set(json.load(open('foto/zgjedhjet.json'))) if os.path.exists('foto/zgjedhjet.json') else set()
     for e in L:
         k = e['k']
-        if k in C and k not in redo and C[k].get('q') == e['q'] and len(C[k]['c']) >= 4: continue
+        if k in DONE: continue
         if time.time() - T0 > 20 * 60: print('koha mbaroi; pjesa tjetër herën tjetër'); break
         print('kërkoj', k, '·', e['q'])
         simple = re.sub(r'\s*(white background|close up)\s*', ' ', e['q']).strip()
         seen, c = set(), []
-        for x in commons(e['q'] + ' haswbstatement:P275=Q6938433', 7) + commons(simple + ' haswbstatement:P275=Q6938433', 8) + openverse(simple, 8):
+        for x in commons(simple + ' unsplash haswbstatement:P275=Q6938433', 5) + commons(simple + ' haswbstatement:P275=Q6938433', 8) + commons(simple + ' pixabay haswbstatement:P275=Q6938433', 3) + openverse(simple, 6):
             if x['page'] in seen: continue
             seen.add(x['page']); c.append(x)
         time.sleep(1)
