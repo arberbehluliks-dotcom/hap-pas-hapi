@@ -90,19 +90,19 @@
 
   /* ================= KLASIFIKIMI ================= */
   const SORTS = {
-    fruta: { n: 'Fruta – perime', bins: [['Fruta', '🧺🍎', ['🍎', '🍌', '🍐', '🍇', '🍊', '🍓', '🍒', '🍉']], ['Perime', '🧺🥕', ['🥕', '🥒', '🍅', '🥔', '🧅', '🌽', '🥦', '🫑']]] },
-    kafshe: { n: 'Kafshët shtëpiake – të egra', bins: [['Shtëpiake', '🏠', ['🐶', '🐱', '🐮', '🐔', '🐑', '🐴', '🐷', '🐰']], ['Të egra', '🌳', ['🦁', '🐯', '🐻', '🐺', '🦊', '🐘', '🦒', '🐍']]] },
+    fruta: { n: 'Fruta – perime – ëmbëlsira', bins: [['Fruta', '🧺🍎', ['🍎', '🍌', '🍐', '🍇', '🍊', '🍓', '🍒', '🍉']], ['Perime', '🧺🥕', ['🥕', '🥒', '🍅', '🥔', '🧅', '🌽', '🥦', '🫑']], ['Ëmbëlsira', '🧺🍰', ['🍰', '🍫', '🍪', '🍩', '🍭', '🧁']]] },
+    kafshe: { n: 'Kafshët shtëpiake – të egra – në ujë', bins: [['Shtëpiake', '🏠', ['🐶', '🐱', '🐮', '🐔', '🐑', '🐴', '🐷', '🐰']], ['Të egra', '🌳', ['🦁', '🐯', '🐻', '🐺', '🦊', '🐘', '🦒', '🐍']], ['Në ujë', '🌊', ['🐟', '🐬', '🐙', '🦀', '🐳', '🦈']]] },
     madhe: { n: 'Kafshët e vogla – të mëdha', bins: [['Të vogla', '🔍', ['🐭', '🐜', '🐝', '🐞', '🐛', '🐤', '🐸', '🦋']], ['Të mëdha', '🏔️', ['🐘', '🦒', '🐋', '🦏', '🐫', '🐻', '🐴', '🦛']]] },
-    shije: { n: 'Ushqimet e ëmbla – të tharta', bins: [['Të ëmbla', '😋', ['🍰', '🍬', '🍫', '🍯', '🍩', '🍪', '🍭', '🍦']], ['Të tharta', '😖', ['🍋', '🍋', '🥒', '🍋']]] },
+    shije: { n: 'Ushqimet e ëmbla – të tharta – të kripura', bins: [['Të ëmbla', '😋', ['🍰', '🍬', '🍫', '🍯', '🍩', '🍪', '🍭', '🍦']], ['Të tharta', '😖', ['🍋', '🍋', '🥒', '🍋']], ['Të kripura', '🧂', ['🥨', '🍟', '🧀', '🥜']]] },
     temp: { n: 'Të nxehta – të ftohta', bins: [['Të nxehta', '🔥', ['☕', '🍲', '🍕', '🫖']], ['Të ftohta', '❄️', ['🍦', '🧊', '🥤', '🍧']]] },
-    rroba: { n: 'Rrobat për të ftohtë – për të nxehtë', bins: [['Kur bën ftohtë', '⛄', ['🧥', '🧣', '🧤', '🥾']], ['Kur bën nxehtë', '☀️', ['🩳', '👙', '🩴', '🧢']]] },
+    rroba: { n: 'Rrobat për të ftohtë – për të nxehtë – për shi', bins: [['Kur bën ftohtë', '⛄', ['🧥', '🧣', '🧤', '🥾']], ['Kur bën nxehtë', '☀️', ['🩳', '👙', '🩴', '🧢']], ['Kur bie shi', '🌧️', ['☂️', '🌂', '👢']]] },
     kat: { n: 'Kategoritë (2–5 kuti)', bins: [['Ushqime', '🍽️', ['🍎', '🍞', '🧀', '🥕', '🍌']], ['Veshje', '👚', ['👕', '👖', '🧦', '👟', '🧥']], ['Kafshë', '🐾', ['🐶', '🐱', '🐮', '🐑', '🐔']], ['Automjete', '🛣️', ['🚗', '🚌', '🚲', '✈️', '🚂']], ['Sende të shtëpisë', '🏠', ['🛏️', '🪑', '🛋️', '🚪', '🧼']]] },
     ngjyra: { n: 'Me ngjyra', colors: [['E kuqe', '#D93A32'], ['E kaltër', '#2F6FD0'], ['E gjelbër', '#2E9E48'], ['E verdhë', '#F2C21B'], ['E zezë', '#222222']] }
   };
   const sortItems = (key, lvl, n) => {
     const s = SORTS[key];
     if (s.colors) { const bins = s.colors.slice(0, 1 + Math.min(4, lvl + 1)); return Array.from({ length: n }, () => { const b = take(bins, 1)[0]; return { kind: 'pick', p: 'Në cilën kuti shkon kjo ngjyrë?', o: bins.map((x) => ({ sw: x[1], cap: x[0] })), ans: bins.indexOf(b), show: { blob: b[1] }, t: b[0].toLowerCase(), noShuffle: true }; }); }
-    const bins = s.bins.slice(0, key === 'kat' ? 1 + Math.min(4, lvl + 1) : 2);
+    const bins = s.bins.slice(0, key === 'kat' ? 1 + Math.min(4, lvl + 1) : 3);
     return Array.from({ length: n }, () => { const b = take(bins, 1)[0]; const e = take(b[2], 1)[0]; return { kind: 'pick', p: 'Ku shkon kjo?', o: bins.map((x) => V(x[1], x[0])), ans: bins.indexOf(b), show: V(e), t: b[0].toLowerCase(), noShuffle: true }; });
   };
 

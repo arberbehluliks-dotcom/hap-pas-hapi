@@ -991,7 +991,15 @@ window.HPH_I18N.add('en', {
 "Fytyrë me fytyrë": "Face to face",
 "Kur flisni, mbajeni fytyrën pranë fytyrës së fëmijës. Ai e sheh gojën dhe e imiton më lehtë.": "When you talk, keep your face close to your child’s. They see your mouth and imitate it more easily.",
 "Përsëritja ndihmon": "Repetition helps",
-"Të njëjtat lojëra, libra dhe këngë çdo ditë. Fëmija e di çka vjen dhe provon ta thotë vetë.": "The same games, books and songs every day. Your child knows what comes next and tries to say it."
+"Të njëjtat lojëra, libra dhe këngë çdo ditë. Fëmija e di çka vjen dhe provon ta thotë vetë.": "The same games, books and songs every day. Your child knows what comes next and tries to say it.",
+"Ëmbëlsira": "Sweets",
+"Në ujë": "In the water",
+"Të kripura": "Salty",
+"Kur bie shi": "When it rains",
+"Fruta – perime – ëmbëlsira": "Fruit – vegetables – sweets",
+"Kafshët shtëpiake – të egra – në ujë": "Pets and farm animals – wild animals – water animals",
+"Ushqimet e ëmbla – të tharta – të kripura": "Sweet – sour – salty food",
+"Rrobat për të ftohtë – për të nxehtë – për shi": "Clothes for cold – for heat – for rain"
 });
 window.HPH_I18N.add('de', {
 "\"Bëj si unë\" për {0} minuta para ngrënies.": "„Mach es wie ich\" {0} Minuten vor dem Essen.",
@@ -1985,7 +1993,15 @@ window.HPH_I18N.add('de', {
 "Fytyrë me fytyrë": "Von Angesicht zu Angesicht",
 "Kur flisni, mbajeni fytyrën pranë fytyrës së fëmijës. Ai e sheh gojën dhe e imiton më lehtë.": "Halten Sie beim Sprechen Ihr Gesicht nah an dem Ihres Kindes. So sieht es Ihren Mund und ahmt leichter nach.",
 "Përsëritja ndihmon": "Wiederholung hilft",
-"Të njëjtat lojëra, libra dhe këngë çdo ditë. Fëmija e di çka vjen dhe provon ta thotë vetë.": "Jeden Tag dieselben Spiele, Bücher und Lieder. Ihr Kind weiß, was kommt, und versucht es selbst zu sagen."
+"Të njëjtat lojëra, libra dhe këngë çdo ditë. Fëmija e di çka vjen dhe provon ta thotë vetë.": "Jeden Tag dieselben Spiele, Bücher und Lieder. Ihr Kind weiß, was kommt, und versucht es selbst zu sagen.",
+"Ëmbëlsira": "Süßes",
+"Në ujë": "Im Wasser",
+"Të kripura": "Salzig",
+"Kur bie shi": "Wenn es regnet",
+"Fruta – perime – ëmbëlsira": "Obst – Gemüse – Süßes",
+"Kafshët shtëpiake – të egra – në ujë": "Haus- und Hoftiere – Wildtiere – Wassertiere",
+"Ushqimet e ëmbla – të tharta – të kripura": "Süßes – Saures – Salziges",
+"Rrobat për të ftohtë – për të nxehtë – për shi": "Kleidung für Kälte – für Hitze – für Regen"
 });
 window.HPH_GL_MODULES = ["l-aktivitetet", "l-bashke", "l-funksioni", "l-imitimi", "l-imitimi-obj", "l-instruksionet", "l-kerkesat", "l-klasifiko", "l-konceptet2", "l-motorika-fine", "l-motorika-globale", "l-nuk-shkon", "l-pershkruaj", "l-pojo", "l-pyetjet", "l-rreth-meje", "l-thuaj", "l-tregimet", "l-trupi", "l-vemendja", "l-vendet", "l-vetekujdesi", "l-vizuale", "p-dhomat", "p-emocionet", "p-kategorite", "p-konceptet", "p-ngjyrat", "p-objektet", "p-profesionet", "p-veprimet"];
 window.HPH_I18N.add('g-en', {
@@ -5996,7 +6012,15 @@ window.HPH_I18N.add('g-en', {
 "Fytyrë me fytyrë": "Face to face",
 "Kur flisni, mbajeni fytyrën pranë fytyrës së fëmijës. Ai e sheh gojën dhe e imiton më lehtë.": "When you talk, keep your face close to your child’s. They see your mouth and imitate it more easily.",
 "Përsëritja ndihmon": "Repetition helps",
-"Të njëjtat lojëra, libra dhe këngë çdo ditë. Fëmija e di çka vjen dhe provon ta thotë vetë.": "The same games, books and songs every day. Your child knows what comes next and tries to say it."
+"Të njëjtat lojëra, libra dhe këngë çdo ditë. Fëmija e di çka vjen dhe provon ta thotë vetë.": "The same games, books and songs every day. Your child knows what comes next and tries to say it.",
+"Ëmbëlsira": "Sweets",
+"Në ujë": "In the water",
+"Të kripura": "Salty",
+"Kur bie shi": "When it rains",
+"Fruta – perime – ëmbëlsira": "Fruit – vegetables – sweets",
+"Kafshët shtëpiake – të egra – në ujë": "Pets and farm animals – wild animals – water animals",
+"Ushqimet e ëmbla – të tharta – të kripura": "Sweet – sour – salty food",
+"Rrobat për të ftohtë – për të nxehtë – për shi": "Clothes for cold – for heat – for rain"
 });
 window.HPH_I18N.add('g-de', {
 "A e tha fëmija \"akullorja\"? Pranohet edhe fjala e tij për këtë send.": "Hat das Kind „Eis\" gesagt? Auch sein eigenes Wort dafür zählt.",
@@ -10006,5 +10030,13 @@ window.HPH_I18N.add('g-de', {
 "Fytyrë me fytyrë": "Von Angesicht zu Angesicht",
 "Kur flisni, mbajeni fytyrën pranë fytyrës së fëmijës. Ai e sheh gojën dhe e imiton më lehtë.": "Halten Sie beim Sprechen Ihr Gesicht nah an dem Ihres Kindes. So sieht es Ihren Mund und ahmt leichter nach.",
 "Përsëritja ndihmon": "Wiederholung hilft",
-"Të njëjtat lojëra, libra dhe këngë çdo ditë. Fëmija e di çka vjen dhe provon ta thotë vetë.": "Jeden Tag dieselben Spiele, Bücher und Lieder. Ihr Kind weiß, was kommt, und versucht es selbst zu sagen."
+"Të njëjtat lojëra, libra dhe këngë çdo ditë. Fëmija e di çka vjen dhe provon ta thotë vetë.": "Jeden Tag dieselben Spiele, Bücher und Lieder. Ihr Kind weiß, was kommt, und versucht es selbst zu sagen.",
+"Ëmbëlsira": "Süßes",
+"Në ujë": "Im Wasser",
+"Të kripura": "Salzig",
+"Kur bie shi": "Wenn es regnet",
+"Fruta – perime – ëmbëlsira": "Obst – Gemüse – Süßes",
+"Kafshët shtëpiake – të egra – në ujë": "Haus- und Hoftiere – Wildtiere – Wassertiere",
+"Ushqimet e ëmbla – të tharta – të kripura": "Süßes – Saures – Salziges",
+"Rrobat për të ftohtë – për të nxehtë – për shi": "Kleidung für Kälte – für Hitze – für Regen"
 });

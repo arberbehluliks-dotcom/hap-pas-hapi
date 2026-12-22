@@ -383,3 +383,15 @@ form:has(select[name=per] option[value=x]:checked) .logodates{display:flex}
 .coachic{flex:0 0 auto;width:56px;height:56px;border-radius:50%;background:#fff;display:grid;place-items:center;color:var(--sun-d,#9A5B00)}
 .coachic .ic{width:32px;height:32px;font-size:32px}
 .coach .linkbtn .ic{width:16px;height:16px;vertical-align:-3px}
+
+/* fotot reale */
+img.ph{width:84%;height:84%;object-fit:contain;border-radius:16px;display:block;margin:auto}
+.opt.sm img.ph{width:36%;height:36%}
+img.ph.off{filter:grayscale(1) brightness(.55)}
+.bigpic img.ph{width:100%;height:100%}
+.showcard img.ph{width:120px;height:120px}
+.phcount,.phrow{display:flex;flex-wrap:wrap;gap:4px;justify-content:center;align-items:center;width:100%;height:100%}
+.phcount img.ph{width:30%;height:auto;aspect-ratio:1}
+.phrow img.ph{width:45%;height:auto;aspect-ratio:1}
+.apples img.ph{width:30%;height:auto;aspect-ratio:1;display:inline-block}
+.opt .apples .ic{font-size:min(46px,11vw)}

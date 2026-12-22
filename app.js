@@ -1051,7 +1051,7 @@ Object.assign(GEN, {
 });
 /* Loja e kontrollit: e njëjta bateri për çdo grup moshe (versioni T1), me të njëjtat figura çdo herë,
    që rezultatet e muajve të ndryshëm të krahasohen drejtpërdrejt. */
-const TEST_VER = 'T1';
+const TEST_VER = 'T2'; // T2: 3 figura në çdo pyetje (dhjetor 2026); nuk krahasohet me T1
 const TESTS = {
   b1: [['bej-si-une', 2, 1], ['imitim-objekte', 1, 1], ['me-trego', 3, 1], ['pjeset-trupit', 2, 1], ['zerat-kafsheve', 2, 1], ['emerto', 2, 1], ['si-ndihet', 1, 1]],
   b2: [['me-trego', 2], ['pjeset-trupit', 1], ['madh-vogel', 2], ['pak-shume', 2], ['si-ndihet', 2], ['cka-nuk-shkon', 1], ['radhit-hapat', 1, 1], ['emerto', 2], ['rimat', 1, 1], ['rrokjet', 1, 1], ['loja-motit', 1], ['ploteso-fjaline', 1]],
@@ -1145,7 +1145,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v28';
+const APP_VER = 'hph-v29';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1271,6 +1271,10 @@ const modeName = (gid, mk) => { const m = modesOf(gid).find(([k]) => k === mk); 
 for (const un of P.UNITS) GEN[un.id] = (lvl, n) => { const ex = un.extra && un.extra[S.pmode]; return ex ? libItems(un.id, S.pmode, ex, lvl, n) : progGen(un.id, S.pmode || 'r', lvl, n); };
 for (const m of L.M) GEN[m.id] = (lvl, n) => { const mk = m.modes[S.pmode] ? S.pmode : Object.keys(m.modes)[0]; return libItems(m.id, mk, m.modes[mk], lvl, n); };
 // vizatimi i figurave të programit (emoji, ngjyra, skena)
+// foto reale kur e kemi, përndryshe ikona ose emoji
+const PH = window.HPH_FOTO || {};
+const ph = (k, cls = '', st = '') => PH[k] ? `<img class="ph ${cls}" src="foto/${PH[k]}.webp" alt="" decoding="async"${st ? ` style="${st}"` : ''}>` : '';
+const pic = (i) => ph(i) || icon(i);
 function vis(v) {
   if (!v) return '';
   if (v.sw) return `<span class="swatch" style="background:${v.sw}"></span>${v.cap ? `<span class="emocap">${esc(v.cap)}</span>` : ''}`;
@@ -1278,11 +1282,14 @@ function vis(v) {
   if (v.dot) return `<span class="lightbox"><span class="ldot" style="background:${v.dot}"></span></span>`;
   if (v.bar) return `<span class="vbar" style="height:${v.bar}px"></span>`;
   if (v.pos2) return `<span class="sky ${v.pos2}"><span class="emo">${v.e}</span></span>`;
-  if (v.i) return icon(v.i);
+  if (v.i) return pic(v.i);
+  if (v.row && v.row.every((e) => PH[e])) return `<span class="phrow">${v.row.map((e) => ph(e)).join('')}</span>`;
   if (v.row) return `<span class="emorow">${v.row.map((e) => `<span class="emo">${e}</span>`).join('')}</span>`;
+  if (v.c && PH[v.e]) return `<span class="phcount">${Array.from({ length: v.c }, () => ph(v.e)).join('')}</span>`;
   if (v.c) return `<span class="emocount">${Array.from({ length: v.c }, () => `<span>${v.e}</span>`).join('')}</span>`;
   if (v.o && v.pos === 'wet') return `<span class="emo wet">${v.e}<span class="drops">💧💧</span></span>`;
   if (v.o) return `<span class="scene ${v.pos}"><span class="base">${v.e}</span><span class="obj">${v.o}</span></span>`;
+  if (PH[v.e] && !v.dirty) return ph(v.e, v.off ? 'off' : '', `transform:scale(${Math.min(v.s || 1, 1.15)}) scaleX(${v.w || 1})`) + (v.cap ? `<span class="emocap">${esc(v.cap)}</span>` : '');
   return `<span class="emo ${v.off ? 'off' : ''}" style="transform:scale(${v.s || 1}) scaleX(${v.w || 1})">${v.e}${v.dirty ? '<span class="dirt"></span>' : ''}</span>${v.cap ? `<span class="emocap">${esc(v.cap)}</span>` : ''}`;
 }
 
@@ -1328,18 +1335,18 @@ function vGame() {
   const prompt = `<div class="prompt"><button class="say" aria-label="Dëgjo udhëzimin" data-a="say">${icon('speaker')}</button><span>${esc(it.type === 'memory' && it.phase === 'ask' ? it.ask : it.prompt)}</span></div>`;
   const fb = g.mode === 'test' ? (g.fb ? '<span>Faleminderit!</span>' : '') : g.fb === 'ok' ? '<span class="fb-ok">Bravo!</span>' : g.fb === 'try' ? '<span class="fb-try">Provo përsëri</span>' : '';
   let body = '';
-  const optInner = (o) => o.vis ? vis(o.vis) : o.count ? `<span class="apples">${Array.from({ length: o.count }, () => icon(o.ci || 'apple')).join('')}</span>`
-    : o.long ? `<span class="optlong">${esc(o.txt)}</span>` : o.txt ? `<span class="optxt">${esc(o.txt)}</span>` : o.color ? `<span style="color:${o.color}">${icon(o.i, 'fill')}</span>` : icon(o.i);
+  const optInner = (o) => o.vis ? vis(o.vis) : o.count ? `<span class="apples">${Array.from({ length: o.count }, () => pic(o.ci || 'apple')).join('')}</span>`
+    : o.long ? `<span class="optlong">${esc(o.txt)}</span>` : o.txt ? `<span class="optxt">${esc(o.txt)}</span>` : o.color ? `<span style="color:${o.color}">${icon(o.i, 'fill')}</span>` : pic(o.i);
   const opts = (list, act = 'pick') => `<div class="opts ${list.some((o) => o.long) ? 'optslong' : ''}">${list.map((o) => `<button class="opt ${o.sm ? 'sm' : o.md ? 'md' : ''} ${g.hint === o.key ? 'hint' : ''} ${g.picked === o.key ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="${act}" data-v="${esc(o.key)}">${optInner(o)}</button>`).join('')}</div>`;
-  const show = (sh) => !sh ? '' : sh.vis ? `<div class="bigpic progpic small">${vis(sh.vis)}</div>` : `<div class="card showcard">${sh.i ? `<span style="color:${sh.color || 'var(--ink)'}">${icon(sh.i, sh.color ? 'fill' : '')}</span>` : ''}${sh.txt ? `<span class="optxt">${esc(sh.txt)}</span>` : ''}</div>`;
+  const show = (sh) => !sh ? '' : sh.vis ? `<div class="bigpic progpic small">${vis(sh.vis)}</div>` : `<div class="card showcard">${sh.i ? (!sh.color && PH[sh.i] ? ph(sh.i) : `<span style="color:${sh.color || 'var(--ink)'}">${icon(sh.i, sh.color ? 'fill' : '')}</span>`) : ''}${sh.txt ? `<span class="optxt">${esc(sh.txt)}</span>` : ''}</div>`;
   if (it.type === 'pick') {
     const arrow = it.arrow == null ? '' : `<div class="card showcard"><span style="color:var(--sun-d)">${icon('face')}</span><span class="arrowic" style="transform:rotate(${it.arrow}deg)">${icon('point')}</span></div>`;
     body = `${it.story ? `<div class="card story">${esc(it.story)}</div>` : ''}${show(it.show)}${arrow}${opts(it.opts)}`;
   } else if (it.type === 'reveal') {
-    body = it.open ? `<div class="bigpic reveal open" aria-live="polite">${icon(it.obj.i)}<span>${esc(it.name)}</span></div>`
+    body = it.open ? `<div class="bigpic reveal open" aria-live="polite">${pic(it.obj.i)}<span>${esc(it.name)}</span></div>`
       : `<button class="bigpic reveal" aria-label="Hape kutinë" data-a="reveal">${icon('gift')}</button>`;
   } else if (it.type === 'order') {
-    body = `<div class="opts">${it.opts.map((o) => { const n = it.chosen.indexOf(o.key); return `<button class="opt ${g.hint === o.key ? 'hint' : ''} ${n >= 0 ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="order" data-v="${o.key}" ${n >= 0 ? 'disabled' : ''}>${n >= 0 ? `<span class="num">${n + 1}</span>` : ''}${o.vis ? vis({ ...o.vis, cap: o.label }) : icon(o.i)}</button>`; }).join('')}</div>
+    body = `<div class="opts">${it.opts.map((o) => { const n = it.chosen.indexOf(o.key); return `<button class="opt ${g.hint === o.key ? 'hint' : ''} ${n >= 0 ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="order" data-v="${o.key}" ${n >= 0 ? 'disabled' : ''}>${n >= 0 ? `<span class="num">${n + 1}</span>` : ''}${o.vis ? vis({ ...o.vis, cap: o.label }) : pic(o.i)}</button>`; }).join('')}</div>
       <p class="muted small" style="text-align:center">Prek fotot me radhë: çka vjen së pari, pastaj…</p>`;
   } else if (it.type === 'gonogo') {
     body = `<div class="bigpic" style="color:${it.go ? '#E0A020' : '#4A5A7A'}">${icon(it.go ? 'sun' : 'moon')}</div>
@@ -1355,7 +1362,7 @@ function vGame() {
       <polyline class="trail" points="" fill="none" stroke="#1F7A80" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
       <circle class="startdot" r="16" fill="#2E7D4F"/></svg></div>`;
   } else {
-    const steps = hasVid(it) && !g.vrec ? `<div class="vidbox"><video id="pvid" playsinline preload="auto"></video><button class="vidplay" aria-label="Shiko përsëri" data-a="vidPlay">${icon('play', 'fill')}</button></div>` : g.vrec ? '' : it.vis ? `<div class="bigpic progpic">${vis(it.vis)}</div>` : it.vis === null ? '' : it.steps ? `<div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${it.steps.map((st) => `<div class="opt" style="height:110px"><span style="font-size:60px;color:var(--teal)">${icon(st[1])}</span></div>`).join('')}</div>` : `<div class="bigpic" style="width:min(220px,60vw)">${icon(it.i)}</div>`;
+    const steps = hasVid(it) && !g.vrec ? `<div class="vidbox"><video id="pvid" playsinline preload="auto"></video><button class="vidplay" aria-label="Shiko përsëri" data-a="vidPlay">${icon('play', 'fill')}</button></div>` : g.vrec ? '' : it.vis ? `<div class="bigpic progpic">${vis(it.vis)}</div>` : it.vis === null ? '' : it.steps ? `<div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${it.steps.map((st) => `<div class="opt" style="height:110px"><span style="font-size:60px;color:var(--teal)">${pic(st[1])}</span></div>`).join('')}</div>` : `<div class="bigpic" style="width:min(220px,60vw)">${pic(it.i)}</div>`;
     body = `<span class="parentbar">PRINDI SHËNON</span>${steps}${vidPanel(g, it)}${g.vrec ? '' : earPanel(g, it)}<p class="muted" style="font-weight:800">${esc(it.hint)}</p>
       <div class="stack"><button class="btn btn-p" data-a="score" data-v="0">Po, vetë</button><button class="btn btn-s" data-a="score" data-v="2">Me ndihmë</button><button class="btn btn-g" data-a="score" data-v="3">Ende jo</button></div>`;
   }
