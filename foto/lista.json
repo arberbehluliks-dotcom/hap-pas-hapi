@@ -1,0 +1,1436 @@
+[
+{
+"k": "molle",
+"q": "red apple fruit white background",
+"keys": [
+"apple",
+"🍎"
+],
+"n": "mollë"
+},
+{
+"k": "banane",
+"q": "banana fruit white background",
+"keys": [
+"banana",
+"🍌"
+],
+"n": "banane"
+},
+{
+"k": "buke",
+"q": "loaf of bread white background",
+"keys": [
+"bread",
+"🍞",
+"🥖"
+],
+"n": "bukë"
+},
+{
+"k": "qumesht",
+"q": "glass of milk white background",
+"keys": [
+"🥛"
+],
+"n": "qumësht"
+},
+{
+"k": "veze",
+"q": "chicken egg white background",
+"keys": [
+"🥚"
+],
+"n": "vezë"
+},
+{
+"k": "djath",
+"q": "cheese white background",
+"keys": [
+"🧀"
+],
+"n": "djathë"
+},
+{
+"k": "portokall",
+"q": "orange fruit white background",
+"keys": [
+"orange",
+"🍊"
+],
+"n": "portokall"
+},
+{
+"k": "dardhe",
+"q": "pear fruit white background",
+"keys": [
+"🍐"
+],
+"n": "dardhë"
+},
+{
+"k": "rrush",
+"q": "grapes white background",
+"keys": [
+"🍇"
+],
+"n": "rrush"
+},
+{
+"k": "karote",
+"q": "carrot white background",
+"keys": [
+"🥕"
+],
+"n": "karotë"
+},
+{
+"k": "domate",
+"q": "tomato white background",
+"keys": [
+"🍅"
+],
+"n": "domate"
+},
+{
+"k": "akullore",
+"q": "ice cream cone",
+"keys": [
+"icecream",
+"🍦"
+],
+"n": "akullore"
+},
+{
+"k": "luleshtrydhe",
+"q": "strawberry white background",
+"keys": [
+"🍓"
+],
+"n": "luleshtrydhe"
+},
+{
+"k": "qershi",
+"q": "cherries white background",
+"keys": [
+"🍒"
+],
+"n": "qershi"
+},
+{
+"k": "limon",
+"q": "lemon fruit white background",
+"keys": [
+"🍋"
+],
+"n": "limon"
+},
+{
+"k": "shalqi",
+"q": "watermelon slice",
+"keys": [
+"🍉"
+],
+"n": "shalqi"
+},
+{
+"k": "kastravec",
+"q": "cucumber white background",
+"keys": [
+"🥒"
+],
+"n": "kastravec"
+},
+{
+"k": "patate",
+"q": "potato white background",
+"keys": [
+"🥔"
+],
+"n": "patate"
+},
+{
+"k": "qepe",
+"q": "onion white background",
+"keys": [
+"🧅"
+],
+"n": "qepë"
+},
+{
+"k": "misri",
+"q": "corn cob white background",
+"keys": [
+"🌽"
+],
+"n": "misër"
+},
+{
+"k": "brokoli",
+"q": "broccoli white background",
+"keys": [
+"🥦"
+],
+"n": "brokoli"
+},
+{
+"k": "speca",
+"q": "bell pepper white background",
+"keys": [
+"🫑"
+],
+"n": "spec"
+},
+{
+"k": "biskote",
+"q": "cookie biscuit white background",
+"keys": [
+"🍪"
+],
+"n": "biskotë"
+},
+{
+"k": "cokollate",
+"q": "chocolate bar",
+"keys": [
+"🍫"
+],
+"n": "çokollatë"
+},
+{
+"k": "mjalte",
+"q": "honey jar",
+"keys": [
+"🍯"
+],
+"n": "mjaltë"
+},
+{
+"k": "torte",
+"q": "cake slice",
+"keys": [
+"🍰"
+],
+"n": "tortë"
+},
+{
+"k": "karamele",
+"q": "candy sweets",
+"keys": [
+"🍬",
+"🍭"
+],
+"n": "karamele"
+},
+{
+"k": "krofne",
+"q": "donut white background",
+"keys": [
+"🍩"
+],
+"n": "krofnë"
+},
+{
+"k": "kek",
+"q": "cupcake",
+"keys": [
+"🧁"
+],
+"n": "kek"
+},
+{
+"k": "kafe",
+"q": "cup of coffee",
+"keys": [
+"☕"
+],
+"n": "kafe"
+},
+{
+"k": "supe",
+"q": "bowl of soup",
+"keys": [
+"🍲"
+],
+"n": "supë"
+},
+{
+"k": "pice",
+"q": "pizza slice",
+"keys": [
+"🍕"
+],
+"n": "picë"
+},
+{
+"k": "caj",
+"q": "teapot",
+"keys": [
+"🫖"
+],
+"n": "çaj"
+},
+{
+"k": "akull",
+"q": "ice cubes",
+"keys": [
+"🧊"
+],
+"n": "akull"
+},
+{
+"k": "leng",
+"q": "glass of juice with straw",
+"keys": [
+"🥤"
+],
+"n": "lëng"
+},
+{
+"k": "kripur",
+"q": "pretzel",
+"keys": [
+"🥨"
+],
+"n": "kripur"
+},
+{
+"k": "patatina",
+"q": "french fries",
+"keys": [
+"🍟"
+],
+"n": "patatina"
+},
+{
+"k": "arra",
+"q": "peanuts",
+"keys": [
+"🥜"
+],
+"n": "kikirikë"
+},
+{
+"k": "mish",
+"q": "raw meat steak",
+"keys": [
+"🥩"
+],
+"n": "mish"
+},
+{
+"k": "veze-tigan",
+"q": "fried egg in pan",
+"keys": [
+"🍳"
+],
+"n": "vezë në tigan"
+},
+{
+"k": "shishe-bebi",
+"q": "baby bottle",
+"keys": [
+"🍼"
+],
+"n": "biberon"
+},
+{
+"k": "luge",
+"q": "spoon white background",
+"keys": [
+"spoon",
+"🥄"
+],
+"n": "lugë"
+},
+{
+"k": "pjate",
+"q": "empty plate with fork and knife",
+"keys": [
+"🍽️",
+"🍴"
+],
+"n": "pjatë"
+},
+{
+"k": "thike",
+"q": "kitchen knife white background",
+"keys": [
+"🔪"
+],
+"n": "thikë"
+},
+{
+"k": "gote",
+"q": "empty drinking glass",
+"keys": [
+"cup"
+],
+"n": "gotë"
+},
+{
+"k": "gote-plot",
+"q": "glass full of water",
+"keys": [
+"cupFull"
+],
+"n": "gotë plot"
+},
+{
+"k": "gote-gjysme",
+"q": "glass half full of water",
+"keys": [
+"cupHalf"
+],
+"n": "gotë përgjysmë"
+},
+{
+"k": "karrige",
+"q": "wooden chair white background",
+"keys": [
+"chair",
+"🪑"
+],
+"n": "karrige"
+},
+{
+"k": "shtrat",
+"q": "bed bedroom",
+"keys": [
+"bed",
+"🛏️"
+],
+"n": "shtrat"
+},
+{
+"k": "divan",
+"q": "sofa couch",
+"keys": [
+"sofa",
+"🛋️"
+],
+"n": "divan"
+},
+{
+"k": "dere",
+"q": "wooden door",
+"keys": [
+"🚪"
+],
+"n": "derë"
+},
+{
+"k": "celes",
+"q": "house key white background",
+"keys": [
+"🔑"
+],
+"n": "çelës"
+},
+{
+"k": "sapun",
+"q": "bar of soap",
+"keys": [
+"soap",
+"🧼"
+],
+"n": "sapun"
+},
+{
+"k": "peshqir",
+"q": "folded towel",
+"keys": [
+"towel"
+],
+"n": "peshqir"
+},
+{
+"k": "furce",
+"q": "toothbrush",
+"keys": [
+"brush",
+"🪥"
+],
+"n": "furçë dhëmbësh"
+},
+{
+"k": "paste",
+"q": "toothpaste tube",
+"keys": [
+"paste"
+],
+"n": "pastë dhëmbësh"
+},
+{
+"k": "tualet",
+"q": "toilet bowl bathroom",
+"keys": [
+"toilet",
+"🚽"
+],
+"n": "tualet"
+},
+{
+"k": "leter-tualeti",
+"q": "toilet paper roll",
+"keys": [
+"paper"
+],
+"n": "letër tualeti"
+},
+{
+"k": "cezme-hapur",
+"q": "running water tap faucet",
+"keys": [
+"tapOn"
+],
+"n": "çezma e hapur"
+},
+{
+"k": "cezme-mbyllur",
+"q": "bathroom faucet",
+"keys": [
+"tapOff"
+],
+"n": "çezma e mbyllur"
+},
+{
+"k": "pika-uji",
+"q": "water drop",
+"keys": [
+"drop",
+"💧"
+],
+"n": "pikë uji"
+},
+{
+"k": "vaske",
+"q": "bathtub",
+"keys": [
+"🛁"
+],
+"n": "vaskë"
+},
+{
+"k": "kuti",
+"q": "cardboard box",
+"keys": [
+"box",
+"📦"
+],
+"n": "kuti"
+},
+{
+"k": "telefon",
+"q": "smartphone white background",
+"keys": [
+"📱"
+],
+"n": "telefon"
+},
+{
+"k": "gersher",
+"q": "scissors white background",
+"keys": [
+"✂️"
+],
+"n": "gërshërë"
+},
+{
+"k": "fshese",
+"q": "broom",
+"keys": [
+"🧹"
+],
+"n": "fshesë"
+},
+{
+"k": "llambe",
+"q": "light bulb",
+"keys": [
+"💡"
+],
+"n": "llambë"
+},
+{
+"k": "kosh",
+"q": "laundry basket",
+"keys": [
+"🧺"
+],
+"n": "kosh"
+},
+{
+"k": "ore-alarm",
+"q": "alarm clock",
+"keys": [
+"⏰"
+],
+"n": "orë alarmi"
+},
+{
+"k": "zjarrfikese",
+"q": "fire extinguisher",
+"keys": [
+"🧯"
+],
+"n": "zjarrfikëse"
+},
+{
+"k": "zarf",
+"q": "envelope letter",
+"keys": [
+"✉️",
+"📨"
+],
+"n": "zarf"
+},
+{
+"k": "kuti-postare",
+"q": "mailbox",
+"keys": [
+"📮"
+],
+"n": "kuti postare"
+},
+{
+"k": "shtepi",
+"q": "house exterior",
+"keys": [
+"home",
+"🏠"
+],
+"n": "shtëpi"
+},
+{
+"k": "top",
+"q": "football soccer ball white background",
+"keys": [
+"ball",
+"⚽"
+],
+"n": "top"
+},
+{
+"k": "kube",
+"q": "toy building blocks",
+"keys": [
+"blocks",
+"🧱"
+],
+"n": "kube"
+},
+{
+"k": "liber",
+"q": "closed book white background",
+"keys": [
+"book",
+"📕",
+"📒"
+],
+"n": "libër"
+},
+{
+"k": "liber-hapur",
+"q": "open book",
+"keys": [
+"📖"
+],
+"n": "libër i hapur"
+},
+{
+"k": "libra",
+"q": "stack of books",
+"keys": [
+"📚"
+],
+"n": "libra"
+},
+{
+"k": "laps",
+"q": "pencil white background",
+"keys": [
+"✏️"
+],
+"n": "laps"
+},
+{
+"k": "lapsa-ngjyra",
+"q": "crayons",
+"keys": [
+"🖍️"
+],
+"n": "lapsa me ngjyra"
+},
+{
+"k": "ngjyra",
+"q": "paint palette brushes",
+"keys": [
+"🎨"
+],
+"n": "ngjyra"
+},
+{
+"k": "arush",
+"q": "teddy bear",
+"keys": [
+"🧸"
+],
+"n": "arush pelushi"
+},
+{
+"k": "balon",
+"q": "red balloon",
+"keys": [
+"🎈"
+],
+"n": "balonë"
+},
+{
+"k": "rruaza",
+"q": "wooden beads toy",
+"keys": [
+"beads"
+],
+"n": "rruaza"
+},
+{
+"k": "cante",
+"q": "school backpack",
+"keys": [
+"🎒"
+],
+"n": "çantë shkolle"
+},
+{
+"k": "muzike",
+"q": "musical notes headphones",
+"keys": [
+"music",
+"🎵"
+],
+"n": "muzikë"
+},
+{
+"k": "fizarmonike",
+"q": "accordion instrument",
+"keys": [
+"🪗"
+],
+"n": "fizarmonikë"
+},
+{
+"k": "mikrofon",
+"q": "microphone",
+"keys": [
+"🎤"
+],
+"n": "mikrofon"
+},
+{
+"k": "numerator",
+"q": "abacus toy",
+"keys": [
+"🧮"
+],
+"n": "numërator"
+},
+{
+"k": "maice",
+"q": "t-shirt white background",
+"keys": [
+"shirt",
+"👕"
+],
+"n": "maicë"
+},
+{
+"k": "pantallona",
+"q": "jeans trousers white background",
+"keys": [
+"pants",
+"👖"
+],
+"n": "pantallona"
+},
+{
+"k": "corape",
+"q": "pair of socks",
+"keys": [
+"sock",
+"🧦"
+],
+"n": "çorape"
+},
+{
+"k": "kepuce",
+"q": "sneakers shoes white background",
+"keys": [
+"shoe",
+"👟"
+],
+"n": "këpucë"
+},
+{
+"k": "kapele",
+"q": "baseball cap",
+"keys": [
+"cap",
+"🧢"
+],
+"n": "kapelë"
+},
+{
+"k": "xhakete",
+"q": "winter jacket white background",
+"keys": [
+"jacket",
+"🧥"
+],
+"n": "xhaketë"
+},
+{
+"k": "syze-dielli",
+"q": "sunglasses white background",
+"keys": [
+"glasses",
+"🕶️"
+],
+"n": "syze dielli"
+},
+{
+"k": "syze",
+"q": "eyeglasses",
+"keys": [
+"👓"
+],
+"n": "syze"
+},
+{
+"k": "cizme",
+"q": "rubber rain boots",
+"keys": [
+"boots",
+"👢"
+],
+"n": "çizme"
+},
+{
+"k": "cizme-dimri",
+"q": "winter hiking boots",
+"keys": [
+"🥾"
+],
+"n": "çizme dimri"
+},
+{
+"k": "shall",
+"q": "knitted scarf",
+"keys": [
+"scarf",
+"🧣"
+],
+"n": "shall"
+},
+{
+"k": "doreza",
+"q": "winter gloves",
+"keys": [
+"🧤"
+],
+"n": "doreza"
+},
+{
+"k": "ombrelle",
+"q": "umbrella open",
+"keys": [
+"umbrella",
+"☂️",
+"🌂"
+],
+"n": "ombrellë"
+},
+{
+"k": "pantallona-shkurta",
+"q": "shorts clothing",
+"keys": [
+"🩳"
+],
+"n": "pantallona të shkurtra"
+},
+{
+"k": "rroba-banje",
+"q": "swimsuit",
+"keys": [
+"👙"
+],
+"n": "rroba banje"
+},
+{
+"k": "papuce",
+"q": "flip flops sandals",
+"keys": [
+"🩴"
+],
+"n": "papuçe"
+},
+{
+"k": "qen",
+"q": "dog",
+"keys": [
+"🐶"
+],
+"n": "qen"
+},
+{
+"k": "mace",
+"q": "cat kitten",
+"keys": [
+"🐱"
+],
+"n": "mace"
+},
+{
+"k": "lope",
+"q": "cow",
+"keys": [
+"🐮",
+"🐄"
+],
+"n": "lopë"
+},
+{
+"k": "dele",
+"q": "sheep",
+"keys": [
+"🐑"
+],
+"n": "dele"
+},
+{
+"k": "pule",
+"q": "hen chicken",
+"keys": [
+"🐔"
+],
+"n": "pulë"
+},
+{
+"k": "kale",
+"q": "horse",
+"keys": [
+"🐴"
+],
+"n": "kalë"
+},
+{
+"k": "derr",
+"q": "pig",
+"keys": [
+"🐷"
+],
+"n": "derr"
+},
+{
+"k": "lepur",
+"q": "rabbit",
+"keys": [
+"🐇",
+"🐰"
+],
+"n": "lepur"
+},
+{
+"k": "breshke",
+"q": "tortoise",
+"keys": [
+"🐢"
+],
+"n": "breshkë"
+},
+{
+"k": "luan",
+"q": "lion",
+"keys": [
+"🦁"
+],
+"n": "luan"
+},
+{
+"k": "tigr",
+"q": "tiger",
+"keys": [
+"🐯"
+],
+"n": "tigër"
+},
+{
+"k": "ari",
+"q": "brown bear",
+"keys": [
+"🐻"
+],
+"n": "ari"
+},
+{
+"k": "ujk",
+"q": "wolf",
+"keys": [
+"🐺"
+],
+"n": "ujk"
+},
+{
+"k": "dhelper",
+"q": "red fox",
+"keys": [
+"🦊"
+],
+"n": "dhelpër"
+},
+{
+"k": "elefant",
+"q": "elephant",
+"keys": [
+"🐘"
+],
+"n": "elefant"
+},
+{
+"k": "gjirafe",
+"q": "giraffe",
+"keys": [
+"🦒"
+],
+"n": "gjirafë"
+},
+{
+"k": "gjarper",
+"q": "snake",
+"keys": [
+"🐍"
+],
+"n": "gjarpër"
+},
+{
+"k": "mi",
+"q": "mouse rodent",
+"keys": [
+"🐭"
+],
+"n": "mi"
+},
+{
+"k": "milingone",
+"q": "ant insect",
+"keys": [
+"🐜"
+],
+"n": "milingonë"
+},
+{
+"k": "blete",
+"q": "honey bee",
+"keys": [
+"🐝"
+],
+"n": "bletë"
+},
+{
+"k": "mollekuqe",
+"q": "ladybug",
+"keys": [
+"🐞"
+],
+"n": "mollëkuqe"
+},
+{
+"k": "vemje",
+"q": "caterpillar",
+"keys": [
+"🐛"
+],
+"n": "vemje"
+},
+{
+"k": "zogth",
+"q": "chick baby chicken",
+"keys": [
+"🐤",
+"🐥",
+"🐣"
+],
+"n": "zogth"
+},
+{
+"k": "bretkose",
+"q": "frog",
+"keys": [
+"🐸"
+],
+"n": "bretkosë"
+},
+{
+"k": "flutur",
+"q": "butterfly",
+"keys": [
+"🦋"
+],
+"n": "flutur"
+},
+{
+"k": "balene",
+"q": "whale",
+"keys": [
+"🐋",
+"🐳"
+],
+"n": "balenë"
+},
+{
+"k": "rinoqeront",
+"q": "rhinoceros",
+"keys": [
+"🦏"
+],
+"n": "rinoqeront"
+},
+{
+"k": "deve",
+"q": "camel",
+"keys": [
+"🐫"
+],
+"n": "deve"
+},
+{
+"k": "hipopotam",
+"q": "hippopotamus",
+"keys": [
+"🦛"
+],
+"n": "hipopotam"
+},
+{
+"k": "peshk",
+"q": "fish",
+"keys": [
+"🐟"
+],
+"n": "peshk"
+},
+{
+"k": "delfin",
+"q": "dolphin",
+"keys": [
+"🐬"
+],
+"n": "delfin"
+},
+{
+"k": "oktapod",
+"q": "octopus",
+"keys": [
+"🐙"
+],
+"n": "oktapod"
+},
+{
+"k": "gaforre",
+"q": "crab",
+"keys": [
+"🦀"
+],
+"n": "gaforre"
+},
+{
+"k": "peshkaqen",
+"q": "shark",
+"keys": [
+"🦈"
+],
+"n": "peshkaqen"
+},
+{
+"k": "kastor",
+"q": "beaver",
+"keys": [
+"🦫"
+],
+"n": "kastor"
+},
+{
+"k": "pertese",
+"q": "sloth",
+"keys": [
+"🦥"
+],
+"n": "përtac"
+},
+{
+"k": "bizon",
+"q": "bison",
+"keys": [
+"🦬"
+],
+"n": "bizon"
+},
+{
+"k": "makine",
+"q": "car",
+"keys": [
+"car",
+"🚗"
+],
+"n": "makinë"
+},
+{
+"k": "autobus",
+"q": "bus",
+"keys": [
+"🚌"
+],
+"n": "autobus"
+},
+{
+"k": "bicikleta",
+"q": "bicycle",
+"keys": [
+"🚲"
+],
+"n": "biçikletë"
+},
+{
+"k": "aeroplan",
+"q": "airplane",
+"keys": [
+"✈️",
+"🛫"
+],
+"n": "aeroplan"
+},
+{
+"k": "tren",
+"q": "train",
+"keys": [
+"🚂"
+],
+"n": "tren"
+},
+{
+"k": "ambulance",
+"q": "ambulance",
+"keys": [
+"🚑"
+],
+"n": "ambulancë"
+},
+{
+"k": "shkolle",
+"q": "school building",
+"keys": [
+"🏫"
+],
+"n": "shkollë"
+},
+{
+"k": "plazh",
+"q": "beach sea",
+"keys": [
+"🏖️"
+],
+"n": "plazh"
+},
+{
+"k": "park",
+"q": "park trees path",
+"keys": [
+"🏞️"
+],
+"n": "park"
+},
+{
+"k": "market",
+"q": "supermarket shopping cart",
+"keys": [
+"🛒"
+],
+"n": "market"
+},
+{
+"k": "spital",
+"q": "hospital building",
+"keys": [
+"🏥"
+],
+"n": "spital"
+},
+{
+"k": "stacion",
+"q": "bus stop",
+"keys": [
+"🚏"
+],
+"n": "stacion"
+},
+{
+"k": "pompe",
+"q": "gas station",
+"keys": [
+"⛽"
+],
+"n": "pompë benzine"
+},
+{
+"k": "stadium",
+"q": "football stadium",
+"keys": [
+"🏟️"
+],
+"n": "stadium"
+},
+{
+"k": "kinema",
+"q": "cinema theater",
+"keys": [
+"🎬"
+],
+"n": "kinema"
+},
+{
+"k": "det",
+"q": "sea waves",
+"keys": [
+"🌊"
+],
+"n": "det"
+},
+{
+"k": "diell",
+"q": "sun sky",
+"keys": [
+"sun",
+"🌞"
+],
+"n": "diell"
+},
+{
+"k": "shi",
+"q": "rain drops",
+"keys": [
+"rain",
+"🌧️"
+],
+"n": "shi"
+},
+{
+"k": "bore",
+"q": "snow winter",
+"keys": [
+"snow",
+"⛄"
+],
+"n": "borë"
+},
+{
+"k": "hene",
+"q": "moon night",
+"keys": [
+"🌙"
+],
+"n": "hënë"
+},
+{
+"k": "peme",
+"q": "tree",
+"keys": [
+"🌳"
+],
+"n": "pemë"
+},
+{
+"k": "bime",
+"q": "seedling sprout",
+"keys": [
+"🌱"
+],
+"n": "bimë"
+},
+{
+"k": "gur",
+"q": "rock stone",
+"keys": [
+"🪨"
+],
+"n": "gur"
+},
+{
+"k": "sy",
+"q": "human eye close up",
+"keys": [
+"eye",
+"👁️",
+"👀"
+],
+"n": "sy"
+},
+{
+"k": "hunde",
+"q": "human nose close up",
+"keys": [
+"nose",
+"👃"
+],
+"n": "hundë"
+},
+{
+"k": "goje",
+"q": "human mouth lips",
+"keys": [
+"mouth",
+"👄"
+],
+"n": "gojë"
+},
+{
+"k": "dore",
+"q": "human hand palm",
+"keys": [
+"hand",
+"🖐️"
+],
+"n": "dorë"
+},
+{
+"k": "kembe",
+"q": "human foot barefoot",
+"keys": [
+"foot"
+],
+"n": "këmbë"
+},
+{
+"k": "vesh",
+"q": "human ear",
+"keys": [
+"👂"
+],
+"n": "vesh"
+},
+{
+"k": "dhembe",
+"q": "tooth",
+"keys": [
+"🦷"
+],
+"n": "dhëmb"
+},
+{
+"k": "kembet",
+"q": "human leg",
+"keys": [
+"🦵"
+],
+"n": "këmbë"
+}
+]
