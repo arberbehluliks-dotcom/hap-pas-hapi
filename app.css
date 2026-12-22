@@ -427,3 +427,6 @@ img.ph.off{filter:grayscale(1) brightness(.55)}
 .opt img.ph + .emocap{margin-top:4px}
 .small-icons img.ph{max-width:26%;max-height:80px;margin:0}
 .small-icons .emopic{font-size:52px}
+.opt .apples.few img.ph{width:46%;max-height:46px}
+.opt .apples.few .emopic{font-size:min(38px,9.5vw)}
+.opt .apples{width:100%}

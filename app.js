@@ -1163,7 +1163,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v31';
+const APP_VER = 'hph-v32';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1299,7 +1299,9 @@ const PLAIN = { on: false }; // te të kundërtat: pa foto, nëse mungon ndonjë
 const pic = (i) => ph(i) || emoPic(i);
 const hasPh = (o) => o.vis ? !!(o.vis.e && PH[o.vis.e] && !o.vis.o && !o.vis.dirty && !o.vis.w && !o.vis.pos2) : !!PH[o.i];
 const PAIR_GAMES = ['p-konceptet', 'l-konceptet2', 'madh-vogel'];
-const plainItem = (it) => PAIR_GAMES.includes(it.game) && it.opts && !it.opts.every((o) => o.key === 'x' || hasPh(o));
+// «një apo shumë»: fotot që vetë tregojnë disa copa (tufë banane, palë çorape) do ta ngatërronin fëmijën
+const MANY_PH = ['banana', 'blocks', 'boots', 'sock', 'shoe', 'beads', 'glasses'];
+const plainItem = (it) => (it.game === 'nje-shume' && it.opts.some((o) => MANY_PH.includes(o.ci))) || PAIR_GAMES.includes(it.game) && it.opts && !it.opts.every((o) => o.key === 'x' || hasPh(o));
 function vis(v) {
   if (!v) return '';
   if (v.sw) return `<span class="swatch" style="background:${v.sw}"></span>${v.cap ? `<span class="emocap">${esc(v.cap)}</span>` : ''}`;
@@ -1361,7 +1363,7 @@ function vGame() {
   const prompt = `<div class="prompt"><button class="say" aria-label="Dëgjo udhëzimin" data-a="say">${icon('speaker')}</button><span>${esc(it.type === 'memory' && it.phase === 'ask' ? it.ask : it.prompt)}</span></div>`;
   const fb = g.mode === 'test' ? (g.fb ? '<span>Faleminderit!</span>' : '') : g.fb === 'ok' ? '<span class="fb-ok">Bravo!</span>' : g.fb === 'try' ? '<span class="fb-try">Provo përsëri</span>' : '';
   let body = ''; PLAIN.on = plainItem(it);
-  const optInner = (o) => o.vis ? vis(o.vis) : o.count ? `<span class="apples">${Array.from({ length: o.count }, () => pic(o.ci || 'apple')).join('')}</span>`
+  const optInner = (o) => o.vis ? vis(o.vis) : o.count ? `<span class="apples ${it.opts.every((x) => (x.count || 0) <= 3) ? 'few' : ''}">${Array.from({ length: o.count }, () => pic(o.ci || 'apple')).join('')}</span>`
     : o.long ? `<span class="optlong">${esc(o.txt)}</span>` : o.txt ? `<span class="optxt">${esc(o.txt)}</span>` : o.color ? `<span style="color:${o.color}">${icon(o.i, 'fill')}</span>` : pic(o.i);
   const opts = (list, act = 'pick') => `<div class="opts ${list.some((o) => o.long) ? 'optslong' : ''}">${list.map((o) => `<button class="opt ${o.sm ? 'sm' : o.md ? 'md' : ''} ${g.hint === o.key ? 'hint' : ''} ${g.picked === o.key ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="${act}" data-v="${esc(o.key)}">${optInner(o)}</button>`).join('')}</div>`;
   const show = (sh) => !sh ? '' : sh.vis ? `<div class="bigpic progpic small">${vis(sh.vis)}</div>` : `<div class="card showcard">${sh.i ? (!sh.color ? pic(sh.i) : `<span style="color:${sh.color || 'var(--ink)'}">${icon(sh.i, sh.color ? 'fill' : '')}</span>`) : ''}${sh.txt ? `<span class="optxt">${esc(sh.txt)}</span>` : ''}</div>`;
