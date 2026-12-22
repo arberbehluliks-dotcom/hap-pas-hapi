@@ -1248,5 +1248,241 @@
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "page": "https://commons.wikimedia.org/wiki/File:Roman_numerals_on_alarm_clock_(Unsplash).jpg",
   "src": "commons"
+ },
+ "buke": {
+  "n": "bukë",
+  "keys": [
+   "bread",
+   "🍞",
+   "🥖"
+  ],
+  "title": "File:Fresh Bread and Butter (Unsplash).jpg",
+  "author": "Brooke Cagle brookecagle",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Fresh_Bread_and_Butter_(Unsplash).jpg",
+  "src": "commons"
+ },
+ "qumesht": {
+  "n": "qumësht",
+  "keys": [
+   "🥛"
+  ],
+  "title": "File:Milk-2474993 1920.jpg",
+  "author": "Couleur",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Milk-2474993_1920.jpg",
+  "src": "commons"
+ },
+ "paste": {
+  "n": "pastë dhëmbësh",
+  "keys": [
+   "paste"
+  ],
+  "title": "File:Toothbrush, Toothpaste, Dental Care (571741).jpg",
+  "author": "Steve Buissinne, South Africa",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Toothbrush,_Toothpaste,_Dental_Care_(571741).jpg",
+  "src": "commons"
+ },
+ "telefon": {
+  "n": "telefon",
+  "keys": [
+   "📱"
+  ],
+  "title": "File:Smartphone Use.jpg",
+  "author": "Océanos y dados",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Smartphone_Use.jpg",
+  "src": "commons"
+ },
+ "llambe": {
+  "n": "llambë",
+  "keys": [
+   "💡"
+  ],
+  "title": "File:Light bulb on green grass (Unsplash).jpg",
+  "author": "Ashes Sitoula awesome",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Light_bulb_on_green_grass_(Unsplash).jpg",
+  "src": "commons"
+ },
+ "liber-hapur": {
+  "n": "libër i hapur",
+  "keys": [
+   "📖"
+  ],
+  "title": "File:Pexels-pixabay-159866.jpg",
+  "author": "congerdesign",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Pexels-pixabay-159866.jpg",
+  "src": "commons"
+ },
+ "laps": {
+  "n": "laps",
+  "keys": [
+   "✏️"
+  ],
+  "title": "File:Pencils-933224 640.jpg",
+  "author": "tookapic",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Pencils-933224_640.jpg",
+  "src": "commons"
+ },
+ "arush": {
+  "n": "arush pelushi",
+  "keys": [
+   "🧸"
+  ],
+  "title": "File:Caracal, Romania (Unsplash Um5EqWth3JQ).jpg",
+  "author": "Alex Blăjan alexb",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Caracal,_Romania_(Unsplash_Um5EqWth3JQ).jpg",
+  "src": "commons"
+ },
+ "muzike": {
+  "n": "muzikë",
+  "keys": [
+   "music",
+   "🎵"
+  ],
+  "title": "File:Bird's eye maple body electric bass guitar (by PublicDomainPictures@pixabay).jpg",
+  "author": "PublicDomainPictures",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Bird%27s_eye_maple_body_electric_bass_guitar_(by_PublicDomainPictures@pixabay).jpg",
+  "src": "commons"
+ },
+ "xhakete": {
+  "n": "xhaketë",
+  "keys": [
+   "jacket",
+   "🧥"
+  ],
+  "title": "File:Leather jacket golden era.jpg",
+  "author": "kreativgarasch",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Leather_jacket_golden_era.jpg",
+  "src": "commons"
+ },
+ "syze-dielli": {
+  "n": "syze dielli",
+  "keys": [
+   "glasses",
+   "🕶️"
+  ],
+  "title": "File:Sunglases.jpg",
+  "author": "J.Doniyorovich",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Sunglases.jpg",
+  "src": "commons"
+ },
+ "ombrelle": {
+  "n": "ombrellë",
+  "keys": [
+   "umbrella",
+   "☂️",
+   "🌂"
+  ],
+  "title": "File:Umbrella-65485.jpg",
+  "author": "stux",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Umbrella-65485.jpg",
+  "src": "commons"
+ },
+ "papuce": {
+  "n": "papuçe",
+  "keys": [
+   "🩴"
+  ],
+  "title": "File:Dhruv Deshmukh 2017 (Unsplash).jpg",
+  "author": "Dhruv Deshmukh dhruvywuvy",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Dhruv_Deshmukh_2017_(Unsplash).jpg",
+  "src": "commons"
+ },
+ "pule": {
+  "n": "pulë",
+  "keys": [
+   "🐔"
+  ],
+  "title": "File:Dominique chicken.JPG",
+  "author": "gunthercox",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Dominique_chicken.JPG",
+  "src": "commons"
+ },
+ "stacion": {
+  "n": "stacion",
+  "keys": [
+   "🚏"
+  ],
+  "title": "File:CARTA bus stop - October 2025 - Sarah Stierch.jpg",
+  "author": "Missvain",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:CARTA_bus_stop_-_October_2025_-_Sarah_Stierch.jpg",
+  "src": "commons"
+ },
+ "stadium": {
+  "n": "stadium",
+  "keys": [
+   "🏟️"
+  ],
+  "title": "File:Pontiac, United States (Unsplash).jpg",
+  "author": "Aaron Burden aaronburden",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Pontiac,_United_States_(Unsplash).jpg",
+  "src": "commons"
+ },
+ "diell": {
+  "n": "diell",
+  "keys": [
+   "sun",
+   "🌞"
+  ],
+  "title": "File:Sun on the horizon at sunrise, Quebec City.jpg",
+  "author": "Wilfredo Rodríguez (Wilfredor)",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Sun_on_the_horizon_at_sunrise,_Quebec_City.jpg",
+  "src": "commons"
+ },
+ "plazh": {
+  "n": "plazh",
+  "keys": [
+   "🏖️"
+  ],
+  "title": "File:Komos site baie Crète.jpg",
+  "author": "Jebulon",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Komos_site_baie_Cr%C3%A8te.jpg",
+  "src": "commons"
+ },
+ "gur": {
+  "n": "gur",
+  "keys": [
+   "🪨"
+  ],
+  "title": "File:Pebble tower (Unsplash).jpg",
+  "author": "Jeremy Thomas jeremythomasphoto",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Pebble_tower_(Unsplash).jpg",
+  "src": "commons"
  }
 }
