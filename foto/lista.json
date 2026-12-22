@@ -754,14 +754,6 @@
 "n": "libra"
 },
 {
-"k": "laps",
-"q": "pencils",
-"keys": [
-"✏️"
-],
-"n": "laps"
-},
-{
 "k": "lapsa-ngjyra",
 "q": "crayons",
 "keys": [
@@ -1334,5 +1326,247 @@
 "🦷"
 ],
 "n": "dhëmb"
+},
+{
+"k": "dhoma-kuzhina",
+"q": "kitchen interior",
+"keys": [
+"dhoma-kuzhina"
+],
+"n": "kuzhina"
+},
+{
+"k": "dhoma-banjo",
+"q": "bathroom interior bathtub",
+"keys": [
+"dhoma-banjo"
+],
+"n": "banjoja"
+},
+{
+"k": "dhoma-salloni",
+"q": "living room interior",
+"keys": [
+"dhoma-salloni"
+],
+"n": "salloni"
+},
+{
+"k": "dhurate",
+"q": "gift box present",
+"keys": [
+"🎁"
+],
+"n": "dhuratë"
+},
+{
+"k": "koshi",
+"q": "trash can",
+"keys": [
+"🗑️"
+],
+"n": "kosh mbeturinash"
+},
+{
+"k": "cekic",
+"q": "hammer tool",
+"keys": [
+"🔨"
+],
+"n": "çekiç"
+},
+{
+"k": "balone-letre",
+"q": "kite flying",
+"keys": [
+"🪁"
+],
+"n": "balonë letre"
+},
+{
+"k": "ananas",
+"q": "pineapple",
+"keys": [
+"🍍"
+],
+"n": "ananas"
+},
+{
+"k": "zog",
+"q": "bird sparrow",
+"keys": [
+"🐦"
+],
+"n": "zog"
+},
+{
+"k": "kamion",
+"q": "truck",
+"keys": [
+"🚚"
+],
+"n": "kamion"
+},
+{
+"k": "torte-ditelindje",
+"q": "birthday cake candles",
+"keys": [
+"🎂"
+],
+"n": "tortë ditëlindjeje"
+},
+{
+"k": "trendafil",
+"q": "red rose",
+"keys": [
+"🌹"
+],
+"n": "trendafil"
+},
+{
+"k": "lule",
+"q": "pink flower blossom",
+"keys": [
+"🌸"
+],
+"n": "lule"
+},
+{
+"k": "zjarr",
+"q": "campfire flames",
+"keys": [
+"🔥"
+],
+"n": "zjarr"
+},
+{
+"k": "kripe",
+"q": "salt shaker",
+"keys": [
+"🧂"
+],
+"n": "kripë"
+},
+{
+"k": "hudher",
+"q": "garlic",
+"keys": [
+"🧄"
+],
+"n": "hudhër"
+},
+{
+"k": "fustan",
+"q": "dress mannequin",
+"keys": [
+"👗"
+],
+"n": "fustan"
+},
+{
+"k": "taka",
+"q": "high heels shoes",
+"keys": [
+"👠"
+],
+"n": "këpucë me taka"
+},
+{
+"k": "motor",
+"q": "motorcycle",
+"keys": [
+"🏍️"
+],
+"n": "motoçikletë"
+},
+{
+"k": "skuter",
+"q": "scooter vespa",
+"keys": [
+"🛵"
+],
+"n": "skuter"
+},
+{
+"k": "re",
+"q": "white cloud blue sky",
+"keys": [
+"☁️"
+],
+"n": "re"
+},
+{
+"k": "gjethe",
+"q": "green leaf",
+"keys": [
+"🍃"
+],
+"n": "gjethe"
+},
+{
+"k": "pende",
+"q": "feather",
+"keys": [
+"🪶"
+],
+"n": "pendë"
+},
+{
+"k": "sfungjer",
+"q": "sponge",
+"keys": [
+"🧽"
+],
+"n": "sfungjer"
+},
+{
+"k": "laps",
+"q": "pencil single",
+"keys": [
+"✏️"
+],
+"n": "laps"
+},
+{
+"k": "maice",
+"q": "t-shirt hanger",
+"keys": [
+"shirt",
+"👕"
+],
+"n": "maicë"
+},
+{
+"k": "peshqir",
+"q": "towel",
+"keys": [
+"towel"
+],
+"n": "peshqir"
+},
+{
+"k": "hunde",
+"q": "nose profile",
+"keys": [
+"nose",
+"👃"
+],
+"n": "hundë"
+},
+{
+"k": "peshkaqen",
+"q": "great white shark",
+"keys": [
+"🦈"
+],
+"n": "peshkaqen"
+},
+{
+"k": "cante",
+"q": "rucksack",
+"keys": [
+"🎒"
+],
+"n": "çantë"
 }
 ]
