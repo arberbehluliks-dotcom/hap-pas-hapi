@@ -27,15 +27,18 @@ def commons(q, n=8):
                     'license_url': (md.get('LicenseUrl', {}) or {}).get('value', ''), 'author': strip((md.get('Artist', {}) or {}).get('value', '')), 'w': ii.get('width'), 'h': ii.get('height')})
         if len(out) >= n: break
     return out
+OV = {'fail': 0}
+T0 = time.time()
 def openverse(q, n=8):
+    if OV['fail'] >= 2: return []  # burimi na ka kufizuar: vazhdo vetëm me Commons
     u = 'https://api.openverse.org/v1/images/?' + urllib.parse.urlencode({'q': q, 'license': 'cc0,pdm', 'category': 'photograph', 'page_size': 20, 'mature': 'false'})
     raw = None
-    for t in range(3):
+    for t in range(1):
         try:
-            with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA}), timeout=40) as r: raw = r.read(); break
+            with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA}), timeout=25) as r: raw = r.read(); OV['fail'] = 0; break
         except urllib.error.HTTPError as e:
-            print('  openverse', e.code); time.sleep(65 if e.code == 429 else 5)
-        except Exception as e: print('  openverse', e); time.sleep(5)
+            print('  openverse', e.code); OV['fail'] += 1
+        except Exception as e: print('  openverse', e); OV['fail'] += 1
     out = []
     if not raw: return out
     for r in json.loads(raw).get('results', []):
@@ -52,14 +55,16 @@ def main():
     for e in L:
         k = e['k']
         if k in C and k not in redo and C[k].get('q') == e['q'] and len(C[k]['c']) >= 4: continue
+        if time.time() - T0 > 20 * 60: print('koha mbaroi; pjesa tjetër herën tjetër'); break
         print('kërkoj', k, '·', e['q'])
         simple = re.sub(r'\s*(white background|close up)\s*', ' ', e['q']).strip()
         seen, c = set(), []
         for x in commons(e['q'], 8) + (commons(simple, 8) if simple != e['q'] else []) + openverse(simple, 8):
             if x['page'] in seen: continue
             seen.add(x['page']); c.append(x)
-        time.sleep(3)
-        C[k] = {'q': e['q'], 'c': c}
+        time.sleep(1)
+        C[k] = {'q': e['q'], 'c': c}; print('   ', len(c))
+        json.dump(C, open(cpath, 'w'), ensure_ascii=False, indent=0)
     json.dump(C, open(cpath, 'w'), ensure_ascii=False, indent=0)
     # fletët e kontrollit: 8 koncepte për fletë, deri në 12 figura për koncept
     os.makedirs('foto/fleta', exist_ok=True)

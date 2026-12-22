@@ -8,7 +8,7 @@ concurrency: foto
 jobs:
   foto:
     runs-on: ubuntu-latest
-    timeout-minutes: 90
+    timeout-minutes: 45
     steps:
       - uses: actions/checkout@v4
       - uses: actions/setup-python@v5
@@ -16,10 +16,11 @@ jobs:
           python-version: '3.12'
       - run: pip install pillow==11.0.0
       - name: Kërko kandidatët dhe bëj fletët
-        run: python3 tools/foto/kerko.py
+        run: python3 -u tools/foto/kerko.py
       - name: Shkarko fotot e zgjedhura
         run: '[ -f foto/zgjedhjet.json ] && python3 tools/foto/merr.py || echo "Ende pa zgjedhje"'
       - name: Ruaj rezultatet
+        if: always()
         run: |
           git config user.name "foto-bot"; git config user.email "foto-bot@users.noreply.github.com"
           git add foto; git diff --cached --quiet || git commit -m "Fotot: kandidatët dhe zgjedhjet" && git push
