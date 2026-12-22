@@ -1,6 +1,6 @@
 # Kërkon foto me licencë të lirë për çdo koncept të foto/lista.json dhe bën fletë kontrolli.
 # Burimet: Wikimedia Commons (API publik) dhe Openverse (pa çelës). Pranohen vetëm CC0 dhe domeni publik.
-import json, os, re, sys, time, io, urllib.parse, urllib.request
+import json, os, re, sys, time, io, urllib.parse, urllib.request, urllib.error
 from PIL import Image, ImageDraw, ImageFont
 UA = 'HapPasHapi-foto/1.0 (https://github.com/arberbehluliks-dotcom/hap-pas-hapi)'
 # Vetëm foto pa të drejta autori dhe pa detyrim përmendjeje: CC0 ose domen publik
@@ -29,7 +29,14 @@ def commons(q, n=8):
     return out
 def openverse(q, n=8):
     u = 'https://api.openverse.org/v1/images/?' + urllib.parse.urlencode({'q': q, 'license': 'cc0,pdm', 'category': 'photograph', 'page_size': 20, 'mature': 'false'})
-    raw = get(u, tries=2); out = []
+    raw = None
+    for t in range(3):
+        try:
+            with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA}), timeout=40) as r: raw = r.read(); break
+        except urllib.error.HTTPError as e:
+            print('  openverse', e.code); time.sleep(65 if e.code == 429 else 5)
+        except Exception as e: print('  openverse', e); time.sleep(5)
+    out = []
     if not raw: return out
     for r in json.loads(raw).get('results', []):
         if (r.get('width') or 0) and r['width'] < 500: continue
@@ -44,9 +51,14 @@ def main():
     redo = set(json.load(open('foto/rikerko.json'))) if os.path.exists('foto/rikerko.json') else set()
     for e in L:
         k = e['k']
-        if k in C and k not in redo and C[k].get('q') == e['q']: continue
+        if k in C and k not in redo and C[k].get('q') == e['q'] and len(C[k]['c']) >= 4: continue
         print('kërkoj', k, '·', e['q'])
-        c = commons(e['q']) + openverse(e['q']); time.sleep(1)
+        simple = re.sub(r'\s*(white background|close up)\s*', ' ', e['q']).strip()
+        seen, c = set(), []
+        for x in commons(e['q'], 8) + (commons(simple, 8) if simple != e['q'] else []) + openverse(simple, 8):
+            if x['page'] in seen: continue
+            seen.add(x['page']); c.append(x)
+        time.sleep(3)
         C[k] = {'q': e['q'], 'c': c}
     json.dump(C, open(cpath, 'w'), ensure_ascii=False, indent=0)
     # fletët e kontrollit: 8 koncepte për fletë, deri në 12 figura për koncept
