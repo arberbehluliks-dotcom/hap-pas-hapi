@@ -15,17 +15,22 @@ def get(url, tries=3):
             time.sleep(30 if '429' in str(e) else 3 * (t + 1))
 def strip(h): return re.sub(r'<[^>]+>', '', h or '').strip()[:160]
 def commons(q, n=8):
-    u = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode({'action': 'query', 'format': 'json', 'generator': 'search', 'gsrsearch': q + ' filetype:bitmap', 'gsrnamespace': 6, 'gsrlimit': 50, 'prop': 'imageinfo', 'iiprop': 'url|extmetadata|size|mime', 'iiurlwidth': 320})
+    u = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode({'action': 'query', 'format': 'json', 'generator': 'search', 'gsrsearch': q + ' filetype:bitmap', 'gsrnamespace': 6, 'gsrlimit': 40, 'prop': 'imageinfo', 'iiprop': 'url|extmetadata|size|mime', 'iiurlwidth': 320})
     out = []; PG = {}; cont = {}
     for _ in range(6):  # përgjigjja vjen me pjesë: lexo edhe vazhdimin
         raw = get(u + ('&' + urllib.parse.urlencode(cont) if cont else ''))
         if not raw: break
         j = json.loads(raw)
+        for w in (15, 40):
+            if 'error' not in j: break
+            print('  përgjigjja:', str(j['error'])[:160]); time.sleep(w); raw = get(u + ('&' + urllib.parse.urlencode(cont) if cont else '')); j = json.loads(raw or '{}')
+        if j.get('warnings'): print('  vërejtje:', str(j['warnings'])[:200])
         for pid, p in j.get('query', {}).get('pages', {}).items(): PG.setdefault(pid, {}).update(p)
         cont = j.get('continue') or {}
         if not cont or 'gsroffset' in cont and 'iicontinue' not in cont and 'iistart' not in cont: break
         time.sleep(0.5)
     pages = sorted(PG.values(), key=lambda p: p.get('index', 99))
+    print('  ', q[:50], '→', len(pages), 'faqe', sum(1 for p in pages if p.get('imageinfo')), 'me info')
     for p in pages:
         ii = (p.get('imageinfo') or [{}])[0]; md = ii.get('extmetadata', {})
         lic = (md.get('LicenseShortName', {}) or {}).get('value', '')

@@ -119,7 +119,7 @@
 },
 {
 "k": "limon",
-"q": "lemons",
+"q": "lemon",
 "keys": [
 "🍋"
 ],
@@ -248,7 +248,7 @@
 },
 {
 "k": "supe",
-"q": "soup bowl",
+"q": "soup",
 "keys": [
 "🍲"
 ],
@@ -304,7 +304,7 @@
 },
 {
 "k": "arra",
-"q": "peanut shell",
+"q": "peanuts",
 "keys": [
 "🥜"
 ],
@@ -345,7 +345,7 @@
 },
 {
 "k": "pjate",
-"q": "plate cutlery table",
+"q": "dinner plate",
 "keys": [
 "🍽️",
 "🍴"
@@ -370,7 +370,7 @@
 },
 {
 "k": "gote-plot",
-"q": "glass of water",
+"q": "water glass drink",
 "keys": [
 "cupFull"
 ],
@@ -421,7 +421,7 @@
 },
 {
 "k": "celes",
-"q": "keys metal",
+"q": "key door old",
 "keys": [
 "🔑"
 ],
@@ -438,7 +438,7 @@
 },
 {
 "k": "peshqir",
-"q": "towels",
+"q": "towel bathroom",
 "keys": [
 "towel"
 ],
@@ -463,7 +463,7 @@
 },
 {
 "k": "tualet",
-"q": "toilet",
+"q": "toilet bathroom",
 "keys": [
 "toilet",
 "🚽"
@@ -513,7 +513,7 @@
 },
 {
 "k": "kuti",
-"q": "cardboard boxes",
+"q": "cardboard box",
 "keys": [
 "box",
 "📦"
@@ -538,7 +538,7 @@
 },
 {
 "k": "fshese",
-"q": "broom sweep",
+"q": "broom",
 "keys": [
 "🧹"
 ],
@@ -613,7 +613,7 @@
 },
 {
 "k": "kube",
-"q": "lego bricks",
+"q": "toy blocks",
 "keys": [
 "blocks",
 "🧱"
@@ -622,7 +622,7 @@
 },
 {
 "k": "liber",
-"q": "book cover old",
+"q": "book",
 "keys": [
 "book",
 "📕",
@@ -656,7 +656,7 @@
 },
 {
 "k": "lapsa-ngjyra",
-"q": "colored pencils",
+"q": "crayons",
 "keys": [
 "🖍️"
 ],
@@ -664,7 +664,7 @@
 },
 {
 "k": "ngjyra",
-"q": "watercolor paint palette",
+"q": "paint brushes",
 "keys": [
 "🎨"
 ],
@@ -680,7 +680,7 @@
 },
 {
 "k": "balon",
-"q": "balloons",
+"q": "balloon",
 "keys": [
 "🎈"
 ],
@@ -688,7 +688,7 @@
 },
 {
 "k": "rruaza",
-"q": "beads colorful",
+"q": "beads",
 "keys": [
 "beads"
 ],
@@ -696,7 +696,7 @@
 },
 {
 "k": "cante",
-"q": "backpack",
+"q": "backpack bag",
 "keys": [
 "🎒"
 ],
@@ -737,7 +737,7 @@
 },
 {
 "k": "maice",
-"q": "t-shirt",
+"q": "shirt",
 "keys": [
 "shirt",
 "👕"
@@ -746,7 +746,7 @@
 },
 {
 "k": "pantallona",
-"q": "jeans denim",
+"q": "jeans",
 "keys": [
 "pants",
 "👖"
@@ -808,7 +808,7 @@
 },
 {
 "k": "cizme",
-"q": "rubber boots wellington",
+"q": "boots rubber",
 "keys": [
 "boots",
 "👢"
@@ -825,7 +825,7 @@
 },
 {
 "k": "shall",
-"q": "scarf wool",
+"q": "scarf",
 "keys": [
 "scarf",
 "🧣"
@@ -834,7 +834,7 @@
 },
 {
 "k": "doreza",
-"q": "gloves mittens",
+"q": "gloves",
 "keys": [
 "🧤"
 ],
@@ -852,7 +852,7 @@
 },
 {
 "k": "pantallona-shkurta",
-"q": "shorts trousers",
+"q": "denim shorts",
 "keys": [
 "🩳"
 ],
@@ -934,7 +934,7 @@
 },
 {
 "k": "breshke",
-"q": "turtle",
+"q": "tortoise",
 "keys": [
 "🐢"
 ],
@@ -982,7 +982,7 @@
 },
 {
 "k": "elefant",
-"q": "elephant africa",
+"q": "elephant",
 "keys": [
 "🐘"
 ],
@@ -998,7 +998,7 @@
 },
 {
 "k": "gjarper",
-"q": "snake reptile",
+"q": "snake",
 "keys": [
 "🐍"
 ],
@@ -1014,7 +1014,7 @@
 },
 {
 "k": "milingone",
-"q": "ant macro",
+"q": "ant",
 "keys": [
 "🐜"
 ],
@@ -1030,7 +1030,7 @@
 },
 {
 "k": "mollekuqe",
-"q": "ladybird beetle",
+"q": "ladybug",
 "keys": [
 "🐞"
 ],
@@ -1046,7 +1046,7 @@
 },
 {
 "k": "zogth",
-"q": "chicks duckling",
+"q": "chick",
 "keys": [
 "🐤",
 "🐥",
@@ -1056,7 +1056,7 @@
 },
 {
 "k": "bretkose",
-"q": "frog",
+"q": "frog green",
 "keys": [
 "🐸"
 ],
@@ -1097,7 +1097,7 @@
 },
 {
 "k": "hipopotam",
-"q": "hippo",
+"q": "hippopotamus water",
 "keys": [
 "🦛"
 ],
@@ -1113,7 +1113,7 @@
 },
 {
 "k": "delfin",
-"q": "dolphins",
+"q": "dolphin",
 "keys": [
 "🐬"
 ],
@@ -1121,7 +1121,7 @@
 },
 {
 "k": "oktapod",
-"q": "octopus vulgaris",
+"q": "octopus",
 "keys": [
 "🐙"
 ],
@@ -1137,7 +1137,7 @@
 },
 {
 "k": "peshkaqen",
-"q": "shark underwater",
+"q": "shark",
 "keys": [
 "🦈"
 ],
@@ -1145,7 +1145,7 @@
 },
 {
 "k": "kastor",
-"q": "castor fiber beaver",
+"q": "beaver",
 "keys": [
 "🦫"
 ],
@@ -1251,7 +1251,7 @@
 },
 {
 "k": "spital",
-"q": "hospital",
+"q": "hospital building",
 "keys": [
 "🏥"
 ],
@@ -1267,7 +1267,7 @@
 },
 {
 "k": "pompe",
-"q": "gas station pump",
+"q": "gas station",
 "keys": [
 "⛽"
 ],
@@ -1308,7 +1308,7 @@
 },
 {
 "k": "shi",
-"q": "rain window street",
+"q": "rain",
 "keys": [
 "rain",
 "🌧️"
@@ -1326,7 +1326,7 @@
 },
 {
 "k": "hene",
-"q": "full moon",
+"q": "moon",
 "keys": [
 "🌙"
 ],
@@ -1368,7 +1368,7 @@
 },
 {
 "k": "hunde",
-"q": "nose face",
+"q": "nose",
 "keys": [
 "nose",
 "👃"
@@ -1395,7 +1395,7 @@
 },
 {
 "k": "kembe",
-"q": "feet toes",
+"q": "feet barefoot",
 "keys": [
 "foot"
 ],
