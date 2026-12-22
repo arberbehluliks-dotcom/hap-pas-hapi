@@ -17,15 +17,6 @@
 "n": "elefant"
 },
 {
-"k": "maice",
-"q": "plain white t-shirt",
-"keys": [
-"shirt",
-"👕"
-],
-"n": "maicë"
-},
-{
 "k": "mollekuqe",
 "q": "ladybug",
 "keys": [
@@ -42,69 +33,12 @@
 "n": "gjarpër"
 },
 {
-"k": "peshkaqen",
-"q": "shark",
-"keys": [
-"🦈"
-],
-"n": "peshkaqen"
-},
-{
-"k": "cante",
-"q": "school bag",
-"keys": [
-"🎒"
-],
-"n": "çantë shkolle"
-},
-{
-"k": "hunde",
-"q": "human nose",
-"keys": [
-"nose",
-"👃"
-],
-"n": "hundë"
-},
-{
-"k": "doreza",
-"q": "knitted mittens",
-"keys": [
-"🧤"
-],
-"n": "doreza"
-},
-{
 "k": "kastor",
 "q": "beaver wildlife",
 "keys": [
 "🦫"
 ],
 "n": "kastor"
-},
-{
-"k": "pompe",
-"q": "gas station",
-"keys": [
-"⛽"
-],
-"n": "pompë benzine"
-},
-{
-"k": "fshese",
-"q": "broomstick sweeping",
-"keys": [
-"🧹"
-],
-"n": "fshesë"
-},
-{
-"k": "gote-plot",
-"q": "glass of water table",
-"keys": [
-"cupFull"
-],
-"n": "gotë plot"
 },
 {
 "k": "qen",
