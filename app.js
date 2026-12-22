@@ -179,6 +179,7 @@ function afterRender() {
   if (it.type === 'gonogo' && !g.tmo) g.tmo = setTimeout(() => onGoNoGo(false), it.ms);
   if (it.type === 'memory' && it.phase === 'show' && !g.tmo) g.tmo = setTimeout(() => { g.tmo = null; it.phase = 'ask'; render(); speak(it.ask); }, it.ms);
   if (it.type === 'trace') setupTrace(it);
+  if (it.type === 'drag') setupDrag(it);
   if (it.type === 'parent' && hasVid(it) && !g.vrec) mountVid(it, false);
 }
 function render() {
@@ -1036,6 +1037,23 @@ Object.assign(GEN, {
     const extra = pickN(D.OBJ, lvl >= 3 ? 3 : 2, shown);
     return { type: 'memory', game: 'cfare-u-zhduk', dom: 'kujtesa', prompt: 'Mbaji mend këto sende!', ask: 'Cili send u zhduk?', shown: shown.map(O), left: shown.filter((x) => x !== gone).map(O), opts: shuffle([O(gone), ...extra.map(O)]), ans: gone.id, phase: 'show', ms: lvl >= 3 ? 2500 : 3500 };
   }),
+  // Motorika fine në ekran: tërhiq figurën në kutinë e duhur (ngjyrat dhe grupet)
+  'vendose-ne-kuti': (lvl, n = 6) => {
+    const COL = [['E kuqe', '#D93A32', ['🍎', '🍓', '🍅', '🍒']], ['E verdhë', '#F2C21B', ['🍌', '🍋', '🧀', '🐥']], ['E gjelbër', '#2E9E48', ['🥦', '🥒', '🍐', '🐸']], ['E kaltër', '#2F6FD0', ['🐳', '💧', '🫐', '🦋']]];
+    const GRP = [['Ushqime', 'eat', D.OBJ.filter((o) => o.cat === 'ushqim')], ['Veshje', 'shirt', D.OBJ.filter((o) => o.cat === 'veshje')], ['Lodra', 'ball', D.OBJ.filter((o) => o.cat === 'lodra')]];
+    return Array.from({ length: n }, (_, k) => {
+      if (k % 2 === 0 || lvl === 1) { const bins = pickN(COL, 3); const b = pickN(bins, 1)[0]; const e = pickN(b[2], 1)[0];
+        return { type: 'drag', game: 'vendose-ne-kuti', dom: 'motorika', prompt: 'Tërhiqe në kutinë me të njëjtën ngjyrë!', obj: { vis: { e }, label: b[0] }, opts: bins.map((x) => ({ key: x[0], sw: x[1], label: x[0] })), ans: b[0], target: b[0].toLowerCase() }; }
+      const b = pickN(GRP, 1)[0]; const o = pickN(b[2], 1)[0];
+      return { type: 'drag', game: 'vendose-ne-kuti', dom: 'motorika', prompt: 'Tërhiqe në kutinë ku shkon!', obj: { i: o.i, label: o.n }, opts: GRP.map((x) => ({ key: x[0], i: x[1], label: x[0] })), ans: b[0], target: o.n };
+    });
+  },
+  // Motorika fine në ekran: plas flluskat (sa më të vogla, aq më shumë saktësi)
+  'flluskat': (lvl, n = 4) => Array.from({ length: n }, () => {
+    const k = [5, 7, 9][lvl - 1] || 5, size = [84, 66, 50][lvl - 1] || 84; const pos = [];
+    while (pos.length < k) { const x = 8 + Math.random() * 74, y = 6 + Math.random() * 76; if (pos.every((p) => Math.hypot(p.x - x, (p.y - y) * 1.1) > 17)) pos.push({ x, y }); }
+    return { type: 'pop', game: 'flluskat', dom: 'motorika', prompt: 'Plasi të gjitha flluskat!', bubbles: pos.map((p, j) => ({ ...p, c: ['#F2C21B', '#2F6FD0', '#D93A32', '#2E9E48', '#8E44AD'][j % 5] })), size, left: k, target: `${k} flluska` };
+  }),
   'ndiq-vijen': (lvl) => [
     'M40 150 L260 150', 'M40 230 C100 60 200 60 260 230', 'M30 200 L90 100 L150 200 L210 100 L270 200', 'M150 60 a90 90 0 1 1 -0.1 0'
   ].slice(0, lvl >= 2 ? 4 : 3).map((d) => ({ type: 'trace', game: 'ndiq-vijen', dom: 'motorika', prompt: 'Ndiq vijën me gisht, nga pika e gjelbër!', d })),
@@ -1145,7 +1163,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v29';
+const APP_VER = 'hph-v30';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1355,6 +1373,13 @@ function vGame() {
     body = it.phase === 'show'
       ? `<div class="opts">${it.shown.map((o) => `<div class="opt" aria-label="${esc(o.label)}">${icon(o.i)}</div>`).join('')}</div><p class="muted" style="text-align:center;font-weight:800">Shiko mirë… do të fshihet njëri!</p>`
       : `<p style="font-size:22px;font-weight:900">${esc(it.ask)}</p><div class="card showcard small-icons">${it.left.map((o) => icon(o.i)).join('')}<span class="slot" style="width:48px;height:48px"></span></div>${opts(it.opts)}`;
+  } else if (it.type === 'drag') {
+    const tile = (o) => o.sw ? `<span class="swatch" style="background:${o.sw}"></span>` : o.i ? pic(o.i) : vis(o.vis);
+    body = `<div class="dragwrap"><div class="dragobj" id="dragobj" aria-label="${esc(it.obj.label)}">${it.obj.vis ? vis(it.obj.vis) : pic(it.obj.i)}</div></div>
+      <div class="opts drops">${it.opts.map((o) => `<button class="opt drop ${g.hint === o.key ? 'hint' : ''}" data-a="pick" data-v="${esc(o.key)}" data-drop="${esc(o.key)}" aria-label="${esc(o.label)}">${tile(o)}<span class="droplbl">${esc(o.label)}</span></button>`).join('')}</div>
+      <p class="muted small" style="text-align:center">Mbaje figurën me gisht dhe çoje te kutia.</p>`;
+  } else if (it.type === 'pop') {
+    body = `<div class="poparea">${it.bubbles.map((b, j) => b.gone ? '' : `<button class="bubble" style="left:${b.x}%;top:${b.y}%;width:${it.size}px;height:${it.size}px;background:radial-gradient(circle at 35% 30%,#fff 0 12%,${b.c} 13% 100%)" data-a="pop" data-v="${j}" aria-label="Flluskë"></button>`).join('')}</div>`;
   } else if (it.type === 'trace') {
     body = `<div class="card" style="padding:8px"><svg class="trace" viewBox="0 0 300 300" style="width:100%;touch-action:none;display:block" aria-label="Vija për ta ndjekur">
       <path d="${it.d}" fill="none" stroke="#D9D4C8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1380,6 +1405,18 @@ function onGoNoGo(tapped) {
   clearTimeout(g.tmo); g.tmo = null;
   const ok = tapped === it.go; record(ok, 0);
   g.fb = g.mode === 'test' ? 'n' : ok ? 'ok' : 'try'; fx(g.mode === 'test' ? 'tap' : ok ? 'ok' : 'try'); nextItem(ok ? 600 : 1000);
+}
+function setupDrag(it) {
+  const el = document.getElementById('dragobj'); if (!el || el.dataset.ready) return; el.dataset.ready = '1';
+  let sx = 0, sy = 0, on = false;
+  el.addEventListener('pointerdown', (e) => { on = true; el.setPointerCapture(e.pointerId); sx = e.clientX; sy = e.clientY; el.classList.add('dragging'); });
+  el.addEventListener('pointermove', (e) => { if (!on) return; el.style.transform = `translate(${e.clientX - sx}px, ${e.clientY - sy}px) scale(1.05)`;
+    const t = document.elementsFromPoint(e.clientX, e.clientY).find((x) => x.dataset && x.dataset.drop); $app.querySelectorAll('.drop.over').forEach((x) => x !== t && x.classList.remove('over')); if (t) t.classList.add('over'); });
+  const end = (e) => { if (!on) return; on = false; el.classList.remove('dragging');
+    const t = document.elementsFromPoint(e.clientX, e.clientY).find((x) => x.dataset && x.dataset.drop);
+    el.style.transform = ''; $app.querySelectorAll('.drop.over').forEach((x) => x.classList.remove('over'));
+    if (t) onPick(t.dataset.drop); };
+  el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
 }
 function setupTrace(it) {
   const svg = $app.querySelector('svg.trace'); if (!svg || svg.dataset.ready) return; svg.dataset.ready = '1';
@@ -1544,6 +1581,12 @@ const A = {
   quitGame() { VOICE.stopListen(); if (S.game && S.game.vrec) { VOICE.cancelVid(); S.game.vrec = false; } endSession(S.game); const test = S.game && S.game.mode === 'test'; if (S.game) clearTimeout(S.game.tmo); S.game = null; if (S.demo) { S.view = 'demo'; render(); return; } if (test) { S.view = 'parent'; } else S.kid = { screen: 'lojera' }; render(); },
   say() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; const t = it.type === 'memory' && it.phase === 'ask' ? it.ask : (it.say || it.prompt); if (!speak(t)) toast('Ende pa zë. Prindi mund ta regjistrojë zërin te Profili → Zëri në lojëra.'); },
   pick(v) { onPick(v); },
+  pop(v) {
+    const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx]; const b = it.bubbles[Number(v)]; if (!b || b.gone) return;
+    b.gone = true; it.left--; fx('tap');
+    if (it.left > 0) { const el = $app.querySelector(`.bubble[data-v="${v}"]`); if (el) el.remove(); return; }
+    if (g.attempt === 0) record(true, 0); g.fb = g.mode === 'test' ? 'n' : 'ok'; if (g.mode !== 'test') { fx('ok'); speak('Bravo!'); } nextItem(1100);
+  },
   gonogo() { onGoNoGo(true); },
   order(v) { onOrder(v); },
   reveal() { const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx]; if (it.type !== 'reveal' || it.open) return; it.open = true; record(true, 0); fx('ok'); speak(it.name); nextItem(2200); },

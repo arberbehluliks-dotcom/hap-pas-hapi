@@ -16,7 +16,7 @@
     'madh-vogel': ['b2'], 'pak-shume': ['b2'], 'loja-motit': ['b2'], 'cka-nuk-shkon': ['b2', 'b3'], 'radhit-hapat': ['b2', 'b3'],
     'si-ndihet': ['b2', 'b3'], 'ploteso-fjaline': ['b2', 'b3'], 'ciftet-fjaleve': ['b2', 'b3', 'b4'],
     'rrokjet': ['b2', 'b3'], 'rimat': ['b2', 'b3', 'b4'], 'cfare-u-zhduk': ['b2', 'b3'], 'perserit': ['b2', 'b3', 'b4'],
-    'prit-sinjalin': ['b2', 'b3'], 'ndiq-vijen': ['b2', 'b3'], 'trego-historine': ['b2', 'b3', 'b4'],
+    'prit-sinjalin': ['b2', 'b3'], 'ndiq-vijen': ['b2', 'b3'], 'vendose-ne-kuti': ['b1', 'b2', 'b3'], 'flluskat': ['b1', 'b2', 'b3'], 'trego-historine': ['b2', 'b3', 'b4'],
     'rendit-dy-here': ['b3', 'b4'], 'bej-te-kunderten': ['b3', 'b4'],
     'nje-shume': ['b2', 'b3'], 'tingulli-pare': ['b3', 'b4'], 'tingulli-fundit': ['b3', 'b4'], 'bashko-tingujt': ['b3', 'b4'],
     'shkronja-e-pare': ['b3', 'b4'], 'cfare-eshte': ['b4'], 'kupto-tregimin': ['b4'], 'shprehjet': ['b4']

@@ -395,3 +395,22 @@ img.ph.off{filter:grayscale(1) brightness(.55)}
 .phrow img.ph{width:45%;height:auto;aspect-ratio:1}
 .apples img.ph{width:30%;height:auto;aspect-ratio:1;display:inline-block}
 .opt .apples .ic{font-size:min(46px,11vw)}
+
+/* motorika fine në ekran */
+.dragwrap{display:flex;justify-content:center;padding:6px 0 14px}
+.dragobj{width:min(150px,38vw);height:min(150px,38vw);border-radius:24px;background:#fff;box-shadow:0 4px 14px rgba(30,43,58,.18);display:flex;align-items:center;justify-content:center;touch-action:none;cursor:grab;position:relative;z-index:5;border:4px dashed var(--teal)}
+.dragobj.dragging{cursor:grabbing;box-shadow:0 12px 28px rgba(30,43,58,.28);transition:none}
+.dragobj .emo{font-size:min(90px,22vw)}
+.dragobj .ic{font-size:min(90px,22vw)}
+.dragobj img.ph{width:86%;height:86%}
+.drops .drop{flex-direction:column;gap:6px;height:min(150px,34vw)}
+.drop.over{border-color:var(--teal);background:var(--teal-l)}
+.drop .swatch{width:62%;height:56%;border-radius:16px;border:3px solid rgba(0,0,0,.12)}
+.drop .ic{font-size:min(64px,15vw)!important}
+.drop img.ph{width:58%;height:58%}
+.droplbl{font-weight:900;font-size:16px}
+.poparea{position:relative;height:min(62vh,520px);background:#EAF6FB;border-radius:24px;overflow:hidden;touch-action:manipulation}
+.bubble{position:absolute;border-radius:50%;border:0;transform:translate(-50%,-50%);box-shadow:inset -6px -8px 0 rgba(0,0,0,.08),0 3px 8px rgba(30,43,58,.18);animation:bob 3s ease-in-out infinite}
+.bubble:nth-child(2n){animation-delay:-1.4s}
+@keyframes bob{0%,100%{margin-top:0}50%{margin-top:-8px}}
+@media (prefers-reduced-motion:reduce){.bubble{animation:none}}
