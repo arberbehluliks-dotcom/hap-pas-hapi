@@ -1916,5 +1916,66 @@
   "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
   "page": "https://commons.wikimedia.org/wiki/File:Young_man_wearing_jorts_(denim_shorts)_(cropped).jpg",
   "src": "commons"
+ },
+ "lope": {
+  "n": "lopë",
+  "keys": [
+   "🐮",
+   "🐄"
+  ],
+  "title": "Free spotted cows standing image",
+  "author": "",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://www.rawpixel.com/image/5922080/photo-image-background-public-domain-nature",
+  "src": "openverse"
+ },
+ "elefant": {
+  "n": "elefant",
+  "keys": [
+   "🐘"
+  ],
+  "title": "Elephant Animal",
+  "author": "World Wildlife",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://stocksnap.io/photo/elephant-animal-KP4WLPGP5I",
+  "src": "openverse"
+ },
+ "mollekuqe": {
+  "n": "mollëkuqe",
+  "keys": [
+   "🐞"
+  ],
+  "title": "Ladybug Ladybird",
+  "author": "Jaroslaw%20Puszczy%u0144ski",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://stocksnap.io/photo/ladybug-ladybird-K2K4F0SJ4F",
+  "src": "openverse"
+ },
+ "gjarper": {
+  "n": "gjarpër",
+  "keys": [
+   "🐍"
+  ],
+  "title": "Smooth green snake at Moosehorn National Wildlife Refuge",
+  "author": "U. S. Fish and Wildlife Service - Northeast Region",
+  "license": "Public domain",
+  "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "page": "https://www.flickr.com/photos/43322816@N08/51532346486",
+  "src": "openverse"
+ },
+ "kastor": {
+  "n": "kastor",
+  "keys": [
+   "🦫"
+  ],
+  "title": "File:Beaver w flowers Tongass JSK 014 (52503090884).jpg",
+  "author": "Forest Service Alaska Region, USDA",
+  "license": "Public domain",
+  "license_url": "",
+  "page": "https://commons.wikimedia.org/wiki/File:Beaver_w_flowers_Tongass_JSK_014_(52503090884).jpg",
+  "src": "commons"
  }
 }
