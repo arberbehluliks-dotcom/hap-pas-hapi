@@ -21,7 +21,7 @@ def commons(q, n=8):
         raw = get(u + ('&' + urllib.parse.urlencode(cont) if cont else ''))
         if not raw: break
         j = json.loads(raw)
-        for w in (15, 40):
+        for w in (8,):
             if 'error' not in j: break
             print('  përgjigjja:', str(j['error'])[:160]); time.sleep(w); raw = get(u + ('&' + urllib.parse.urlencode(cont) if cont else '')); j = json.loads(raw or '{}')
         if j.get('warnings'): print('  vërejtje:', str(j['warnings'])[:200])
@@ -42,14 +42,15 @@ def commons(q, n=8):
 OV = {'fail': 0}
 T0 = time.time(); NEW = []
 def openverse(q, n=8):
-    if OV['fail'] >= 2: return []  # burimi na ka kufizuar: vazhdo vetëm me Commons
+    if OV['fail'] >= 4: return []  # burimi na ka kufizuar
+    time.sleep(4)  # nën kufirin e lejuar për minutë
     u = 'https://api.openverse.org/v1/images/?' + urllib.parse.urlencode({'q': q, 'license': 'cc0,pdm', 'category': 'photograph', 'page_size': 20, 'mature': 'false'})
     raw = None
     for t in range(1):
         try:
             with urllib.request.urlopen(urllib.request.Request(u, headers={'User-Agent': UA}), timeout=25) as r: raw = r.read(); OV['fail'] = 0; break
         except urllib.error.HTTPError as e:
-            print('  openverse', e.code); OV['fail'] += 1
+            print('  openverse', e.code, e.headers.get('Retry-After')); OV['fail'] += 1; time.sleep(45)
         except Exception as e: print('  openverse', e); OV['fail'] += 1
     out = []
     if not raw: return out
@@ -72,7 +73,8 @@ def main():
         print('kërkoj', k, '·', e['q'])
         simple = re.sub(r'\s*(white background|close up)\s*', ' ', e['q']).strip()
         seen, c = set(), []
-        for x in commons(simple + ' unsplash haswbstatement:P275=Q6938433', 5) + commons(simple + ' haswbstatement:P275=Q6938433', 8) + commons(simple + ' pixabay haswbstatement:P275=Q6938433', 3) + openverse(simple, 6):
+        ov = openverse(simple, 12)
+        for x in ov + ([] if len(ov) >= 6 else commons(simple + ' haswbstatement:P275=Q6938433', 10)):
             if x['page'] in seen: continue
             seen.add(x['page']); c.append(x)
         time.sleep(1)
