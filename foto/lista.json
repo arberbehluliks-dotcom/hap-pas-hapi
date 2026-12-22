@@ -1,15 +1,7 @@
 [
 {
-"k": "qen",
-"q": "dog",
-"keys": [
-"🐶"
-],
-"n": "qen"
-},
-{
 "k": "lope",
-"q": "cow",
+"q": "dairy cow grazing",
 "keys": [
 "🐮",
 "🐄"
@@ -18,7 +10,7 @@
 },
 {
 "k": "elefant",
-"q": "elephant",
+"q": "african elephant wildlife",
 "keys": [
 "🐘"
 ],
@@ -26,7 +18,7 @@
 },
 {
 "k": "maice",
-"q": "tshirt",
+"q": "plain white t-shirt",
 "keys": [
 "shirt",
 "👕"
@@ -34,12 +26,93 @@
 "n": "maicë"
 },
 {
+"k": "mollekuqe",
+"q": "ladybug",
+"keys": [
+"🐞"
+],
+"n": "mollëkuqe"
+},
+{
+"k": "gjarper",
+"q": "snake",
+"keys": [
+"🐍"
+],
+"n": "gjarpër"
+},
+{
+"k": "peshkaqen",
+"q": "shark",
+"keys": [
+"🦈"
+],
+"n": "peshkaqen"
+},
+{
 "k": "cante",
-"q": "backpack",
+"q": "school bag",
 "keys": [
 "🎒"
 ],
 "n": "çantë shkolle"
+},
+{
+"k": "hunde",
+"q": "human nose",
+"keys": [
+"nose",
+"👃"
+],
+"n": "hundë"
+},
+{
+"k": "doreza",
+"q": "knitted mittens",
+"keys": [
+"🧤"
+],
+"n": "doreza"
+},
+{
+"k": "kastor",
+"q": "beaver wildlife",
+"keys": [
+"🦫"
+],
+"n": "kastor"
+},
+{
+"k": "pompe",
+"q": "gas station",
+"keys": [
+"⛽"
+],
+"n": "pompë benzine"
+},
+{
+"k": "fshese",
+"q": "broomstick sweeping",
+"keys": [
+"🧹"
+],
+"n": "fshesë"
+},
+{
+"k": "gote-plot",
+"q": "glass of water table",
+"keys": [
+"cupFull"
+],
+"n": "gotë plot"
+},
+{
+"k": "qen",
+"q": "dog",
+"keys": [
+"🐶"
+],
+"n": "qen"
 },
 {
 "k": "breshke",
@@ -84,60 +157,12 @@
 "n": "milingonë"
 },
 {
-"k": "mollekuqe",
-"q": "ladybug",
-"keys": [
-"🐞"
-],
-"n": "mollëkuqe"
-},
-{
-"k": "gjarper",
-"q": "snake",
-"keys": [
-"🐍"
-],
-"n": "gjarpër"
-},
-{
 "k": "delfin",
 "q": "dolphin jumping",
 "keys": [
 "🐬"
 ],
 "n": "delfin"
-},
-{
-"k": "peshkaqen",
-"q": "shark swimming",
-"keys": [
-"🦈"
-],
-"n": "peshkaqen"
-},
-{
-"k": "peshqir",
-"q": "folded towels",
-"keys": [
-"towel"
-],
-"n": "peshqir"
-},
-{
-"k": "doreza",
-"q": "wool mittens",
-"keys": [
-"🧤"
-],
-"n": "doreza"
-},
-{
-"k": "fshese",
-"q": "broom floor",
-"keys": [
-"🧹"
-],
-"n": "fshesë"
 },
 {
 "k": "rruaza",
@@ -164,54 +189,12 @@
 "n": "çizme dimri"
 },
 {
-"k": "hunde",
-"q": "nose closeup",
-"keys": [
-"nose",
-"👃"
-],
-"n": "hundë"
-},
-{
-"k": "gote-plot",
-"q": "full glass water",
-"keys": [
-"cupFull"
-],
-"n": "gotë plot"
-},
-{
-"k": "pompe",
-"q": "gas station",
-"keys": [
-"⛽"
-],
-"n": "pompë benzine"
-},
-{
-"k": "shi",
-"q": "rain umbrella",
-"keys": [
-"rain",
-"🌧️"
-],
-"n": "shi"
-},
-{
 "k": "numerator",
 "q": "abacus",
 "keys": [
 "🧮"
 ],
 "n": "numërator"
-},
-{
-"k": "kastor",
-"q": "beaver animal",
-"keys": [
-"🦫"
-],
-"n": "kastor"
 },
 {
 "k": "molle",
