@@ -12,7 +12,7 @@ def get(url, tries=3):
             with urllib.request.urlopen(req, timeout=40) as r: return r.read()
         except Exception as e:
             if t == tries - 1: print('  gabim', url[:90], e); return None
-            time.sleep(3 * (t + 1))
+            time.sleep(30 if '429' in str(e) else 3 * (t + 1))
 def strip(h): return re.sub(r'<[^>]+>', '', h or '').strip()[:160]
 def commons(q, n=8):
     u = 'https://commons.wikimedia.org/w/api.php?' + urllib.parse.urlencode({'action': 'query', 'format': 'json', 'generator': 'search', 'gsrsearch': q + ' filetype:bitmap', 'gsrnamespace': 6, 'gsrlimit': 50, 'prop': 'imageinfo', 'iiprop': 'url|extmetadata|size|mime', 'iiurlwidth': 320})
@@ -28,7 +28,7 @@ def commons(q, n=8):
         if len(out) >= n: break
     return out
 OV = {'fail': 0}
-T0 = time.time()
+T0 = time.time(); NEW = []
 def openverse(q, n=8):
     if OV['fail'] >= 2: return []  # burimi na ka kufizuar: vazhdo vetëm me Commons
     u = 'https://api.openverse.org/v1/images/?' + urllib.parse.urlencode({'q': q, 'license': 'cc0,pdm', 'category': 'photograph', 'page_size': 20, 'mature': 'false'})
@@ -59,25 +59,25 @@ def main():
         print('kërkoj', k, '·', e['q'])
         simple = re.sub(r'\s*(white background|close up)\s*', ' ', e['q']).strip()
         seen, c = set(), []
-        for x in commons(e['q'], 8) + (commons(simple, 8) if simple != e['q'] else []) + openverse(simple, 8):
+        for x in commons(e['q'] + ' haswbstatement:P275=Q6938433', 7) + commons(simple + ' haswbstatement:P275=Q6938433', 8) + openverse(simple, 8):
             if x['page'] in seen: continue
             seen.add(x['page']); c.append(x)
         time.sleep(1)
-        C[k] = {'q': e['q'], 'c': c}; print('   ', len(c))
+        C[k] = {'q': e['q'], 'c': c}; NEW.append(k); print('   ', len(c))
         json.dump(C, open(cpath, 'w'), ensure_ascii=False, indent=0)
     json.dump(C, open(cpath, 'w'), ensure_ascii=False, indent=0)
     # fletët e kontrollit: 8 koncepte për fletë, deri në 12 figura për koncept
-    os.makedirs('foto/fleta', exist_ok=True)
+    fresh = set(NEW); os.makedirs('foto/fleta', exist_ok=True)
     for f in os.listdir('foto/fleta'): os.remove(os.path.join('foto/fleta', f))
     try: font = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 18); small = ImageFont.truetype('/usr/share/fonts/truetype/dejavu/DejaVuSans-Bold.ttf', 22)
     except Exception: font = small = ImageFont.load_default()
-    keys = [e['k'] for e in L]; T = 150
+    keys = [e['k'] for e in L if e['k'] in fresh and C.get(e['k'], {}).get('c')]; T = 150
     for s in range(0, len(keys), 8):
         part = keys[s:s + 8]; sheet = Image.new('RGB', (12 * (T + 6) + 6, len(part) * (T + 36) + 6), 'white'); d = ImageDraw.Draw(sheet)
         for r, k in enumerate(part):
             y = 6 + r * (T + 36); d.text((8, y), f"{k}  ·  {C[k]['q']}", fill='black', font=font)
             for i, c in enumerate(C[k]['c'][:12]):
-                x = 6 + i * (T + 6); raw = get(c['thumb']) if c.get('thumb') else None
+                x = 6 + i * (T + 6); raw = get(c['thumb']) if c.get('thumb') else None; time.sleep(0.4)
                 if raw:
                     try:
                         im = Image.open(io.BytesIO(raw)).convert('RGB'); im.thumbnail((T, T)); sheet.paste(im, (x + (T - im.width) // 2, y + 26 + (T - im.height) // 2))
