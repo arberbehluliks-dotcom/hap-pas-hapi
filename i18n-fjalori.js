@@ -1017,7 +1017,8 @@ window.HPH_I18N.add('en', {
 "E kuqe": "Red",
 "E verdhë": "Yellow",
 "E gjelbër": "Green",
-"E kaltër": "Blue"
+"E kaltër": "Blue",
+"Burimet e fotove": "Photo credits"
 });
 window.HPH_I18N.add('de', {
 "\"Bëj si unë\" për {0} minuta para ngrënies.": "„Mach es wie ich\" {0} Minuten vor dem Essen.",
@@ -2037,7 +2038,8 @@ window.HPH_I18N.add('de', {
 "E kuqe": "Rot",
 "E verdhë": "Gelb",
 "E gjelbër": "Grün",
-"E kaltër": "Blau"
+"E kaltër": "Blau",
+"Burimet e fotove": "Bildnachweise"
 });
 window.HPH_GL_MODULES = ["l-aktivitetet", "l-bashke", "l-funksioni", "l-imitimi", "l-imitimi-obj", "l-instruksionet", "l-kerkesat", "l-klasifiko", "l-konceptet2", "l-motorika-fine", "l-motorika-globale", "l-nuk-shkon", "l-pershkruaj", "l-pojo", "l-pyetjet", "l-rreth-meje", "l-thuaj", "l-tregimet", "l-trupi", "l-vemendja", "l-vendet", "l-vetekujdesi", "l-vizuale", "p-dhomat", "p-emocionet", "p-kategorite", "p-konceptet", "p-ngjyrat", "p-objektet", "p-profesionet", "p-veprimet"];
 window.HPH_I18N.add('g-en', {
@@ -6071,7 +6073,8 @@ window.HPH_I18N.add('g-en', {
 "Tërhiq figurën me gisht në kutinë e duhur: sipas ngjyrës ose sipas grupit.": "Drag the picture with your finger into the right box: by colour or by group.",
 "Prek çdo flluskë me gisht. Në nivelet e larta flluskat janë më të vogla dhe më shumë.": "Touch every bubble with your finger. At higher levels the bubbles are smaller and there are more.",
 "Motorika fine në ekran, ngjyrat dhe grupet": "On-screen fine motor skills, colours and groups",
-"Motorika fine në ekran: saktësia e prekjes": "On-screen fine motor skills: touch accuracy"
+"Motorika fine në ekran: saktësia e prekjes": "On-screen fine motor skills: touch accuracy",
+"Burimet e fotove": "Photo credits"
 });
 window.HPH_I18N.add('g-de', {
 "A e tha fëmija \"akullorja\"? Pranohet edhe fjala e tij për këtë send.": "Hat das Kind „Eis\" gesagt? Auch sein eigenes Wort dafür zählt.",
@@ -10104,5 +10107,6 @@ window.HPH_I18N.add('g-de', {
 "Tërhiq figurën me gisht në kutinë e duhur: sipas ngjyrës ose sipas grupit.": "Ziehe das Bild mit dem Finger in die richtige Kiste: nach Farbe oder nach Gruppe.",
 "Prek çdo flluskë me gisht. Në nivelet e larta flluskat janë më të vogla dhe më shumë.": "Tippe jede Blase an. Auf höheren Stufen sind die Blasen kleiner und zahlreicher.",
 "Motorika fine në ekran, ngjyrat dhe grupet": "Feinmotorik am Bildschirm, Farben und Gruppen",
-"Motorika fine në ekran: saktësia e prekjes": "Feinmotorik am Bildschirm: Treffsicherheit"
+"Motorika fine në ekran: saktësia e prekjes": "Feinmotorik am Bildschirm: Treffsicherheit",
+"Burimet e fotove": "Bildnachweise"
 });

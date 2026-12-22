@@ -19,3 +19,4 @@ T.update({
 'Ushqime': ('Food', 'Essen'), 'Veshje': ('Clothes', 'Kleidung'), 'Lodra': ('Toys', 'Spielzeug'),
 'E kuqe': ('Red', 'Rot'), 'E verdhë': ('Yellow', 'Gelb'), 'E gjelbër': ('Green', 'Grün'), 'E kaltër': ('Blue', 'Blau'),
 })
+T.update({'Burimet e fotove': ('Photo credits', 'Bildnachweise')})

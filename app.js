@@ -223,7 +223,7 @@ function vAuth() {
     </form>
     ${reset ? '' : `<div class="card stack demo-cta"><h2>Provo pa llogari</h2><p class="muted small">Luani disa lojëra dhe një kontroll të shkurtër me fëmijën, për të parë si funksionon app-i. Asgjë nuk ruhet.</p>
       <button type="button" class="btn btn-s" data-a="demo">Provo tani</button></div>`}
-    <p class="muted small" style="text-align:center"><a href="${polHref()}">Politika e privatësisë</a> · <a href="${termsHref()}">Kushtet e përdorimit</a></p>
+    <p class="muted small" style="text-align:center"><a href="${polHref()}">Politika e privatësisë</a> · <a href="${termsHref()}">Kushtet e përdorimit</a> · <a href="foto-burimet.html">Burimet e fotove</a></p>
   </div>`;
 }
 /* ---------- paneli i administratorit: numra të përgjithshëm, pa të dhëna të fëmijëve ---------- */
@@ -933,7 +933,7 @@ function vKid() {
   }
   if (k.screen === 'aac') {
     const ci = Math.min(Number(S.aacCat) || 0, D.AAC_CATS.length - 1); const cat = D.AAC_CATS[ci];
-    const card = (x, v) => `<button class="aac-${x.k || 'n'}" data-a="aac" data-v="${v}">${icon(x.i)}<span>${esc(x.t)}</span></button>`;
+    const card = (x, v) => `<button class="aac-${x.k || 'n'}" data-a="aac" data-v="${v}">${!x.k && !['sun', 'drop'].includes(x.i) ? pic(x.i) : icon(x.i)}<span>${esc(x.t)}</span></button>`;
     return kidTop('Fol me figura') + `<div class="stack"><div class="strip" aria-live="polite">${S.aac.map((w) => `<span>${esc(w)}</span>`).join(' ') || '<span class="muted small">Prek figurat</span>'}</div>
       <div class="row"><button class="btn btn-p" style="flex:2" data-a="aacSay">${icon('speaker')} Fol</button><button class="btn btn-g" style="flex:1" data-a="aacClear">Fshi</button></div>
       <div class="aac core">${D.AAC.map((x, n) => card(x, 'c' + n)).join('')}</div>
@@ -1039,7 +1039,7 @@ Object.assign(GEN, {
   }),
   // Motorika fine në ekran: tërhiq figurën në kutinë e duhur (ngjyrat dhe grupet)
   'vendose-ne-kuti': (lvl, n = 6) => {
-    const COL = [['E kuqe', '#D93A32', ['🍎', '🍓', '🍅', '🍒']], ['E verdhë', '#F2C21B', ['🍌', '🍋', '🧀', '🐥']], ['E gjelbër', '#2E9E48', ['🥦', '🥒', '🍐', '🐸']], ['E kaltër', '#2F6FD0', ['🐳', '💧', '🫐', '🦋']]];
+    const COL = [['E kuqe', '#D93A32', ['🍎', '🍓', '🍅', '🍒']], ['E verdhë', '#F2C21B', ['🍌', '🍋', '🧀', '🐥']], ['E gjelbër', '#2E9E48', ['🥦', '🥒', '🍐', '🐸']], ['E kaltër', '#2F6FD0', ['🐳', '🧢', '🫐', '🌊']]];
     const GRP = [['Ushqime', 'eat', D.OBJ.filter((o) => o.cat === 'ushqim')], ['Veshje', 'shirt', D.OBJ.filter((o) => o.cat === 'veshje')], ['Lodra', 'ball', D.OBJ.filter((o) => o.cat === 'lodra')]];
     return Array.from({ length: n }, (_, k) => {
       if (k % 2 === 0 || lvl === 1) { const bins = pickN(COL, 3); const b = pickN(bins, 1)[0]; const e = pickN(b[2], 1)[0];
@@ -1163,7 +1163,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v30';
+const APP_VER = 'hph-v31';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1251,9 +1251,9 @@ function progGen(u, mode, lvl, n = 6) {
     return pickN(P.CATS, Math.min(n, P.CATS.length)).map((c) => pp(u, 'g', 'Çka janë këto?', { row: pickN(c.e, 3) }, `A tha «${capF(c.n)}»?`, c.n));
   }
   if (u === 'p-dhomat') {
-    const rv = (x) => ({ key: x.k, vis: { e: x.e, cap: x.n }, label: x.n });
+    const rv = (x) => ({ key: x.k, vis: { e: x.e, f: 'dhoma-' + x.k, cap: x.n }, label: x.n });
     if (mode === 'r') return Array.from({ length: n }, () => pickN(P.ROOMS, 1)[0]).map((x) => pk(u, 'r', `Preke ${x.acc}!`, [rv(x), ...others(P.ROOMS, (y) => y.k === x.k, nd).map(rv)], x.k, x.n));
-    if (mode === 'e') return pickN(P.ROOMS, Math.min(n, 4)).map((x) => pp(u, 'e', 'Çka bëjmë këtu?', { e: x.e }, `P.sh. «${x.use}». Pranohet çdo përgjigje e saktë.`, x.n));
+    if (mode === 'e') return pickN(P.ROOMS, Math.min(n, 4)).map((x) => pp(u, 'e', 'Çka bëjmë këtu?', { e: x.e, f: 'dhoma-' + x.k }, `P.sh. «${x.use}». Pranohet çdo përgjigje e saktë.`, x.n));
     return pickN(P.ROOM_Q, n).map(([q, k]) => { const x = P.ROOMS.find((r) => r.k === k); return pk(u, 'g', q, [rv(x), ...others(P.ROOMS, (y) => y.k === k, nd).map(rv)], k, x.n); });
   }
   if (u === 'p-profesionet') {
@@ -1291,8 +1291,15 @@ for (const m of L.M) GEN[m.id] = (lvl, n) => { const mk = m.modes[S.pmode] ? S.p
 // vizatimi i figurave të programit (emoji, ngjyra, skena)
 // foto reale kur e kemi, përndryshe ikona ose emoji
 const PH = window.HPH_FOTO || {};
-const ph = (k, cls = '', st = '') => PH[k] ? `<img class="ph ${cls}" src="foto/${PH[k]}.webp" alt="" decoding="async"${st ? ` style="${st}"` : ''}>` : '';
-const pic = (i) => ph(i) || icon(i);
+const ph = (k, cls = '', st = '') => PH[k] && !PLAIN.on ? `<img class="ph ${cls}" draggable="false" src="foto/${PH[k]}.webp" alt="" decoding="async"${st ? ` style="${st}"` : ''}>` : '';
+// kur s'ka foto: figura me ngjyra në vend të vizatimit me vija
+const EMO_OF = { apple: '🍎', banana: '🍌', orange: '🍊', bread: '🍞', icecream: '🍦', spoon: '🥄', ball: '⚽', blocks: '🧱', book: '📕', car: '🚗', chair: '🪑', bed: '🛏️', box: '📦', shoe: '👟', shirt: '👕', pants: '👖', sock: '🧦', cap: '🧢', jacket: '🧥', glasses: '🕶️', boots: '👢', scarf: '🧣', umbrella: '☂️', soap: '🧼', brush: '🪥', toilet: '🚽', paper: '🧻', towel: '🧺', drop: '💧', hands: '🧼', tapOn: '🚰', ear: '👂', eye: '👁️', nose: '👃', mouth: '👄', hand: '🖐️', foot: '🦶', head: '🧒', sun: '☀️', rain: '🌧️', snow: '❄️', home: '🏠', music: '🎵', beads: '📿', happy: '😀', sad: '😢', angry: '😠', surprised: '😮', sleep: '😴', eat: '🍽️', clap: '👏', handUp: '🙋', wave: '👋', run: '🏃', moon: '🌙', sofa: '🛋️' };
+const emoPic = (i) => EMO_OF[i] ? `<span class="emo emopic">${EMO_OF[i]}</span>` : icon(i);
+const PLAIN = { on: false }; // te të kundërtat: pa foto, nëse mungon ndonjëra anë
+const pic = (i) => ph(i) || emoPic(i);
+const hasPh = (o) => o.vis ? !!(o.vis.e && PH[o.vis.e] && !o.vis.o && !o.vis.dirty && !o.vis.w && !o.vis.pos2) : !!PH[o.i];
+const PAIR_GAMES = ['p-konceptet', 'l-konceptet2', 'madh-vogel'];
+const plainItem = (it) => PAIR_GAMES.includes(it.game) && it.opts && !it.opts.every((o) => o.key === 'x' || hasPh(o));
 function vis(v) {
   if (!v) return '';
   if (v.sw) return `<span class="swatch" style="background:${v.sw}"></span>${v.cap ? `<span class="emocap">${esc(v.cap)}</span>` : ''}`;
@@ -1301,13 +1308,14 @@ function vis(v) {
   if (v.bar) return `<span class="vbar" style="height:${v.bar}px"></span>`;
   if (v.pos2) return `<span class="sky ${v.pos2}"><span class="emo">${v.e}</span></span>`;
   if (v.i) return pic(v.i);
-  if (v.row && v.row.every((e) => PH[e])) return `<span class="phrow">${v.row.map((e) => ph(e)).join('')}</span>`;
+  if (v.row && !PLAIN.on && v.row.every((e) => PH[e])) return `<span class="phrow">${v.row.map((e) => ph(e)).join('')}</span>`;
   if (v.row) return `<span class="emorow">${v.row.map((e) => `<span class="emo">${e}</span>`).join('')}</span>`;
-  if (v.c && PH[v.e]) return `<span class="phcount">${Array.from({ length: v.c }, () => ph(v.e)).join('')}</span>`;
+  if (v.c && PH[v.e] && !PLAIN.on) return `<span class="phcount">${Array.from({ length: v.c }, () => ph(v.e)).join('')}</span>`;
   if (v.c) return `<span class="emocount">${Array.from({ length: v.c }, () => `<span>${v.e}</span>`).join('')}</span>`;
   if (v.o && v.pos === 'wet') return `<span class="emo wet">${v.e}<span class="drops">💧💧</span></span>`;
   if (v.o) return `<span class="scene ${v.pos}"><span class="base">${v.e}</span><span class="obj">${v.o}</span></span>`;
-  if (PH[v.e] && !v.dirty) return ph(v.e, v.off ? 'off' : '', `transform:scale(${Math.min(v.s || 1, 1.15)}) scaleX(${v.w || 1})`) + (v.cap ? `<span class="emocap">${esc(v.cap)}</span>` : '');
+  if (v.f && PH[v.f]) return ph(v.f) + (v.cap ? `<span class="emocap">${esc(v.cap)}</span>` : '');
+  if (PH[v.e] && !v.dirty && !v.w && !PLAIN.on) return ph(v.e, v.off ? 'off' : '', `transform:scale(${Math.min(v.s || 1, 1.15)}) scaleX(${v.w || 1})`) + (v.cap ? `<span class="emocap">${esc(v.cap)}</span>` : '');
   return `<span class="emo ${v.off ? 'off' : ''}" style="transform:scale(${v.s || 1}) scaleX(${v.w || 1})">${v.e}${v.dirty ? '<span class="dirt"></span>' : ''}</span>${v.cap ? `<span class="emocap">${esc(v.cap)}</span>` : ''}`;
 }
 
@@ -1352,11 +1360,11 @@ function vGame() {
       ${it.mode ? `<span class="modechip m-${'reg'.includes(it.mode) && it.mode.length === 1 ? it.mode : 'x'}">${esc(modeName(it.game, it.mode))}</span>` : ''}<b class="muted small">${g.idx + 1}/${g.items.length}</b></div>`;
   const prompt = `<div class="prompt"><button class="say" aria-label="Dëgjo udhëzimin" data-a="say">${icon('speaker')}</button><span>${esc(it.type === 'memory' && it.phase === 'ask' ? it.ask : it.prompt)}</span></div>`;
   const fb = g.mode === 'test' ? (g.fb ? '<span>Faleminderit!</span>' : '') : g.fb === 'ok' ? '<span class="fb-ok">Bravo!</span>' : g.fb === 'try' ? '<span class="fb-try">Provo përsëri</span>' : '';
-  let body = '';
+  let body = ''; PLAIN.on = plainItem(it);
   const optInner = (o) => o.vis ? vis(o.vis) : o.count ? `<span class="apples">${Array.from({ length: o.count }, () => pic(o.ci || 'apple')).join('')}</span>`
     : o.long ? `<span class="optlong">${esc(o.txt)}</span>` : o.txt ? `<span class="optxt">${esc(o.txt)}</span>` : o.color ? `<span style="color:${o.color}">${icon(o.i, 'fill')}</span>` : pic(o.i);
   const opts = (list, act = 'pick') => `<div class="opts ${list.some((o) => o.long) ? 'optslong' : ''}">${list.map((o) => `<button class="opt ${o.sm ? 'sm' : o.md ? 'md' : ''} ${g.hint === o.key ? 'hint' : ''} ${g.picked === o.key ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="${act}" data-v="${esc(o.key)}">${optInner(o)}</button>`).join('')}</div>`;
-  const show = (sh) => !sh ? '' : sh.vis ? `<div class="bigpic progpic small">${vis(sh.vis)}</div>` : `<div class="card showcard">${sh.i ? (!sh.color && PH[sh.i] ? ph(sh.i) : `<span style="color:${sh.color || 'var(--ink)'}">${icon(sh.i, sh.color ? 'fill' : '')}</span>`) : ''}${sh.txt ? `<span class="optxt">${esc(sh.txt)}</span>` : ''}</div>`;
+  const show = (sh) => !sh ? '' : sh.vis ? `<div class="bigpic progpic small">${vis(sh.vis)}</div>` : `<div class="card showcard">${sh.i ? (!sh.color ? pic(sh.i) : `<span style="color:${sh.color || 'var(--ink)'}">${icon(sh.i, sh.color ? 'fill' : '')}</span>`) : ''}${sh.txt ? `<span class="optxt">${esc(sh.txt)}</span>` : ''}</div>`;
   if (it.type === 'pick') {
     const arrow = it.arrow == null ? '' : `<div class="card showcard"><span style="color:var(--sun-d)">${icon('face')}</span><span class="arrowic" style="transform:rotate(${it.arrow}deg)">${icon('point')}</span></div>`;
     body = `${it.story ? `<div class="card story">${esc(it.story)}</div>` : ''}${show(it.show)}${arrow}${opts(it.opts)}`;
@@ -1371,8 +1379,8 @@ function vGame() {
       <button class="btn btn-p btn-big" style="min-height:96px;font-size:28px" data-a="gonogo" ${g.lock ? 'disabled' : ''}>Prek!</button>`;
   } else if (it.type === 'memory') {
     body = it.phase === 'show'
-      ? `<div class="opts">${it.shown.map((o) => `<div class="opt" aria-label="${esc(o.label)}">${icon(o.i)}</div>`).join('')}</div><p class="muted" style="text-align:center;font-weight:800">Shiko mirë… do të fshihet njëri!</p>`
-      : `<p style="font-size:22px;font-weight:900">${esc(it.ask)}</p><div class="card showcard small-icons">${it.left.map((o) => icon(o.i)).join('')}<span class="slot" style="width:48px;height:48px"></span></div>${opts(it.opts)}`;
+      ? `<div class="opts">${it.shown.map((o) => `<div class="opt" aria-label="${esc(o.label)}">${pic(o.i)}</div>`).join('')}</div><p class="muted" style="text-align:center;font-weight:800">Shiko mirë… do të fshihet njëri!</p>`
+      : `<p style="font-size:22px;font-weight:900">${esc(it.ask)}</p><div class="card showcard small-icons">${it.left.map((o) => pic(o.i)).join('')}<span class="slot" style="width:48px;height:48px"></span></div>${opts(it.opts)}`;
   } else if (it.type === 'drag') {
     const tile = (o) => o.sw ? `<span class="swatch" style="background:${o.sw}"></span>` : o.i ? pic(o.i) : vis(o.vis);
     body = `<div class="dragwrap"><div class="dragobj" id="dragobj" aria-label="${esc(it.obj.label)}">${it.obj.vis ? vis(it.obj.vis) : pic(it.obj.i)}</div></div>

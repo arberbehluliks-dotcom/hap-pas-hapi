@@ -3,6 +3,7 @@
 import subprocess, sys, os, re
 here = os.path.dirname(os.path.abspath(__file__))
 PROVAT = [
+  ('Fotot: skedarët dhe licencat e lira', 'run_foto.py', [r'pa gabime\s*$']),
   ('Të gjitha lojërat dhe mënyrat', 'run10.py', [r'pa gabime\s*$']),
   ('Paneli i administratorit', 'run12.py', [r'pa gabime\s*$']),
   ('Abonimi: prova dhe skadimi', 'run_pay.py', [r'^provë kid', r'^skaduar abonimi', r'pa gabime\s*$']),

@@ -346,7 +346,7 @@
   // shtesat për njësitë ekzistuese
   const U = Object.fromEntries(P.UNITS.map((u) => [u.id, u]));
   P.JOBS.push(...[['postieri', '📮', 'postierin', 'Kush na i sjell letrat?'], ['veterinarja', '🐶🩺', 'veterinaren', 'Kush i shëron kafshët?'], ['futbollisti', '⚽🏃', 'futbollistin', 'Kush luan futboll në stadium?'],
-    ['shitësja', '🛒🧑', 'shitësen', 'Kush na shet në market?'], ['shoferi', '🚌', 'shoferin', 'Kush e nget autobusin?'], ['kamarieri', '🤵', 'kamarierin', 'Kush na sjell ushqimin në restorant?']]
+    ['shitësja', '🛒🧑', 'shitësen', 'Kush na shet në market?'], ['shoferi', '🚌🧑', 'shoferin', 'Kush e nget autobusin?'], ['kamarieri', '🤵', 'kamarierin', 'Kush na sjell ushqimin në restorant?']]
     .map(([n, e, acc, g]) => ({ k: n, e, n, acc, g })));
   const JOB_DO = { mesuesja: 'Na mëson', mjeku: 'Na shëron', polici: 'Na ruan', kuzhinieri: 'Gatuan', zjarrfikesi: 'Shuan zjarrin', mekaniku: 'Rregullon makinat', frizerja: 'Pret flokët', piloti: 'Drejton aeroplanin',
     postieri: 'Sjell letrat', veterinarja: 'Shëron kafshët', futbollisti: 'Luan futboll', shitësja: 'Shet', shoferi: 'Nget autobusin', kamarieri: 'Sjell ushqimin' };
