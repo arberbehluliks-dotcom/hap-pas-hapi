@@ -1782,5 +1782,139 @@
   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
   "page": "https://stocksnap.io/photo/pencils-crayons-3KVFJ6WC8X",
   "src": "openverse"
+ },
+ "qen": {
+  "n": "qen",
+  "keys": [
+   "🐶"
+  ],
+  "title": "Resting Dog, Albion Street, Rotherhithe, London",
+  "author": "barry.marsh1944",
+  "license": "Public domain",
+  "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "page": "https://www.flickr.com/photos/126409951@N04/32388930117",
+  "src": "openverse"
+ },
+ "breshke": {
+  "n": "breshkë",
+  "keys": [
+   "🐢"
+  ],
+  "title": "Tortoise",
+  "author": "JOHN K THORNE",
+  "license": "Public domain",
+  "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "page": "https://www.flickr.com/photos/89918055@N05/53204077365",
+  "src": "openverse"
+ },
+ "dhelper": {
+  "n": "dhelpër",
+  "keys": [
+   "🦊"
+  ],
+  "title": "Sleeping red fox, animal background",
+  "author": "",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://www.rawpixel.com/image/6041652/photo-image-background-public-domain-nature",
+  "src": "openverse"
+ },
+ "bretkose": {
+  "n": "bretkosë",
+  "keys": [
+   "🐸"
+  ],
+  "title": "Columbia Spotted Frog - Rana luteiventris",
+  "author": "GlacierNPS",
+  "license": "Public domain",
+  "license_url": "https://creativecommons.org/publicdomain/mark/1.0/",
+  "page": "https://www.flickr.com/photos/43288043@N04/51361592286",
+  "src": "openverse"
+ },
+ "zogth": {
+  "n": "zogth",
+  "keys": [
+   "🐤",
+   "🐥",
+   "🐣"
+  ],
+  "title": "Little baby chicks",
+  "author": "",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://www.rawpixel.com/image/6039608/little-baby-chicks-free-public-domain-cc0-photo",
+  "src": "openverse"
+ },
+ "milingone": {
+  "n": "milingonë",
+  "keys": [
+   "🐜"
+  ],
+  "title": "Ant Insect",
+  "author": "kazu end",
+  "license": "CC0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "page": "https://stocksnap.io/photo/ant-insect-5TZY5RGG5N",
+  "src": "openverse"
+ },
+ "delfin": {
+  "n": "delfin",
+  "keys": [
+   "🐬"
+  ],
+  "title": "File:Atlantic spotted dolphin (Stenella frontalis), La Palma, Canary Islands (cropped).jpg",
+  "author": "Hobbyfotowiki",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Atlantic_spotted_dolphin_(Stenella_frontalis),_La_Palma,_Canary_Islands_(cropped).jpg",
+  "src": "commons"
+ },
+ "rruaza": {
+  "n": "rruaza",
+  "keys": [
+   "beads"
+  ],
+  "title": "File:Rainbow bead necklace - heart shaped.jpg",
+  "author": "Brainy J",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Rainbow_bead_necklace_-_heart_shaped.jpg",
+  "src": "commons"
+ },
+ "cizme-dimri": {
+  "n": "çizme dimri",
+  "keys": [
+   "🥾"
+  ],
+  "title": "File:Tales of a Short Walk (2992266978).jpg",
+  "author": "cogdogblog",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Tales_of_a_Short_Walk_(2992266978).jpg",
+  "src": "commons"
+ },
+ "numerator": {
+  "n": "numërator",
+  "keys": [
+   "🧮"
+  ],
+  "title": "File:20th Century Small Wooden Abacus.jpg",
+  "author": "Deinodactyla",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:20th_Century_Small_Wooden_Abacus.jpg",
+  "src": "commons"
+ },
+ "pantallona-shkurta": {
+  "n": "pantallona të shkurtra",
+  "keys": [
+   "🩳"
+  ],
+  "title": "File:Young man wearing jorts (denim shorts) (cropped).jpg",
+  "author": "Skinny Casual Lover",
+  "license": "CC0",
+  "license_url": "http://creativecommons.org/publicdomain/zero/1.0/deed.en",
+  "page": "https://commons.wikimedia.org/wiki/File:Young_man_wearing_jorts_(denim_shorts)_(cropped).jpg",
+  "src": "commons"
  }
 }
