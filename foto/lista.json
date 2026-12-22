@@ -1,5 +1,219 @@
 [
 {
+"k": "qen",
+"q": "dog",
+"keys": [
+"🐶"
+],
+"n": "qen"
+},
+{
+"k": "lope",
+"q": "cow",
+"keys": [
+"🐮",
+"🐄"
+],
+"n": "lopë"
+},
+{
+"k": "elefant",
+"q": "elephant",
+"keys": [
+"🐘"
+],
+"n": "elefant"
+},
+{
+"k": "maice",
+"q": "tshirt",
+"keys": [
+"shirt",
+"👕"
+],
+"n": "maicë"
+},
+{
+"k": "cante",
+"q": "backpack",
+"keys": [
+"🎒"
+],
+"n": "çantë shkolle"
+},
+{
+"k": "breshke",
+"q": "tortoise",
+"keys": [
+"🐢"
+],
+"n": "breshkë"
+},
+{
+"k": "dhelper",
+"q": "fox animal",
+"keys": [
+"🦊"
+],
+"n": "dhelpër"
+},
+{
+"k": "bretkose",
+"q": "frog",
+"keys": [
+"🐸"
+],
+"n": "bretkosë"
+},
+{
+"k": "zogth",
+"q": "baby chick",
+"keys": [
+"🐤",
+"🐥",
+"🐣"
+],
+"n": "zogth"
+},
+{
+"k": "milingone",
+"q": "ant insect",
+"keys": [
+"🐜"
+],
+"n": "milingonë"
+},
+{
+"k": "mollekuqe",
+"q": "ladybug",
+"keys": [
+"🐞"
+],
+"n": "mollëkuqe"
+},
+{
+"k": "gjarper",
+"q": "snake",
+"keys": [
+"🐍"
+],
+"n": "gjarpër"
+},
+{
+"k": "delfin",
+"q": "dolphin jumping",
+"keys": [
+"🐬"
+],
+"n": "delfin"
+},
+{
+"k": "peshkaqen",
+"q": "shark swimming",
+"keys": [
+"🦈"
+],
+"n": "peshkaqen"
+},
+{
+"k": "peshqir",
+"q": "folded towels",
+"keys": [
+"towel"
+],
+"n": "peshqir"
+},
+{
+"k": "doreza",
+"q": "wool mittens",
+"keys": [
+"🧤"
+],
+"n": "doreza"
+},
+{
+"k": "fshese",
+"q": "broom floor",
+"keys": [
+"🧹"
+],
+"n": "fshesë"
+},
+{
+"k": "rruaza",
+"q": "wooden beads",
+"keys": [
+"beads"
+],
+"n": "rruaza"
+},
+{
+"k": "pantallona-shkurta",
+"q": "shorts denim",
+"keys": [
+"🩳"
+],
+"n": "pantallona të shkurtra"
+},
+{
+"k": "cizme-dimri",
+"q": "hiking boots",
+"keys": [
+"🥾"
+],
+"n": "çizme dimri"
+},
+{
+"k": "hunde",
+"q": "nose closeup",
+"keys": [
+"nose",
+"👃"
+],
+"n": "hundë"
+},
+{
+"k": "gote-plot",
+"q": "full glass water",
+"keys": [
+"cupFull"
+],
+"n": "gotë plot"
+},
+{
+"k": "pompe",
+"q": "gas station",
+"keys": [
+"⛽"
+],
+"n": "pompë benzine"
+},
+{
+"k": "shi",
+"q": "rain umbrella",
+"keys": [
+"rain",
+"🌧️"
+],
+"n": "shi"
+},
+{
+"k": "numerator",
+"q": "abacus",
+"keys": [
+"🧮"
+],
+"n": "numërator"
+},
+{
+"k": "kastor",
+"q": "beaver animal",
+"keys": [
+"🦫"
+],
+"n": "kastor"
+},
+{
 "k": "molle",
 "q": "red apple fruit white background",
 "keys": [
@@ -369,14 +583,6 @@
 "n": "gotë"
 },
 {
-"k": "gote-plot",
-"q": "water glass drink",
-"keys": [
-"cupFull"
-],
-"n": "gotë plot"
-},
-{
 "k": "gote-gjysme",
 "q": "glass half full of water",
 "keys": [
@@ -435,14 +641,6 @@
 "🧼"
 ],
 "n": "sapun"
-},
-{
-"k": "peshqir",
-"q": "towel bathroom",
-"keys": [
-"towel"
-],
-"n": "peshqir"
 },
 {
 "k": "furce",
@@ -535,14 +733,6 @@
 "✂️"
 ],
 "n": "gërshërë"
-},
-{
-"k": "fshese",
-"q": "broom",
-"keys": [
-"🧹"
-],
-"n": "fshesë"
 },
 {
 "k": "llambe",
@@ -687,22 +877,6 @@
 "n": "balonë"
 },
 {
-"k": "rruaza",
-"q": "beads",
-"keys": [
-"beads"
-],
-"n": "rruaza"
-},
-{
-"k": "cante",
-"q": "backpack bag",
-"keys": [
-"🎒"
-],
-"n": "çantë shkolle"
-},
-{
 "k": "muzike",
 "q": "guitar",
 "keys": [
@@ -726,23 +900,6 @@
 "🎤"
 ],
 "n": "mikrofon"
-},
-{
-"k": "numerator",
-"q": "abacus",
-"keys": [
-"🧮"
-],
-"n": "numërator"
-},
-{
-"k": "maice",
-"q": "shirt",
-"keys": [
-"shirt",
-"👕"
-],
-"n": "maicë"
 },
 {
 "k": "pantallona",
@@ -816,14 +973,6 @@
 "n": "çizme"
 },
 {
-"k": "cizme-dimri",
-"q": "hiking boots",
-"keys": [
-"🥾"
-],
-"n": "çizme dimri"
-},
-{
 "k": "shall",
 "q": "scarf",
 "keys": [
@@ -831,14 +980,6 @@
 "🧣"
 ],
 "n": "shall"
-},
-{
-"k": "doreza",
-"q": "gloves",
-"keys": [
-"🧤"
-],
-"n": "doreza"
 },
 {
 "k": "ombrelle",
@@ -851,14 +992,6 @@
 "n": "ombrellë"
 },
 {
-"k": "pantallona-shkurta",
-"q": "denim shorts",
-"keys": [
-"🩳"
-],
-"n": "pantallona të shkurtra"
-},
-{
 "k": "papuce",
 "q": "flip-flops",
 "keys": [
@@ -867,29 +1000,12 @@
 "n": "papuçe"
 },
 {
-"k": "qen",
-"q": "dog",
-"keys": [
-"🐶"
-],
-"n": "qen"
-},
-{
 "k": "mace",
 "q": "cat kitten",
 "keys": [
 "🐱"
 ],
 "n": "mace"
-},
-{
-"k": "lope",
-"q": "cow cattle",
-"keys": [
-"🐮",
-"🐄"
-],
-"n": "lopë"
 },
 {
 "k": "dele",
@@ -933,14 +1049,6 @@
 "n": "lepur"
 },
 {
-"k": "breshke",
-"q": "tortoise",
-"keys": [
-"🐢"
-],
-"n": "breshkë"
-},
-{
 "k": "luan",
 "q": "lion",
 "keys": [
@@ -973,36 +1081,12 @@
 "n": "ujk"
 },
 {
-"k": "dhelper",
-"q": "fox",
-"keys": [
-"🦊"
-],
-"n": "dhelpër"
-},
-{
-"k": "elefant",
-"q": "elephant",
-"keys": [
-"🐘"
-],
-"n": "elefant"
-},
-{
 "k": "gjirafe",
 "q": "giraffe",
 "keys": [
 "🦒"
 ],
 "n": "gjirafë"
-},
-{
-"k": "gjarper",
-"q": "snake",
-"keys": [
-"🐍"
-],
-"n": "gjarpër"
 },
 {
 "k": "mi",
@@ -1013,14 +1097,6 @@
 "n": "mi"
 },
 {
-"k": "milingone",
-"q": "ant",
-"keys": [
-"🐜"
-],
-"n": "milingonë"
-},
-{
 "k": "blete",
 "q": "honey bee",
 "keys": [
@@ -1029,38 +1105,12 @@
 "n": "bletë"
 },
 {
-"k": "mollekuqe",
-"q": "ladybug",
-"keys": [
-"🐞"
-],
-"n": "mollëkuqe"
-},
-{
 "k": "vemje",
 "q": "caterpillar",
 "keys": [
 "🐛"
 ],
 "n": "vemje"
-},
-{
-"k": "zogth",
-"q": "chick",
-"keys": [
-"🐤",
-"🐥",
-"🐣"
-],
-"n": "zogth"
-},
-{
-"k": "bretkose",
-"q": "frog green",
-"keys": [
-"🐸"
-],
-"n": "bretkosë"
 },
 {
 "k": "flutur",
@@ -1112,14 +1162,6 @@
 "n": "peshk"
 },
 {
-"k": "delfin",
-"q": "dolphin",
-"keys": [
-"🐬"
-],
-"n": "delfin"
-},
-{
 "k": "oktapod",
 "q": "octopus",
 "keys": [
@@ -1134,22 +1176,6 @@
 "🦀"
 ],
 "n": "gaforre"
-},
-{
-"k": "peshkaqen",
-"q": "shark",
-"keys": [
-"🦈"
-],
-"n": "peshkaqen"
-},
-{
-"k": "kastor",
-"q": "beaver",
-"keys": [
-"🦫"
-],
-"n": "kastor"
 },
 {
 "k": "pertese",
@@ -1266,14 +1292,6 @@
 "n": "stacion"
 },
 {
-"k": "pompe",
-"q": "gas station",
-"keys": [
-"⛽"
-],
-"n": "pompë benzine"
-},
-{
 "k": "stadium",
 "q": "football stadium",
 "keys": [
@@ -1305,15 +1323,6 @@
 "🌞"
 ],
 "n": "diell"
-},
-{
-"k": "shi",
-"q": "rain",
-"keys": [
-"rain",
-"🌧️"
-],
-"n": "shi"
 },
 {
 "k": "bore",
@@ -1367,15 +1376,6 @@
 "n": "sy"
 },
 {
-"k": "hunde",
-"q": "nose",
-"keys": [
-"nose",
-"👃"
-],
-"n": "hundë"
-},
-{
 "k": "goje",
 "q": "human mouth lips",
 "keys": [
@@ -1405,7 +1405,8 @@
 "k": "vesh",
 "q": "human ear",
 "keys": [
-"👂"
+"👂",
+"ear"
 ],
 "n": "vesh"
 },
