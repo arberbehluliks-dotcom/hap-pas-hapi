@@ -21,6 +21,17 @@ try:
     pg.click('[data-a=adminOpen]'); pg.wait_for_timeout(500); pg.screenshot(path=f'{OUT}/adminchild.png', full_page=True)
     print('child view:', pg.evaluate("document.querySelector('.top b').textContent"))
     pg.click('[data-a=adminBack]'); pg.wait_for_timeout(300)
+    # kartelat hapen; lista, filtrat, kartela e përdoruesit
+    pg.click('[data-a=adminTab][data-v=permbledhja]'); pg.click('[data-a=adminList][data-v=terapist]'); pg.wait_for_timeout(200)
+    print('terapistë:', pg.locator('.urow').count(), pg.locator('.urow b').first.inner_text()); pg.screenshot(path=f'{OUT}/lista.png', full_page=True)
+    pg.click('.urow'); pg.wait_for_timeout(200); print('kartela:', 'logo@x.test' in pg.inner_text('#app'), 'F-AB12CD' in pg.inner_text('#app'))
+    pg.click('[data-a=adminUser]'); pg.click('[data-a=adminList][data-v=prind]'); pg.click('.urow'); pg.wait_for_timeout(200); pg.screenshot(path=f'{OUT}/perdoruesi.png', full_page=True)
+    # administratori si prind; fëmija me «Qasje për ndihmë» (c1) nuk guxon të dalë këtu
+    pg.click('[data-a=enterParent]'); pg.wait_for_timeout(1200); pg.screenshot(path=f'{OUT}/siprind.png', full_page=True)
+    print('si prind:', pg.evaluate("__hph.S.view + ' ' + __hph.S.children.map(c=>c.name).join(',')"), pg.locator('.siprind').count())
+    pg.click('[data-a=proveMosha][data-v=b1]'); pg.wait_for_timeout(200); pg.click('[data-a=kidMode]'); pg.wait_for_timeout(300); pg.click('[data-a=kid][data-v=lojera]'); pg.wait_for_timeout(400)
+    nU=pg.locator('[data-a=unit]').count(); nG=len(set(pg.eval_on_selector_all('[data-a=play]','x=>x.map(e=>e.dataset.v)'))); print('lojëra:', nU>=30, nG>=15, nU, nG); pg.screenshot(path=f'{OUT}/lojera.png', full_page=True)
+    pg.evaluate("__hph.S.view='parent';__hph.render()"); pg.click('[data-a=leaveParent]'); pg.wait_for_timeout(900); print('kthimi:', pg.evaluate("__hph.S.view"), pg.locator('.siprind').count())
     # parent: grant
     pp=mk(b,False)
     pp.fill('input[name=name]','Ardi'); pp.fill('input[name=birth]','2020-06-10'); pp.check('input[name=consent]'); pp.click('button.btn-big'); pp.wait_for_timeout(800)

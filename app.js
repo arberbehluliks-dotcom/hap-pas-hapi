@@ -101,7 +101,7 @@ async function boot() {
   if (q.get('ftesa')) { sessionStorage.setItem('hph-ftesa', q.get('ftesa')); history.replaceState(null, '', location.pathname + location.hash); }
   sb.auth.onAuthStateChange((ev, session) => {
     if (ev === 'PASSWORD_RECOVERY') { S.recover = true; S.view = 'newpass'; render(); }
-    if (ev === 'SIGNED_OUT') { Object.assign(S, { user: null, children: [], child: null, childId: null }); S.view = 'auth'; render(); }
+    if (ev === 'SIGNED_OUT') { try { sessionStorage.removeItem('hph-siprind'); } catch (e) {} Object.assign(S, { asParent: false, adminUser: null, admin: null, user: null, children: [], child: null, childId: null }); S.view = 'auth'; render(); }
   });
   const { data } = await sb.auth.getSession();
   if (data.session && S.recover) { S.user = data.session.user; S.view = 'newpass'; render(); return; }
@@ -125,21 +125,45 @@ async function afterLogin(session) {
   ]);
   if (prof?.ui_lang && prof.ui_lang !== window.HPH_I18N.lang) { let mine = null; try { mine = localStorage.getItem('hph-lang-set'); } catch (e) {} if (!mine) window.HPH_I18N.setLang(prof.ui_lang); }
   S.profile = prof; S.domains = doms || []; S.games = games || [];
-  if (prof?.role === 'admin') { S.view = 'admin'; render(); await loadAdmin(); flush(); return; }
+  if (prof?.role === 'admin') { let ap = null; try { ap = sessionStorage.getItem('hph-siprind'); } catch (e) {}
+    if (ap) { await enterParent(); flush(); return; }
+    S.view = 'admin'; render(); await loadAdmin(); flush(); return; }
   await loadAccess();
   await loadChildren();
   setTimeout(() => detectRegion().catch(() => {}), 2500);
   flush();
 }
 
+/* Administratori e shikon app-in si prind, me një fëmijë prove që nuk hyn në statistika. */
+async function enterParent() {
+  S.asParent = true; S.admin = null; S.adminChild = null; S.tab = 'sot'; S.view = 'loading'; try { sessionStorage.setItem('hph-siprind', '1'); } catch (e) {}
+  render(); await loadAccess();
+  const { data: mem, error } = await sb.from('child_members').select('child_id,role').eq('user_id', S.user.id);
+  if (!error && !(mem || []).length) {
+    const id = uuid(), y = new Date().getFullYear() - 4;
+    const { error: e1 } = await sb.from('children').insert({ id, name: 'Provë', birth_date: `${y}-06-01`, track: 'b2', communication: [], likes: [], motivators: [] });
+    if (e1) { toast(errText(e1)); leaveParent(); return; }
+    await sb.from('consents').insert({ child_id: id, version: window.HPH_CONFIG.consentVersion });
+    await sb.from('schedule_items').insert(D.DEFAULT_SCHEDULE.map(([label, ic], n) => ({ child_id: id, label, icon: ic, sort: n })));
+  }
+  await loadChildren();
+}
+async function leaveParent() {
+  S.asParent = false; try { sessionStorage.removeItem('hph-siprind'); } catch (e) {}
+  Object.assign(S, { game: null, child: null, childId: null, children: [], roles: {}, view: 'admin', admin: null }); document.body.classList.remove('no-anim');
+  render(); await flush(); await loadAdmin();
+}
+const asParentBar = () => `<div class="siprind noprint"><div class="row"><span class="spacer"><b>Pamja e prindit</b><br><span class="small">Provë, jashtë statistikave</span></span><button class="btn btn-s" style="min-height:42px" data-a="leaveParent">Kthehu te Admin</button></div>
+  ${S.view === 'parent' && isParent() ? `<div class="admf"><span class="small">Mosha:</span>${D.BANDS.map((b) => `<button class="${bandOf() === b.id ? 'on' : ''}" data-a="proveMosha" data-v="${b.id}">${esc(b.short)}</button>`).join('')}<button data-a="abonimi">Faqja e abonimit</button></div>` : ''}</div>`;
 async function loadChildren(selectId) {
   const [{ data: kids, error }, { data: mem }] = await Promise.all([
     sb.from('children').select('*').order('created_at'),
     sb.from('child_members').select('child_id,role').eq('user_id', S.user.id)
   ]);
   if (error) { toast(errText(error)); }
-  S.children = kids || [];
   S.roles = Object.fromEntries((mem || []).map((m) => [m.child_id, m.role]));
+  // administratori si prind: vetëm fëmijët e vet të provës, kurrë ata me «Qasje për ndihmë»
+  S.children = S.asParent ? (kids || []).filter((c) => S.roles[c.id]) : kids || [];
   if (!S.children.length) { S.view = S.profile?.role === 'therapist' ? 'waiting' : 'newchild'; render(); return; }
   const last = selectId || store.get('hph-child', null);
   S.childId = S.children.some((c) => c.id === last) ? last : S.children[0].id;
@@ -199,7 +223,7 @@ function render() {
     : v === 'parent' ? vParent() : v === 'zeri' ? vZeri() : v === 'orariEdit' ? vOrariEdit() : v === 'pyetesori' ? vPyetesori() : v === 'pyetesoriR' ? vPyetesoriR() : v === 'logoform' ? vLogoForm() : v === 'kid' ? vKid() : v === 'report' ? vReport()
     : v === 'waiting' ? `<div class="auth stack"><div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div><div class="card stack"><h2>Ende asnjë fëmijë</h2><p class="muted">Si terapist, i shihni fëmijët kur prindi ju fton. Hapni lidhjen e ftesës që ju dërgoi prindi, pastaj hyni me këtë llogari.</p></div><button class="btn btn-g" data-a="signOut">Dil nga llogaria</button></div>`
     : `<div class="boot"><p>Po hapet…</p></div>`;
-  $app.innerHTML = html;
+  $app.innerHTML = (S.asParent && ['parent', 'newchild', 'consent'].includes(v) ? asParentBar() : '') + html;
   $app.className = v === 'kid' ? 'kid' : '';
   if (v !== 'kid') window.HPH_I18N.apply($app);
   else if (gameLang() !== 'sq') window.HPH_I18N.apply($app, 'g-' + gameLang());
@@ -248,26 +272,25 @@ function vAuth() {
 }
 /* ---------- paneli i administratorit: numra të përgjithshëm, pa të dhëna të fëmijëve ---------- */
 async function loadAdmin() {
-  const [o, u, k, st, ins, rg, sbs, ers] = await Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_users'), sb.rpc('admin_children'), sb.rpc('admin_stats'), sb.rpc('admin_insights'), sb.rpc('admin_regions'), sb.rpc('admin_subs'), sb.rpc('admin_errors')]);
+  const [o, u, k, st, ins, rg, sbs, ers, pp2] = await Promise.all([sb.rpc('admin_overview'), sb.rpc('admin_users'), sb.rpc('admin_children'), sb.rpc('admin_stats'), sb.rpc('admin_insights'), sb.rpc('admin_regions'), sb.rpc('admin_subs'), sb.rpc('admin_errors'), sb.rpc('admin_people')]);
   const e = o.error || u.error || k.error || st.error || ins.error || rg.error;
   if (e) { S.admin = { error: errText(e) }; render(); return; }
-  S.admin = { o: o.data, users: u.data || [], kids: k.data || [], st: st.data || {}, ins: ins.data || {}, rg: rg.data || {}, subs: (sbs && sbs.data) || {}, errs: (ers && ers.data) || {} }; render();
+  S.admin = { o: o.data, users: (pp2 && Array.isArray(pp2.data) && pp2.data) || u.data || [], kids: k.data || [], st: st.data || {}, ins: ins.data || {}, rg: rg.data || {}, subs: (sbs && sbs.data) || {}, errs: (ers && ers.data) || {} }; render();
 }
 function vAdmin() {
+  const go = '<div class="noprint" style="flex:none;padding:4px 0 8px"><button class="btn btn-p btn-big" style="width:100%" data-a="enterParent">' + icon('face') + ' Hyr si prind: shiko lojërat</button></div>';
   const top = `<div class="top"><div class="logo spacer"><img src="icon.svg" alt="">Admin</div><button class="btn btn-g" style="min-height:44px" data-a="adminReload">Rifresko</button><button class="btn btn-g" style="min-height:44px" data-a="signOut">Dil</button></div>`;
   const A = S.admin;
   if (!A) return top + '<div class="content"><p class="muted">Po hapet…</p></div>';
   if (A.error) return top + `<div class="content"><p class="err">${esc(A.error)}</p></div>`;
-  const o = A.o; const k = (n, l) => `<div><b>${n ?? 0}</b><span>${l}</span></div>`;
+  const o = A.o; const k = (n, l, go2, v2) => go2 ? `<button data-a="${go2}" data-v="${v2}"><b>${n ?? 0}</b><span>${l} ›</span></button>` : `<div><b>${n ?? 0}</b><span>${l}</span></div>`;
   const wk = o.weekly || []; const mx = Math.max(1, ...wk.map((x) => x.sessions));
   const chart = wk.map((x) => `<div class="wbar"><i style="height:${Math.round(100 * x.sessions / mx)}%"></i><span>${x.w.slice(8, 10)}.${x.w.slice(5, 7)}</span><em>${x.sessions}</em></div>`).join('');
   const games = (o.top_games_30d || []).map((g) => `<tr><td>${esc(g.name)}</td><td>${g.n}</td><td>${g.solo}%</td></tr>`).join('');
   const roleL = { parent: 'Prind', therapist: 'Terapist', admin: 'Admin' };
-  const users = A.users.map((u) => `<tr><td><b>${esc(u.full_name || '—')}</b><br><span class="muted small">${esc(u.email)}</span><br><span class="muted small">${u.children} fëmijë · hapur ${dmy(u.created_at)}${u.last_activity ? ' · aktiv ' + dmy(u.last_activity) : u.last_sign_in_at ? ' · hyri ' + dmy(u.last_sign_in_at) : ''}</span>${u.confirmed ? '' : '<br><span class="badge b-low">pa konfirmuar</span>'}<div style="margin-top:6px">${u.role === 'admin' ? 'Admin' : `<select data-ch="adminRole" data-id="${u.id}" aria-label="Roli"><option value="parent" ${u.role === 'parent' ? 'selected' : ''}>Prind</option><option value="therapist" ${u.role === 'therapist' ? 'selected' : ''}>Terapist</option></select>`}${u.role === 'admin' ? '' : `<div style="margin-top:6px"><button class="linkbtn danger" data-a="adminDelUser" data-v="${u.id}">Fshi llogarinë</button></div>`}</td>
-</tr>`).join('');
-
   const ageM = (m) => m == null ? 'mosha e panjohur' : m < 24 ? `${m} muaj` : `${Math.floor(m / 12)} vjeç${m % 12 ? ' e ' + (m % 12) + ' muaj' : ''}`;
-  const kids = A.kids.map((c) => `<div class="kidrow"><div class="row"><b class="spacer">${esc(c.code)}</b>${c.grant_until ? `<span class="badge b-ok">qasje deri ${dmy(c.grant_until)}</span>` : ''}</div>
+  const kidsF = S.adminKidF === 'aktive' ? A.kids.filter((c) => c.last_activity && Date.now() - new Date(c.last_activity) < 7 * 864e5) : A.kids;
+  const kids = kidsF.map((c) => `<div class="kidrow"><div class="row"><b class="spacer">${esc(c.code)}</b>${c.grant_until ? `<span class="badge b-ok">qasje deri ${dmy(c.grant_until)}</span>` : ''}</div>
     <div class="muted small">${ageM(c.age_months)}${c.has_therapist ? ' · me terapist' : ''} · prindi: ${esc(c.parent_emails || '—')}</div>
     <div class="muted small">${c.trials} përgjigje · ${c.sessions} seanca${c.solo_pct != null ? ` · ${c.solo_pct}% pa ndihmë` : ''}${c.last_activity ? ' · aktiv ' + dmy(c.last_activity) : ''}</div>
     <div class="row" style="gap:14px;margin-top:6px">${c.grant_until ? `<button class="btn btn-s" style="min-height:40px" data-a="adminOpen" data-v="${c.id}">Hap</button>` : ''}<button class="linkbtn danger" data-a="adminDelChild" data-v="${c.id}">Fshi fëmijën</button></div></div>`).join('');
@@ -275,26 +298,62 @@ function vAdmin() {
   const ER = A.errs || {};
   B.errs = `<div class="card stack"><h2>Gabimet në pajisjet e përdoruesve (7 ditë)</h2>${ER.n7 ? `<p class="muted small">${ER.n7} gabime te ${ER.users7 || 0} përdorues.</p>${(ER.top || []).map((x) => `<div class="gamerow"><span class="spacer small"><b>${esc(x.msg)}</b><br><span class="muted">${x.n}× · ${x.users} përdorues · ${esc(x.view || '')} · ${esc(x.ver || '')} · ${dmy(x.last)}</span></span></div>`).join('')}` : '<p class="muted small">Asnjë gabim. ✓</p>'}</div>`;
   const SB = A.subs || {};
-  B.subs = `<div class="card stack"><h2>Abonimet</h2><div class="kpis"><div><b>${SB.active || 0}</b><span>aktive</span></div><div><b>${SB.trial || 0}</b><span>në provë</span></div><div><b>${SB.ending_7d || 0}</b><span>prova mbaron (7 ditë)</span></div><div><b>${SB.trial_ended || 0}</b><span>prova mbaroi pa abonim</span></div></div>
+  B.subs = `<div class="card stack"><h2>Abonimet</h2><div class="kpis">${k(SB.active, 'aktive', 'adminList', 'abonuar')}${k(SB.trial, 'në provë', 'adminList', 'prove')}${k(SB.ending_7d, 'prova mbaron (7 ditë)', 'adminList', 'provembaron')}${k(SB.trial_ended, 'prova mbaroi pa abonim', 'adminList', 'provembaroi')}</div>
     <p class="muted small">${SB.month || 0} mujore · ${SB.year || 0} vjetore · ${SB.past_due || 0} me pagesë të dështuar · ${SB.canceled || 0} të anuluara${Object.keys(SB.by_country || {}).length ? ' · ' + Object.entries(SB.by_country).map(([c, n]) => `${esc(c)} ${n}`).join(', ') : ''}</p>
     <p class="muted small">${BILL.paddleToken ? 'Pagesat janë të lidhura me Paddle.' : 'Pagesat ende nuk janë lidhur: prindërit shohin çmimet dhe «Pagesat hapen së shpejti».'}</p></div>`;
-  B.users = `<div class="card stack"><h2>Përdoruesit</h2><div class="kpis">${k(o.users, 'gjithsej')}${k(o.parents, 'prindër')}${k(o.therapists, 'terapistë')}${k(o.new_users_7d, 'të rinj (7 ditë)')}</div>
+  B.users = `<div class="card stack"><h2>Përdoruesit</h2><div class="kpis">${k(o.users, 'gjithsej', 'adminList', 'te')}${k(o.parents, 'prindër', 'adminList', 'prind')}${k(o.therapists, 'terapistë', 'adminList', 'terapist')}${k(o.new_users_7d, 'të rinj (7 ditë)', 'adminList', 'rinj')}</div>
       <p class="muted small">${o.new_users_30d} të rinj në 30 ditë · ${o.unconfirmed} pa e konfirmuar emailin · ${o.admins} admin</p></div>`;
-  B.usage = `<div class="card stack"><h2>Përdorimi</h2><div class="kpis">${k(o.children, 'fëmijë')}${k(o.active_children_7d, 'aktivë (7 ditë)')}${k(o.sessions_7d, 'seanca (7 ditë)')}${k(o.trials_30d, 'përgjigje (30 ditë)')}</div>
+  B.usage = `<div class="card stack"><h2>Përdorimi</h2><div class="kpis">${k(o.children, 'fëmijë', 'adminKids', 'te')}${k(o.active_children_7d, 'aktivë (7 ditë)', 'adminKids', 'aktive')}${k(o.sessions_7d, 'seanca (7 ditë)', 'adminTab', 'perdorimi')}${k(o.trials_30d, 'përgjigje (30 ditë)', 'adminTab', 'lojerat')}</div>
       <p class="muted small">${o.active_children_30d} fëmijë aktivë në 30 ditë · ${o.children_with_therapist} me terapist · ${o.tests_total} kontrolle · ${o.reports_total} raporte · ${o.questionnaires_total} pyetësorë · ${o.voice_clips} regjistrime zanore</p></div>`;
   B.sessions = `<div class="card stack"><h2>Seancat javë pas jave</h2><div class="wchart">${chart}</div></div>`;
   B.topGames = `<div class="card stack"><h2>Lojërat më të luajtura (30 ditë)</h2>${games ? `<table class="lt"><thead><tr><th>Loja</th><th>Përgj.</th><th>Pa ndihmë</th></tr></thead><tbody>${games}</tbody></table>` : '<p class="muted small">Ende asnjë lojë.</p>'}</div>`;
-  B.kids = `<div class="card stack noprint"><h2>Fëmijët</h2>${kids || '<p class="muted small">Ende asnjë fëmijë.</p>'}
+  B.kids = `<div class="card stack noprint"><h2>Fëmijët</h2><div class="admf">${[['te', 'Të gjithë'], ['aktive', 'Aktivë (7 ditë)']].map(([f, l]) => `<button class="${(S.adminKidF || 'te') === f ? 'on' : ''}" data-a="adminKids" data-v="${f}">${l}</button>`).join('')}</div>${kids || '<p class="muted small">Asnjë fëmijë këtu.</p>'}
       <p class="muted small">Fëmijët shfaqen me kod, pa emër. «Hap» shfaqet vetëm kur prindi ka dhënë «Qasje për ndihmë» nga Profili.</p></div>`;
-  B.accounts = `<div class="card stack noprint"><h2>Llogaritë</h2><div class="tw"><table class="lt"><thead><tr><th>Përdoruesi dhe roli</th></tr></thead><tbody>${users}</tbody></table></div>
-      <p class="muted small">Fshirja e llogarisë fshin edhe fëmijët ku ajo është i vetmi prind. Si pronar, qasje të plotë te databaza keni edhe në Supabase.</p></div>`;
+  B.accounts = adminAccounts(A, ageM);
   const T = S.adminTab || 'permbledhja';
   const groups = { permbledhja: ['subs', 'errs', 'users', 'usage', 'funnel', 'progress', 'sessions'], perdorimi: ['activeWeekly', 'retention', 'when', 'features'],
     lojerat: ['topGames', 'hard', 'domains', 'modes', 'help', 'bands'], rajonet: ['vendet', 'rajonet', 'komunat'], raporte: ['monthly', 'space'], femijet: ['kids'], llogarite: ['accounts'] };
-  const tabs = [['permbledhja', 'Përmbledhja'], ['perdorimi', 'Përdorimi'], ['lojerat', 'Lojërat'], ['rajonet', 'Rajonet'], ['raporte', 'Raportet'], ['femijet', 'Fëmijët'], ['llogarite', 'Llogaritë']];
-  return top + `<div class="admtabs noprint" role="tablist">${tabs.map(([k2, l]) => `<button role="tab" class="${T === k2 ? 'on' : ''}" data-a="adminTab" data-v="${k2}">${l}</button>`).join('')}</div>
+  const tabs = [['permbledhja', 'Përmbledhja'], ['perdorimi', 'Përdorimi'], ['lojerat', 'Lojërat'], ['rajonet', 'Rajonet'], ['raporte', 'Raportet'], ['femijet', 'Fëmijët'], ['llogarite', 'Përdoruesit']];
+  return top + go + `<div class="admtabs noprint" role="tablist">${tabs.map(([k2, l]) => `<button role="tab" class="${T === k2 ? 'on' : ''}" data-a="adminTab" data-v="${k2}">${l}</button>`).join('')}</div>
     <div class="content stack admin">${groups[T].map((g) => B[g] || '').join('')}</div>`;
 }
+
+/* Përdoruesit: lista me filtra dhe kartela e secilit. Fëmijët shihen vetëm me kod. */
+const U_FILT = [['te', 'Të gjithë', () => true], ['prind', 'Prindër', (u) => u.role === 'parent'], ['terapist', 'Terapistë', (u) => u.role === 'therapist'], ['rinj', 'Të rinj (7 ditë)', (u) => Date.now() - new Date(u.created_at) < 7 * 864e5],
+  ['pakonf', 'Pa konfirmuar', (u) => !u.confirmed], ['prove', 'Në provë', (u) => u.sub_status === 'trialing' && new Date(u.trial_ends_at) > Date.now()], ['provembaron', 'Prova mbaron (7 ditë)', (u) => u.sub_status === 'trialing' && new Date(u.trial_ends_at) > Date.now() && new Date(u.trial_ends_at) - Date.now() < 7 * 864e5],
+  ['provembaroi', 'Prova mbaroi', (u) => u.sub_status === 'trialing' && new Date(u.trial_ends_at) <= Date.now()], ['abonuar', 'Me abonim', (u) => u.sub_status === 'active']];
+const ROLE_L = { parent: 'Prind', therapist: 'Terapist', admin: 'Admin' };
+const dmyh = (t) => `${dmy(t)}, ${new Date(t).toLocaleTimeString('sq', { hour: '2-digit', minute: '2-digit', hour12: false })}`;
+function subText(u) {
+  if (u.role === 'therapist') return 'Falas (terapist)'; if (u.role === 'admin') return 'Falas (admin)'; if (!u.sub_status) return 'Pa abonim';
+  if (u.sub_status === 'trialing') return new Date(u.trial_ends_at) > Date.now() ? `Prova falas deri më ${dmy(u.trial_ends_at)}` : `Prova mbaroi më ${dmy(u.trial_ends_at)}`;
+  const p = u.sub_plan === 'year' ? 'vjetor' : u.sub_plan === 'month' ? 'mujor' : ''; const e = u.current_period_end ? ` · deri më ${dmy(u.current_period_end)}` : '';
+  return ({ active: 'Aktiv', past_due: 'Pagesa dështoi', canceled: 'I anuluar' }[u.sub_status] || u.sub_status) + (p ? ' · ' + p : '') + e;
+}
+function adminAccounts(A, ageM) {
+  const u = S.adminUser && A.users.find((x) => x.id === S.adminUser);
+  if (u) {
+    const line = (l, v) => `<div class="gamerow"><span class="muted small" style="width:42%">${l}</span><b class="spacer small" style="word-break:break-word">${v}</b></div>`;
+    const n = (v) => Number(v) || 0; const lang = { sq: 'Shqip', en: 'Anglisht', de: 'Gjermanisht' };
+    const kids = (u.kids || []).map((m) => { const c = A.kids.find((x) => x.id === m.id);
+      return `<div class="kidrow"><div class="row"><b class="spacer">${esc(m.code)}</b><span class="badge b-none">${m.role === 'therapist' ? 'si terapist' : 'si prind'}</span></div><div class="muted small">${c ? `${ageM(c.age_months)} · ${c.trials} përgjigje · ${c.sessions} seanca${c.solo_pct != null ? ` · ${c.solo_pct}% pa ndihmë` : ''}${c.has_therapist ? ' · me terapist' : ''}${c.last_activity ? ' · aktiv ' + dmy(c.last_activity) : ''}` : 'Fëmijë prove, nuk hyn në statistika'}</div>${c && c.grant_until ? `<button class="btn btn-s" style="min-height:40px;margin-top:6px" data-a="adminOpen" data-v="${c.id}">Hap (qasje për ndihmë)</button>` : ''}</div>`; }).join('');
+    return `<button class="btn btn-g noprint" data-a="adminUser" data-v="">${icon('back')} Te lista</button>
+      <div class="card stack"><h2>${esc(u.full_name || 'Pa emër')}</h2><p class="muted" style="word-break:break-all">${esc(u.email)}</p><div><span class="badge b-ok">${ROLE_L[u.role] || '—'}</span> ${u.confirmed ? '' : '<span class="badge b-low">email-i pa konfirmuar</span>'}</div>
+        ${line('U regjistrua', dmyh(u.created_at))}${line('Hyrja e fundit', u.last_sign_in_at ? dmyh(u.last_sign_in_at) : 'Ende asnjë')}${line('Loja e fundit', u.last_activity ? dmyh(u.last_activity) : 'Ende asnjë')}
+        ${line('Vendi', esc([u.region, u.country].filter(Boolean).join(', ') || 'I panjohur'))}${line('Gjuha e app-it', lang[u.ui_lang] || 'Shqip')}${line('Abonimi', esc(subText(u)))}</div>
+      <div class="card stack"><h2>Përdorimi</h2><div class="kpis"><div><b>${n(u.sessions)}</b><span>seanca</span></div><div><b>${n(u.sessions_30d)}</b><span>seanca (30 ditë)</span></div><div><b>${n(u.days)}</b><span>ditë me lojë</span></div><div><b>${n(u.trials)}</b><span>përgjigje</span></div></div>
+        <p class="muted small">${n(u.tests)} kontrolle · ${n(u.reports)} raporte · ${n(u.invites)} ftesa të dërguara, ${n(u.invites_ok)} të pranuara · ${n(u.errors_7d)} gabime në pajisje (7 ditë)</p></div>
+      <div class="card stack"><h2>${u.role === 'therapist' ? 'Fëmijët me të cilët punon' : 'Fëmijët'}</h2>${kids || `<p class="muted small">${u.role === 'therapist' ? 'Ende asnjë. Terapisti i sheh fëmijët vetëm kur e fton prindi.' : 'Ende asnjë fëmijë.'}</p>`}<p class="muted small">Emrat e fëmijëve nuk shfaqen. Të dhënat e një fëmije hapen vetëm kur prindi jep «Qasje për ndihmë».</p></div>
+      ${u.role === 'admin' ? '' : `<div class="card stack noprint"><h2>Veprime</h2><label class="f">Roli<select data-ch="adminRole" data-id="${u.id}"><option value="parent" ${u.role === 'parent' ? 'selected' : ''}>Prind</option><option value="therapist" ${u.role === 'therapist' ? 'selected' : ''}>Terapist</option></select></label>
+        <button class="linkbtn danger" data-a="adminDelUser" data-v="${u.id}">Fshi llogarinë</button><p class="muted small">Fshirja e llogarisë fshin edhe fëmijët ku ajo është i vetmi prind.</p></div>`}`;
+  }
+  const f = U_FILT.find((x) => x[0] === (S.adminF || 'te')) || U_FILT[0]; const list = A.users.filter(f[2]);
+  return `<div class="card stack noprint"><h2>Përdoruesit: ${f[1].toLowerCase()} (${list.length})</h2>
+    <div class="admf">${U_FILT.map(([k, l, fn]) => `<button class="${k === f[0] ? 'on' : ''}" data-a="adminList" data-v="${k}">${l} · ${A.users.filter(fn).length}</button>`).join('')}</div>
+    ${list.length > 5 ? '<input type="search" data-usearch placeholder="Kërko emrin ose email-in" aria-label="Kërko përdoruesin">' : ''}
+    ${list.map((u) => `<button class="urow" data-a="adminUser" data-v="${u.id}" data-q="${esc(((u.full_name || '') + ' ' + u.email).toLowerCase())}"><span class="spacer"><b>${esc(u.full_name || 'Pa emër')}</b><br><span class="muted small">${esc(u.email)}</span><br><span class="muted small">${ROLE_L[u.role] || '—'} · ${u.children} fëmijë · ${u.last_sign_in_at ? 'hyri ' + dmy(u.last_sign_in_at) : 'ende nuk ka hyrë'}${u.country ? ' · ' + esc(u.country) : ''}</span>${u.confirmed ? '' : '<br><span class="badge b-low">pa konfirmuar</span>'}</span>${icon('next')}</button>`).join('') || '<p class="muted small">Asnjë përdorues në këtë grup.</p>'}</div>`;
+}
+document.addEventListener('input', (e) => { if (!e.target.matches('[data-usearch]')) return; const q = e.target.value.trim().toLowerCase(); document.querySelectorAll('.urow').forEach((x) => { x.style.display = x.dataset.q.includes(q) ? '' : 'none'; }); });
 
 function vAdminChild() {
   const k = (S.admin?.kids || []).find((x) => x.id === S.adminChild);
@@ -947,7 +1006,7 @@ function vKid() {
     const utiles = L.SECS.map(([k, n]) => { const ms = mods.filter((m) => m.sec === k); return ms.length ? `<h3 class="kidh2">${esc(n)}</h3><div class="grid2">${ms.map(tile).join('')}</div>` : ''; }).join('')
       + `<button class="btn btn-g" style="margin-top:10px" data-a="kidAll">${S.kid.all ? 'Shfaq vetëm për moshën' : 'Shfaq të gjitha moshat'}</button>`;
     const artic = gameLang() !== 'sq' ? [] : S.games.filter((g) => g.domain_id === 'artikulimi' && GEN[g.id]);
-    const list = bandGames().filter((g) => !g.id.startsWith('p-') && g.domain_id !== 'artikulimi').sort((a, b) => S.domains.findIndex((d) => d.id === a.domain_id) - S.domains.findIndex((d) => d.id === b.domain_id));
+    const list = (S.kid.all ? S.games.filter((g) => GEN[g.id] && gameOk(g.id)) : bandGames()).filter((g) => !g.id.startsWith('p-') && g.domain_id !== 'artikulimi').sort((a, b) => S.domains.findIndex((d) => d.id === a.domain_id) - S.domains.findIndex((d) => d.id === b.domain_id));
     return kidTop('Lojërat') + (units.length ? `<h2 class="kidh">Programi: preke · thuaje · përgjithëso</h2>${utiles}<h2 class="kidh">Lojëra të tjera</h2>` : '') + `<div class="grid2">${list.map((g) => { const st = D.DOMAIN_STYLE[g.domain_id]; return `<button class="tile" style="background:${st.t};height:170px;font-size:18px;padding:8px" data-a="play" data-v="${g.id}"><span class="circ" style="color:${st.c};width:68px;height:68px;font-size:40px">${icon(st.i)}</span>${esc(g.name)}${g.parent_scored ? '<span class="small muted">me prindin</span>' : ''}</button>`; }).join('')}</div>`
       + (artic.length ? `<h2 class="kidh">Artikulimi</h2><p class="muted small">Tingujt ushtrohen sipas nevojës, jo sipas moshës.</p><div class="grid2">${artic.map((g) => `<button class="tile" style="background:${D.DOMAIN_STYLE.artikulimi.t};height:150px;font-size:18px;padding:8px" data-a="play" data-v="${g.id}"><span class="circ" style="color:${D.DOMAIN_STYLE.artikulimi.c};width:64px;height:64px;font-size:40px">${icon(D.DOMAIN_STYLE.artikulimi.i)}</span>${esc(g.name)}</button>`).join('')}</div>` : '');
   }
@@ -1183,7 +1242,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v36';
+const APP_VER = 'hph-v37';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1491,8 +1550,8 @@ const A = {
   authTab(v) { S.authTab = v; S.authErr = ''; S.authMsg = ''; render(); },
   async signOut() { await sb.auth.signOut(); },
   tab(v) { S.tab = v; render(); if (v === 'profili') loadMembers(); window.scrollTo(0, 0); },
-  kidMode() { if (paywall()) return; S.view = 'kid'; S.kid = { screen: 'home' }; S.game = null; render(); window.scrollTo(0, 0); },
-  kid(v) { if (S.demo) { S.game = null; S.view = 'demo'; render(); return; } S.kid = { screen: v }; S.game = null; render(); window.scrollTo(0, 0); },
+  kidMode() { if (paywall()) return; S.view = 'kid'; S.kid = { screen: 'home', all: S.asParent }; S.game = null; render(); window.scrollTo(0, 0); },
+  kid(v) { if (S.demo) { S.game = null; S.view = 'demo'; render(); return; } S.kid = { screen: v, all: S.asParent }; S.game = null; render(); window.scrollTo(0, 0); },
   async helpOn() {
     if (!await ask(`Ta lejoni administratorin të shohë të dhënat e ${S.child.name} (ecurinë, raportet, pyetësorët, regjistrimet zanore) për 7 ditë? Mund ta mbyllni qasjen në çdo kohë.`, 'Lejo')) return;
     const { error } = await sb.from('support_grants').insert({ child_id: S.childId }); if (error) { toast(errText(error)); return; }
@@ -1505,7 +1564,7 @@ const A = {
   async adminDelUser(v) {
     const u = S.admin.users.find((x) => x.id === v); if (!u) return;
     if (!await ask(`Të fshihet përgjithmonë llogaria ${u.email}? Fshihen edhe fëmijët ku ky është i vetmi prind, bashkë me të gjitha lojërat, raportet dhe regjistrimet e tyre. Nuk kthehet më. Për ta konfirmuar, shkruani FSHI.`, 'Fshi llogarinë', 'FSHI')) return;
-    const { error } = await sb.rpc('admin_delete_user', { p_user: v }); toast(error ? errText(error) : 'Llogaria u fshi.'); await loadAdmin();
+    const { error } = await sb.rpc('admin_delete_user', { p_user: v }); toast(error ? errText(error) : 'Llogaria u fshi.'); if (!error) S.adminUser = null; await loadAdmin();
   },
   async adminDelChild(v) {
     const k = S.admin.kids.find((x) => x.id === v); if (!k) return;
@@ -1541,7 +1600,12 @@ const A = {
     const { error } = await sb.from('goals').delete().eq('id', v); if (error) { toast(errText(error)); return; }
     S.goals = S.goals.filter((x) => x.id !== v); render();
   },
-  adminTab(v) { S.adminTab = v; render(); window.scrollTo(0, 0); },
+  adminTab(v) { S.adminTab = v; S.adminUser = null; render(); window.scrollTo(0, 0); },
+  adminList(v) { S.adminTab = 'llogarite'; S.adminF = v; S.adminUser = null; render(); window.scrollTo(0, 0); },
+  adminUser(v) { S.adminUser = v || null; render(); window.scrollTo(0, 0); },
+  adminKids(v) { S.adminTab = 'femijet'; S.adminKidF = v; render(); window.scrollTo(0, 0); },
+  enterParent() { enterParent(); }, leaveParent() { leaveParent(); },
+  async proveMosha(v) { const { error } = await sb.from('children').update({ track: v }).eq('id', S.childId); if (error) { toast(errText(error)); return; } S.child.track = v; render(); },
   adminCsv() {
     const st = S.admin.st || {}; const q = (v) => `"${String(v ?? '').replace(/"/g, '""')}"`;
     const head = ['muaji', 'llogari_te_reja', 'femije_te_rinj', 'femije_aktive', 'seanca', 'pergjigje', 'pa_ndihme_pct', 'raporte_logopedi'];

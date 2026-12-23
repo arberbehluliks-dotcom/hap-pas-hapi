@@ -435,3 +435,15 @@ img.ph.off{filter:grayscale(1) brightness(.55)}
 .opt .apples.few img.ph{width:46%;max-height:46px}
 .opt .apples.few .emopic{font-size:min(38px,9.5vw)}
 .opt .apples{width:100%}
+.kpis button{background:var(--teal-l);border-radius:14px;padding:10px;text-align:center;border:0;font:inherit;cursor:pointer;min-height:64px}
+.kpis button:active{filter:brightness(.95)}
+.admf{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.admf button{border:0;border-radius:999px;padding:10px 13px;font:inherit;font-weight:800;font-size:14px;background:#ECE8DF;color:var(--muted);min-height:40px}
+.admf button.on{background:var(--teal);color:#fff}
+.urow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;background:none;border:0;border-top:1px solid var(--line);padding:12px 0;font:inherit;color:inherit;cursor:pointer;word-break:break-word}
+.urow .ic,.urow svg{flex:none;width:22px;height:22px;color:var(--muted)}
+input[data-usearch]{width:100%;min-height:46px;border:2px solid var(--line);border-radius:14px;padding:8px 14px;font:inherit}
+.siprind{background:#2B3547;color:#fff;padding:10px 16px;flex:none;border-radius:18px;margin-bottom:10px;display:flex;flex-direction:column;gap:8px}
+.siprind .admf button{background:rgba(255,255,255,.14);color:#fff}
+.siprind .admf button.on{background:#fff;color:#2B3547}
+
