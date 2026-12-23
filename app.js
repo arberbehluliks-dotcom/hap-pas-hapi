@@ -1242,7 +1242,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v39';
+const APP_VER = 'hph-v40';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1372,7 +1372,7 @@ for (const m of L.M) GEN[m.id] = (lvl, n) => { const mk = m.modes[S.pmode] ? S.p
 const PH = window.HPH_FOTO || {};
 const ph = (k, cls = '', st = '') => PH[k] && !PLAIN.on ? `<img class="ph ${cls}" draggable="false" src="foto/${PH[k]}.webp" alt="" decoding="async"${st ? ` style="${st}"` : ''}>` : '';
 // kur s'ka foto: figura me ngjyra në vend të vizatimit me vija
-const EMO_OF = { apple: '🍎', banana: '🍌', orange: '🍊', bread: '🍞', icecream: '🍦', spoon: '🥄', ball: '⚽', blocks: '🧱', book: '📕', car: '🚗', chair: '🪑', bed: '🛏️', box: '📦', shoe: '👟', shirt: '👕', pants: '👖', sock: '🧦', cap: '🧢', jacket: '🧥', glasses: '🕶️', boots: '👢', scarf: '🧣', umbrella: '☂️', soap: '🧼', brush: '🪥', toilet: '🚽', paper: '🧻', towel: '🧺', drop: '💧', hands: '🧼', tapOn: '🚰', ear: '👂', eye: '👁️', nose: '👃', mouth: '👄', hand: '🖐️', foot: '🦶', head: '🧒', sun: '☀️', rain: '🌧️', snow: '❄️', home: '🏠', music: '🎵', beads: '📿', happy: '😀', sad: '😢', angry: '😠', surprised: '😮', sleep: '😴', eat: '🍽️', clap: '👏', handUp: '🙋', wave: '👋', run: '🏃', moon: '🌙', sofa: '🛋️' };
+const EMO_OF = { apple: '🍎', banana: '🍌', orange: '🍊', bread: '🍞', icecream: '🍦', spoon: '🥄', ball: '⚽', blocks: '🧱', book: '📕', car: '🚗', chair: '🪑', bed: '🛏️', box: '📦', shoe: '👟', shirt: '👕', pants: '👖', sock: '🧦', cap: '🧢', jacket: '🧥', glasses: '🕶️', boots: '👢', scarf: '🧣', umbrella: '☂️', soap: '🧼', brush: '🪥', toilet: '🚽', paper: '🧻', towel: '🧺', drop: '💧', hands: '🧼', coat: '🧥', tapOn: '🚰', ear: '👂', eye: '👁️', nose: '👃', mouth: '👄', hand: '🖐️', foot: '🦶', head: '🧒', sun: '☀️', rain: '🌧️', snow: '❄️', home: '🏠', music: '🎵', beads: '📿', happy: '😀', sad: '😢', angry: '😠', surprised: '😮', sleep: '😴', eat: '🍽️', clap: '👏', handUp: '🙋', wave: '👋', run: '🏃', moon: '🌙', sofa: '🛋️' };
 const emoPic = (i) => EMO_OF[i] ? `<span class="emo emopic">${EMO_OF[i]}</span>` : icon(i);
 /* Klipet e gatshme të lëvizjeve (4 pamje që përsëriten). Videoja e vetë prindit, kur ka, e zëvendëson klipin; te udhëzimi vetëm me fjalë nuk shfaqet. */
 const FILM = window.HPH_FILM || {};

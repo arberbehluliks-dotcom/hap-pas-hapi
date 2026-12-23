@@ -11,15 +11,16 @@ for f in os.listdir(dst):
     if f.endswith('.webp') and f[:-5] not in B: os.remove(os.path.join(dst, f))
 M = {}
 AI = os.path.join(sys.argv[2], 'ai') if len(sys.argv) > 2 else ''
-# Këtu fotoja reale mbetet, sepse ajo e krijuar me AI tregon send tjetër nga ai që thotë loja:
-# arra = kikirikë (jo arra), papuce = sandale vere (jo pantofla dimri).
-MBAJ = {'arra', 'papuce'}
+# Emrat ku duhet të mbetet fotoja e vjetër, kur ajo e krijuar me AI tregon send tjetër nga ai që thotë loja.
+MBAJ = set()
 # Motorri dhe gota e zbrazët marrin foton reale; trotineti dhe gota e mbushur marrin foton e re.
-B['motorr'] = {**B['skuter'], 'n': 'motorr', 'img': 'skuter', 'keys': ['🛵'], 'real': 1}
-B['gote-bosh'] = {**B['gote'], 'n': 'gotë e zbrazët', 'img': 'gote', 'keys': ['cupEmpty'], 'real': 1}
+B['motorr'] = {**B['skuter'], 'n': 'motorr', 'img': 'skuter', 'keys': ['🛵']}
+B['gote-bosh'] = {**B['gote'], 'n': 'gotë e zbrazët', 'img': 'gote', 'keys': ['cupEmpty']}
 B['skuter'] = {**B['skuter'], 'n': 'trotinet', 'keys': ['🛴']}
 B['gote'] = {**B['gote'], 'keys': ['cup', 'cupFull']}
 B['hene']['keys'] = B['hene']['keys'] + ['moon']; B['vesh']['keys'] = B['vesh']['keys'] + ['ear']
+B['cezme-hapur']['keys'] = B['cezme-hapur']['keys'] + ['🚰']
+B['xhakete']['keys'] = B['xhakete']['keys'] + ['coat']
 B['liber'] = {**B['liber'], 'keys': B['liber']['keys'] + ['📘']}
 # Fotot që nuk i kishim fare: skedari → (fjala, çelësat). Vlejnë edhe për çelësat që SKIP ua ndalon fotove të vjetra.
 TE_REJA = {
@@ -45,7 +46,7 @@ TE_REJA = {
  'emo-pergjumur': ('i përgjumur', '😴'), 'emo-turperuar': ('i turpëruar', '😳'), 'emo-menduar': ('i menduar', '🤔'),
  'trup-koka': ('koka', '🙂 🧒 head'), 'trup-duart': ('duart', '🙌'), 'trup-kembet': ('këmbët', '🦵'), 'ben-duartroket': ('po duartroket', '👏 clap'), 'ben-dore-lart': ('dora lart', 'handUp'),
  'gisht-po': ('po', '👍'), 'gisht-jo': ('jo', '👎'), 'dhemb-koka': ('po i dhemb', '🤕'), 'shije-mire': ('i shijon', '😋'), 'shije-keq': ('nuk i shijon', '😖'),
- 'duar-shkume': ('duart me shkumë', 'hands'), 'sapun-leng': ('sapun i lëngshëm', '🧴'), 'pelerine': ('pelerinë shiu', 'jacket'), 'llambe-tavani': ('dritë', '💡'), 'tas-dritherat': ('tas', '🥣'),
+ 'duar-shkume': ('duart me shkumë', 'hands 🧼🙌'), 'sapun-leng': ('sapun i lëngshëm', '🧴'), 'pelerine': ('pelerinë shiu', 'jacket'), 'llambe-tavani': ('dritë', '💡'), 'tas-dritherat': ('tas', '🥣'),
  'pompe-benzine': ('benzinë', '⛽'), 'porte-futbolli': ('portë futbolli', '🥅'), 'flete-shkrimi': ('fletë', '📝'), 'qift': ('balonë qielli', '🪁'), 'jojo': ('jojo', '🪀'), 'boronica': ('boronica', '🫐'),
  'balona-dy': ('dy tullumbace', '🎈🎈'), 'dush': ('dush', '🚿'), 'mal': ('mal', '🏔️'),
  'po-fryn': ('po fryn', '🧒🎈'), 'po-mban': ('po mban', '🧒📦'), 'po-nget': ('po e nget makinën', '🧑🚗'), 'po-vishet': ('po vishet', '🧒👕'), 'po-mbathet': ('po mbathet', '🧒👟'),
@@ -79,6 +80,7 @@ for k, b in B.items():
     im.save(os.path.join(dst, k + '.webp'), 'WEBP', quality=82, method=6)
     for key in b['keys']:
         if key not in SKIP or b.get('ri'): M[key] = k
+for k in set(B) - set(M.values()): os.remove(os.path.join(dst, k + '.webp')); del B[k]  # fotot që s'i përdor asnjë çelës
 open(os.path.join(dst, 'foto.js'), 'w', encoding='utf-8').write(
     '// Fotot reale: çelësi i figurës (emri i ikonës ose emoji) → skedari në foto/. Gjenerohet nga tools/foto/ndertoj.py.\n'
     'window.HPH_FOTO = ' + json.dumps(M, ensure_ascii=False, indent=0) + ';\n')
@@ -87,7 +89,7 @@ rows = ''.join(f"<tr><td><img src=\"foto/{k}.webp\" alt=\"\" width=\"56\" height
 page = f"""<!doctype html><html lang="sq"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Burimet e fotove · Hap pas Hapi</title>
 <style>body{{font-family:system-ui,sans-serif;max-width:860px;margin:0 auto;padding:20px;color:#1E2B3A;background:#F6F4EF}}table{{width:100%;border-collapse:collapse;background:#fff;border-radius:12px;overflow:hidden}}td,th{{padding:6px 8px;border-bottom:1px solid #eee;text-align:left;font-size:14px}}img{{border-radius:8px;object-fit:contain;background:#fff}}</style></head>
 <body><a href="./">← Kthehu te app-i</a><h1>Burimet e fotove</h1>
-<p>Shumica e fotove janë krijuar me inteligjencë artificiale (AI) për këtë app dhe nuk tregojnë persona të vërtetë. Fotot e tjera janë në domen publik ose me licencën CC0: mund të përdoren lirisht, edhe për qëllime tregtare. I përmendim autorët dhe burimet nga respekti.</p>
+<p>{'Shumica e fotove' if any(b['page'] for b in B.values()) else 'Të gjitha fotot'} janë krijuar me inteligjencë artificiale (AI) për këtë app dhe nuk tregojnë persona të vërtetë.{' Fotot e tjera janë në domen publik ose me licencën CC0: mund të përdoren lirisht, edhe për qëllime tregtare. I përmendim autorët dhe burimet nga respekti.' if any(b['page'] for b in B.values()) else ''}</p>
 <table><tr><th></th><th>Fjala</th><th>Autori</th><th>Licenca</th><th></th></tr>{rows}</table></body></html>"""
 open(os.path.join(here, 'foto-burimet.html'), 'w', encoding='utf-8').write(page)
 print('foto:', len(B), '· çelësa:', len(M))

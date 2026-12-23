@@ -1,5 +1,5 @@
 // Ruan skeletin e app-it që të hapet edhe pa internet. Të dhënat shkojnë gjithmonë në databazë.
-const CACHE = 'hph-v39';
+const CACHE = 'hph-v40';
 const SHELL = ['./', 'index.html', 'app.css', 'app.js', 'data.js', 'foto/foto.js', 'film/film.js', 'mosha.js', 'programi.js', 'libri.js', 'voice.js', 'frazat.json', 'config.js', 'i18n.js', 'i18n-fjalori.js', 'icon.svg', 'manifest.webmanifest', 'politika.html', 'politika-en.html', 'politika-de.html', 'kushtet.html', 'kushtet-en.html', 'kushtet-de.html'];
 self.addEventListener('install', (e) => { e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting())); });
 self.addEventListener('activate', (e) => { e.waitUntil(caches.keys().then((ks) => Promise.all(ks.filter((k) => k !== CACHE).map((k) => caches.delete(k)))).then(() => self.clients.claim())); });

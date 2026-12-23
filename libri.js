@@ -176,8 +176,8 @@
     ['Për në kopsht', [['⏰', 'Zgjohet'], ['🪥', 'Lan dhëmbët'], ['👕', 'Vishet'], ['🏫', 'Shkon në kopsht']]], ['Bora', [['🌨️', 'Bie borë'], ['🧤', 'Vesh dorezat'], ['⛄', 'Bën njeri bore'], ['☀️', 'Bora shkrihet']]],
     ['Byreku', [['🛒', 'Blen në market'], ['🥣', 'Përzien'], ['🔥', 'E pjek'], ['🍽️', 'E hamë']]], ['Gjumi', [['🛁', 'Lahet'], ['🪥', 'Lan dhëmbët'], ['📖', 'Lexon përrallë'], ['😴', 'Fle']]]];
   // Aktivitetet e përditshme hap pas hapi
-  const ACTIVITIES = [['Larja e duarve', [['🚰', 'Hap ujin'], ['🧼', 'Merr sapun'], ['🙌', 'Fërkon duart'], ['💧', 'Shpëlan'], ['🧻', 'Thahet']]],
-    ['Larja e dhëmbëve', [['🪥', 'Merr furçën'], ['🧴', 'Vë pastë'], ['😁', 'Lan dhëmbët'], ['🚰', 'Shpëlan gojën']]],
+  const ACTIVITIES = [['Larja e duarve', [['🚰', 'Hap ujin'], ['🧼', 'Merr sapun'], ['🧼🙌', 'Fërkon duart'], ['💧', 'Shpëlan'], ['towel', 'Thahet']]],
+    ['Larja e dhëmbëve', [['🪥', 'Merr furçën'], ['paste', 'Vë pastë'], ['🧒🪥', 'Lan dhëmbët'], ['🚰', 'Shpëlan gojën']]],
     ['Shkuarja në tualet', [['🚽', 'Ulet në tualet'], ['🧻', 'Pastrohet me letër'], ['🚿', 'Lëshon ujin'], ['🧼', 'Lan duart']]],
     ['Veshja', [['🩲', 'Vesh të brendshmet'], ['👕', 'Vesh maicën'], ['👖', 'Vesh pantallonat'], ['🧦', 'Mbath çorapet'], ['👟', 'Mbath këpucët']]],
     ['Sanduiçi', [['🍞', 'Merr bukën'], ['🧈', 'Lyen gjalpë'], ['🧀', 'Vë djathë'], ['🥪', 'E mbyll dhe e ha']]]];

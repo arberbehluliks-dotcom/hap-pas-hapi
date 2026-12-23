@@ -44,6 +44,7 @@
     bread: 'M8 20c0-6 6-10 16-10s16 4 16 10c0 3-2 4-4 4v14H12V24c-2 0-4-1-4-4z',
     shirt: 'M17 6l-9 6 4 7 5-3v26h14V16l5 3 4-7-9-6c-2 3-4 4-7 4s-5-1-7-4z',
     jacket: 'M17 6l-9 6 4 7 5-3v26h14V16l5 3 4-7-9-6c-2 3-4 4-7 4s-5-1-7-4z M24 10v32',
+    coat: 'M17 6l-9 6 4 7 5-3v26h14V16l5 3 4-7-9-6c-2 3-4 4-7 4s-5-1-7-4z M24 10v32',
     pants: 'M12 6h24l2 36h-9l-5-22-5 22h-9z M12 12h24',
     sock: 'M18 6h11v19l8 8a5 5 0 0 1-7 7L17 28z M18 12h11',
     cap: 'M8 28a16 14 0 0 1 32 0z M4 28h40 M24 14v-2',
@@ -179,7 +180,7 @@
     duart: { title: 'Larja e duarve', i: 'hands', steps: [['Hap ujin', 'tapOn'], ['Merr sapun', 'soap'], ['Fërko duart', 'hands'], ['Shpëlaj duart', 'drop'], ['Mbyll ujin', 'tapOff'], ['Thaj duart', 'towel']] },
     dhembet: { title: 'Larja e dhëmbëve', i: 'brush', steps: [['Merr furçën', 'brush'], ['Vendos pastën', 'paste'], ['Lag furçën', 'drop'], ['Laj dhëmbët', 'brushing'], ['Shpëlaj gojën', 'cup'], ['Laj furçën', 'drop']] },
     tualeti: { title: 'Në tualet', i: 'toilet', steps: [['Ul pantallonat', 'pants'], ['Ulu', 'toilet'], ['Merr letër', 'paper'], ['Ngre pantallonat', 'pants'], ['Lësho ujin', 'drop'], ['Laj duart', 'hands']] },
-    veshja: { title: 'Veshja', i: 'shirt', steps: [['Vish maicën', 'shirt'], ['Vish çorapet', 'sock'], ['Vish pantallonat', 'pants'], ['Mbath këpucët', 'shoe'], ['Vish xhaketën', 'jacket']] }
+    veshja: { title: 'Veshja', i: 'shirt', steps: [['Vish maicën', 'shirt'], ['Vish çorapet', 'sock'], ['Vish pantallonat', 'pants'], ['Mbath këpucët', 'shoe'], ['Vish xhaketën', 'coat']] }
   };
 
   // Tabela e komunikimit: fjalët bazë janë gjithmonë në të njëjtin vend (që fëmija t'i gjejë pa kërkuar),
