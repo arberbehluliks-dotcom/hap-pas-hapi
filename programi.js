@@ -43,7 +43,7 @@
     ['pi', '🧒🥛', 'po pi', 1], ['ha', '🧒🍽️', 'po ha', 1], ['fle', '🛌', 'po fle', 1], ['vrapon', '🏃', 'po vrapon', 1], ['qan', '😭', 'po qan', 1],
     ['qesh', '😂', 'po qesh', 1], ['lahet', '🛀', 'po lahet', 2], ['noton', '🏊', 'po noton', 2], ['vallezon', '💃', 'po vallëzon', 2],
     ['vozit', '🚴', 'po vozit biçikletën', 2], ['pershendet', '🙋', 'po përshëndet', 2], ['lexon', '🧒📖', 'po lexon', 2],
-    ['shkruan', '✍️', 'po shkruan', 3], ['gatuan', '🧑‍🍳', 'po gatuan', 3], ['kendon', '🧒🎤', 'po këndon', 3], ['gjuan', '🧒⚽', 'po gjuan topin', 3],
+    ['shkruan', '✍️', 'po shkruan', 3], ['gatuan', '👩🍲', 'po gatuan', 3], ['kendon', '🧒🎤', 'po këndon', 3], ['gjuan', '🧒⚽', 'po gjuan topin', 3],
     ['dhembet', '🧒🪥', 'po i lan dhëmbët', 3], ['ngjitet', '🧗', 'po ngjitet', 3]
   ].map(([k, e, v, l]) => ({ k, e, v, l }));
   const PRETEND = { pi: 'Bëj sikur po pi ujë!', ha: 'Bëj sikur po ha!', fle: 'Bëj sikur po fle!', vrapon: 'Bëj sikur po vrapon!', qan: 'Bëj sikur po qan!', qesh: 'Bëj sikur po qesh!',

@@ -49,7 +49,7 @@
     ['po qan', '😭', 'Bebja po qan fort'], ['po fle', '🛌', 'Djali po fle në shtrat'], ['po këndon', '🧒🎤', 'Vajza po këndon një këngë'], ['po bisedon', '🧒📞', 'Gjyshja po bisedon në telefon'],
     ['po puth', '😘', 'Mami po puth bebin'], ['po noton', '🏊', 'Djali po noton në pishinë'], ['po i lan dhëmbët', '🧒🪥', 'Vajza po i lan dhëmbët'], ['po gjuan topin', '🧒⚽', 'Djali po gjuan topin'],
     ['po qesh', '😂', 'Fëmija po qesh shumë'], ['po vozit biçikletën', '🚴', 'Vajza po vozit biçikletën'], ['po fryn', '🧒🎈', 'Djali po fryn tullumbacen'], ['po mban', '🧒📦', 'Babi po mban kutinë'],
-    ['po ngas makinën', '🧑🚗', 'Babi po e nget makinën'], ['po vishet', '🧒👕', 'Djali po vishet'], ['po ngjitet', '🧗', 'Djali po ngjitet lart'], ['po gatuan', '🧑‍🍳', 'Mami po gatuan supë'],
+    ['po ngas makinën', '🧑🚗', 'Babi po e nget makinën'], ['po vishet', '🧒👕', 'Djali po vishet'], ['po ngjitet', '🧗', 'Djali po ngjitet lart'], ['po gatuan', '👩🍲', 'Mami po gatuan supë'],
     ['po përshëndet', '👋', 'Vajza po përshëndet me dorë'], ['po rrëshqet', '⛸️', 'Fëmija po rrëshqet në akull'], ['po mbathet', '🧒👟', 'Vajza po mbath këpucët'], ['po shkruan', '✍️', 'Djali po shkruan detyrat'],
     ['po than rrobat', '👕🧺', 'Mami po than rrobat'], ['po vallëzon', '💃', 'Vajza po vallëzon'], ['po ulet', '🧒🪑', 'Djali po ulet në karrige'], ['po lëkundet', '🧒🎠', 'Vajza po lëkundet'],
     ['po pret barin', '🌱✂️', 'Gjyshi po pret barin'], ['po shtyn', '🧒🛒', 'Fëmija po shtyn karrocën'], ['po ndërton', '🧒🧱', 'Djali po ndërton një kullë']];
@@ -111,7 +111,7 @@
     ['veshje', ['👕', '👖', '🧦', '👟', '🧥', '🧢']], ['sende të kuzhinës', ['🥄', '🍽️', '🍳', '🔪', '🥛']], ['lodra', ['⚽', '🧸', '🪀', '🪁', '🧩']]];
 
   /* ================= THUAJ DIÇKA QË… ================= */
-  const ATTR = [['është e verdhë', ['🍌', '🍋', '🌞', '🐤'], ['🍎', '🐸', '🚙', '🍇']], ['është e rrumbullakët', ['⚽', '🍊', '🌕', '🍪'], ['📕', '🔑', '✏️', '🪑']],
+  const ATTR = [['është e verdhë', ['🍌', '🍋', '🧀', '🐤'], ['🍎', '🐸', '🚙', '🍇']], ['është e rrumbullakët', ['⚽', '🍊', '🌕', '🍪'], ['📕', '🔑', '✏️', '🪑']],
     ['është më e vogël se ti', ['🐭', '🐜', '🐞', '🍓'], ['🐘', '🏠', '🚌', '🦒']], ['ka erë të mirë', ['🌸', '🌹', '🧼', '🍓'], ['🗑️', '🪨', '🔑', '🧱']], ['ka erë të keqe', ['🗑️', '💩', '🧦', '🦨'], ['🌸', '🍰', '🧼', '🍓']],
     ['është e butë', ['🧸', '☁️', '🐑', '🛏️'], ['🪨', '🔑', '🧱', '🔨']], ['është e fortë', ['🪨', '🧱', '🔨', '🔑'], ['🧸', '☁️', '🐑', '🧽']], ['është e lehtë', ['🪶', '🎈', '🍃', '📄'], ['🐘', '🚌', '🚚', '🪨']],
     ['është e rëndë', ['🐘', '🚚', '🚌', '🪨'], ['🪶', '🎈', '🍃', '📄']], ['të bën të lumtur', ['🎁', '🎂', '🍦', '🎈'], ['💉', '🕷️', '🌧️', '🗑️']], ['është e gjatë', ['🦒', '🐍', '🚂', '🌳'], ['🐭', '🐞', '🍓', '🥚']],
@@ -232,7 +232,7 @@
   const add = (m) => M.push(m);
 
   add({ id: 'l-imitimi', n: 'Imitimi motorik', e: '🙌', sec: 'imitimi', dom: 'imitimi', modes: {
-    im: { n: 'Imitim', note: 'Ju e bëni lëvizjen dhe thoni «Bëj si unë». Fëmija ju imiton.', band: 'b1', items: MOTOR.map((a) => pp(`Bëj si unë: ${a.toLowerCase()}`, 'Bëjeni ju lëvizjen një herë. A e imitoi brenda 5 sekondave?', { vis: { e: '🙋' }, t: a })) },
+    im: { n: 'Imitim', note: 'Ju e bëni lëvizjen dhe thoni «Bëj si unë». Fëmija ju imiton.', band: 'b1', items: MOTOR.map((a) => pp(`Bëj si unë: ${a.toLowerCase()}`, 'Bëjeni ju lëvizjen një herë. A e imitoi brenda 5 sekondave?', { vis: { e: '🙌' }, t: a })) },
     in: { n: 'Instruksion 1 hap', note: 'Thoni vetëm fjalët, pa e treguar lëvizjen.', band: 'b1', items: MOTOR.map((a) => pp(`${a}!`, 'Thuajeni vetëm me fjalë, pa e bërë ju. A e bëri?', { vis: null, t: a })) } } });
   add({ id: 'l-imitimi-obj', n: 'Imitimi me objekte', e: '🥄', sec: 'imitimi', dom: 'imitimi', modes: {
     im: { n: 'Imitim', note: 'Përgatitni objektin, bëjeni veprimin dhe thoni «Bëj si unë».', band: 'b1', items: MOTOR_OBJ.map(([a, o]) => pp(`Bëj si unë: ${a.toLowerCase()}`, `Duhet: ${o}. A e imitoi veprimin?`, { vis: { e: '🧸' }, t: a })) },
@@ -296,7 +296,7 @@
   add({ id: 'l-pyetjet', n: 'Pyetjet KUSH? KU? ÇKA?', e: '❓', sec: 'pyetjet', dom: 'kuptimi', gen: true, modes: {
     r: { n: 'Me figura', note: 'Dëgjo fjalinë dhe prek përgjigjen.', band: 'b2', make: (lvl, n) => take(SCENES, n).map(([s, who, where, what, qWho, qWhere]) => {
       const kind = take(['kush', 'ku', 'cka'], 1)[0];
-      if (kind === 'kush') return pick(qWho, V(PEOPLE[who], who), take(Object.keys(PEOPLE).filter((x) => x !== who && PEOPLE[x] !== PEOPLE[who]), 2).map((x) => V(PEOPLE[x], x)), { story: s, say: `${s} ${qWho}`, t: `kush: ${who}` });
+      if (kind === 'kush') return pick(qWho, V(PEOPLE[who], who), take(Object.keys(PEOPLE).filter((x) => x !== who && PEOPLE[x] !== PEOPLE[who]), 99).filter((x, i, a) => a.findIndex((y) => PEOPLE[y] === PEOPLE[x]) === i).slice(0, 2).map((x) => V(PEOPLE[x], x)), { story: s, say: `${s} ${qWho}`, t: `kush: ${who}` });
       if (kind === 'ku') return pick(qWhere, V(PLACE_E[where], where.replace(/^në /, '')), take(Object.keys(PLACE_E).filter((x) => x !== where), 2).map((x) => V(PLACE_E[x], x.replace(/^në /, ''))), { story: s, say: `${s} ${qWhere}`, t: `ku: ${where}` });
       const others = take(SCENES.filter((x) => x[3][1] !== what[1]), 2).map((x) => V(x[3][1], x[3][2]));
       return pick(what[0], V(what[1], what[2]), others, { story: s, say: `${s} ${what[0]}`, t: `çka: ${what[2]}` }); }) },
@@ -345,7 +345,7 @@
 
   // shtesat për njësitë ekzistuese
   const U = Object.fromEntries(P.UNITS.map((u) => [u.id, u]));
-  P.JOBS.push(...[['postieri', '📮', 'postierin', 'Kush na i sjell letrat?'], ['veterinarja', '🐶🩺', 'veterinaren', 'Kush i shëron kafshët?'], ['futbollisti', '⚽🏃', 'futbollistin', 'Kush luan futboll në stadium?'],
+  P.JOBS.push(...[['postieri', '👨✉️', 'postierin', 'Kush na i sjell letrat?'], ['veterinarja', '🐶🩺', 'veterinaren', 'Kush i shëron kafshët?'], ['futbollisti', '⚽🏃', 'futbollistin', 'Kush luan futboll në stadium?'],
     ['shitësja', '🛒🧑', 'shitësen', 'Kush na shet në market?'], ['shoferi', '🚌🧑', 'shoferin', 'Kush e nget autobusin?'], ['kamarieri', '🤵', 'kamarierin', 'Kush na sjell ushqimin në restorant?']]
     .map(([n, e, acc, g]) => ({ k: n, e, n, acc, g })));
   const JOB_DO = { mesuesja: 'Na mëson', mjeku: 'Na shëron', polici: 'Na ruan', kuzhinieri: 'Gatuan', zjarrfikesi: 'Shuan zjarrin', mekaniku: 'Rregullon makinat', frizerja: 'Pret flokët', piloti: 'Drejton aeroplanin',

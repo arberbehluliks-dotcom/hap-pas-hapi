@@ -20,6 +20,32 @@ B['gote-bosh'] = {**B['gote'], 'n': 'gotë e zbrazët', 'img': 'gote', 'keys': [
 B['skuter'] = {**B['skuter'], 'n': 'trotinet', 'keys': ['🛴']}
 B['gote'] = {**B['gote'], 'keys': ['cup', 'cupFull']}
 B['liber'] = {**B['liber'], 'keys': B['liber']['keys'] + ['📘']}
+# Fotot që nuk i kishim fare: skedari → (fjala, çelësat). Vlejnë edhe për çelësat që SKIP ua ndalon fotove të vjetra.
+TE_REJA = {
+ 'pune-mesuesja': ('mësuesja', '👩‍🏫'), 'pune-mjeku': ('mjeku', '🧑‍⚕️'), 'pune-polici': ('polici', '👮'), 'pune-kuzhinieri': ('kuzhinieri', '🧑‍🍳'),
+ 'pune-zjarrfikesi': ('zjarrfikësi', '🧑‍🚒'), 'pune-mekaniku': ('mekaniku', '🧑‍🔧'), 'pune-frizerja': ('frizerja', '💇'), 'pune-piloti': ('piloti', '🧑‍✈️'),
+ 'pune-postieri': ('postieri', '👨✉️'), 'pune-veterinarja': ('veterinarja', '🐶🩺'), 'pune-futbollisti': ('futbollisti', '⚽🏃'), 'pune-shitesja': ('shitësja', '🛒🧑'),
+ 'pune-shoferi': ('shoferi', '🚌🧑'), 'pune-kamarieri': ('kamarieri', '🤵'),
+ 'po-pi': ('po pi', '🧒🥛'), 'po-ha': ('po ha', '🧒🍽️'), 'po-fle': ('po fle', '🛌'), 'po-vrapon': ('po vrapon', '🏃 run'), 'po-qan': ('po qan', '😭'),
+ 'po-qesh': ('po qesh', '😂'), 'po-kercen': ('po kërcen', '🤸'), 'po-lexon': ('po lexon', '🧒📖'), 'po-shkruan': ('po shkruan', '✍️'), 'po-vallezon': ('po vallëzon', '💃'),
+ 'po-vozit': ('po vozit biçikletën', '🚴'), 'po-pershendet': ('po përshëndet', '🙋 👋 wave'), 'po-gatuan': ('po gatuan', '👩🍲'), 'po-kendon': ('po këndon', '🧒🎤'),
+ 'po-gjuan': ('po gjuan topin', '🧒⚽'), 'po-lan-dhembet': ('po i lan dhëmbët', '🧒🪥'), 'po-ngjitet': ('po ngjitet', '🧗'), 'po-pret': ('po pret', '🔪🍞'),
+ 'po-luan': ('po luan', '🧒🧸'), 'po-pastron': ('po pastron', '🧹'), 'po-perqafon': ('po përqafon', '🤗'), 'po-telefonon': ('po bisedon', '🧒📞'),
+ 'po-ulet': ('po ulet', '🧒🪑'), 'po-nderton': ('po ndërton', '🧒🧱'),
+ 'njeri-djale': ('djalë', '👦'), 'njeri-vajze': ('vajzë', '👧'), 'njeri-mami': ('mami', '👩'), 'njeri-babi': ('babi', '👨'), 'njeri-gjyshja': ('gjyshja', '👵'),
+ 'njeri-djem': ('dy djem', '👦👦'), 'njeri-vajza': ('dy vajza', '👧👧'), 'njeri-femije': ('fëmijët', '👧👦'),
+ 'maice': ('maicë', 'shirt 👕'), 'laps': ('laps', '✏️'), 'doreza': ('dorëza', '🧤'), 'cante': ('çantë', '🎒'), 'hunde': ('hundë', 'nose 👃'),
+ 'diell': ('diell', 'sun ☀️ 🌞'), 'shi': ('shi', 'rain 🌧️'), 'bore': ('borë', 'snow ❄️ 🌨️'), 'njeri-bore': ('njeri bore', '⛄'), 'ylber': ('ylber', '🌈'),
+ 'lule': ('lule', '🌸'), 'luledielli': ('luledielli', '🌻'), 'fare': ('mbjellja e farës', '🌱'), 'filiz': ('filiz', '🌿'), 'zog-celet': ('zogu del nga veza', '🐣'),
+ 'dhurate': ('dhuratë', '🎁'), 'kripe': ('kripë', '🧂'), 'gjalpe': ('gjalpë', '🧈'), 'sanduic': ('sanduiç', '🥪'), 'sfungjer': ('sfungjer', '🧽'),
+ 'televizor': ('televizor', '📺'), 'aparat-foto': ('aparat fotografik', '📷'), 'kocke': ('kockë', '🦴'), 'dhi': ('dhi', '🐐'), 'peshkaqen': ('peshkaqen', '🦈'), 'puzzle': ('puzzle', '🧩'),
+ # Këto presin foton nga pronari (pjesa 2); hyjnë vetë sapo skedari të jetë në dosjen ai/
+ 'emo-lumtur': ('i lumtur', '😀 happy'), 'emo-merzitur': ('i mërzitur', '😢 sad'), 'emo-nervozuar': ('i nervozuar', '😠 angry'), 'emo-habitur': ('i habitur', '😮 surprised'),
+ 'emo-pergjumur': ('i përgjumur', '😴'), 'emo-turperuar': ('i turpëruar', '😳'), 'emo-menduar': ('i menduar', '🤔'),
+}
+# Njerëzit në këmbë janë të gjatë e të hollë: mbahet pjesa e sipërme, që fytyra dhe veglat të shihen mirë në kartelë.
+AFRO = {'pune-mjeku', 'pune-polici', 'pune-kuzhinieri', 'pune-zjarrfikesi', 'pune-piloti', 'pune-postieri', 'pune-kamarieri', 'po-qan', 'po-qesh', 'po-pershendet',
+        'njeri-djale', 'njeri-vajze', 'njeri-mami', 'njeri-babi', 'njeri-gjyshja', 'njeri-djem', 'njeri-vajza', 'njeri-femije'}
 def emri(a):
     # disa emra autorësh vijnë të koduar si %20 ose %u0144
     a = re.sub(r'%u([0-9A-Fa-f]{4})', lambda m: chr(int(m[1], 16)), a or '')
@@ -28,6 +54,8 @@ def emri(a):
 SKIP = {'sun', 'rain', 'snow', '🌞', '⛄', 'jacket', 'music', '🎵', '✏️',
         '🌱', '🐣'}  # «mbjellim farën» dhe «çelet veza»: bima e rritur dhe zogthi do ta ngatërronin radhën
 B = {k: b for k, b in B.items() if any(x not in SKIP for x in b['keys'])}
+for k, (n, ks) in TE_REJA.items():
+    if AI and os.path.exists(os.path.join(AI, k + '.webp')): B[k] = {'n': n, 'keys': ks.split(), 'ri': 1}
 for k, b in B.items():
     # hiq kornizën e bardhë, që fotoja ta mbushë kartelën
     f = os.path.join(AI, k + '.webp') if AI and k not in MBAJ and not b.get('real') else ''
@@ -36,9 +64,12 @@ for k, b in B.items():
         im = Image.open(f).convert('RGB').point(lambda v: min(255, round(v * 255 / 249)))  # sfondi krejt i bardhë
     else: im = Image.open(os.path.join(src, 'foto', 'img', b.get('img', k) + '.webp')).convert('RGB')
     bb = ImageChops.difference(im, Image.new('RGB', im.size, 'white')).convert('L').point(lambda v: 255 if v > 12 else 0).getbbox()
-    (im.crop(bb) if bb else im).save(os.path.join(dst, k + '.webp'), 'WEBP', quality=82, method=6)
+    im = im.crop(bb) if bb else im
+    if k in AFRO and im.height > 1.3 * im.width: im = im.crop((0, 0, im.width, round(1.3 * im.width)))
+    im.thumbnail((480, 480), Image.LANCZOS)
+    im.save(os.path.join(dst, k + '.webp'), 'WEBP', quality=82, method=6)
     for key in b['keys']:
-        if key not in SKIP: M[key] = k
+        if key not in SKIP or b.get('ri'): M[key] = k
 open(os.path.join(dst, 'foto.js'), 'w', encoding='utf-8').write(
     '// Fotot reale: çelësi i figurës (emri i ikonës ose emoji) → skedari në foto/. Gjenerohet nga tools/foto/ndertoj.py.\n'
     'window.HPH_FOTO = ' + json.dumps(M, ensure_ascii=False, indent=0) + ';\n')
