@@ -27,6 +27,7 @@
     talk: 'M8 10h32v22H20l-8 8v-8H8z',
     mouthSound: 'M8 24c6-8 26-8 32 0c-6 8-26 8-32 0z M14 24h20 M40 14l4-3 M40 34l4 3 M42 24h4',
     face: 'M8 24a16 16 0 1 0 32 0a16 16 0 1 0 -32 0 M16 28c4 5 12 5 16 0 M18 20v1 M30 20v1',
+    brushing: 'M8 24a16 16 0 1 0 32 0a16 16 0 1 0 -32 0 M16 28c4 5 12 5 16 0 M18 20v1 M30 20v1',
     // sendet
     ball: 'M8 24a16 16 0 1 0 32 0a16 16 0 1 0 -32 0 M10 18c8 4 20 4 28 0 M10 30c8-4 20-4 28 0',
     cup: 'M12 10h24l-3 30H15z M13 18h22',
@@ -156,10 +157,10 @@
     { t: 'Hape librin', i: 'book' }
   ];
   const ANIMALS = [
-    { t: 'Macja bën: mjau', i: 'face' },
-    { t: 'Qeni bën: ham ham', i: 'face' },
-    { t: 'Lopa bën: muuu', i: 'face' },
-    { t: 'Delja bën: beee', i: 'face' }
+    { t: 'Macja bën: mjau', i: '🐱' },
+    { t: 'Qeni bën: ham ham', i: '🐶' },
+    { t: 'Lopa bën: muuu', i: '🐮' },
+    { t: 'Delja bën: beee', i: '🐑' }
   ];
   const STEMS = [
     { t: 'Ne flemë në…', a: 'shtrat', i: 'bed' },
@@ -176,7 +177,7 @@
 
   const SEQS = {
     duart: { title: 'Larja e duarve', i: 'hands', steps: [['Hap ujin', 'tapOn'], ['Merr sapun', 'soap'], ['Fërko duart', 'hands'], ['Shpëlaj duart', 'drop'], ['Mbyll ujin', 'tapOff'], ['Thaj duart', 'towel']] },
-    dhembet: { title: 'Larja e dhëmbëve', i: 'brush', steps: [['Merr furçën', 'brush'], ['Vendos pastën', 'paste'], ['Lag furçën', 'drop'], ['Laj dhëmbët', 'face'], ['Shpëlaj gojën', 'cup'], ['Laj furçën', 'drop']] },
+    dhembet: { title: 'Larja e dhëmbëve', i: 'brush', steps: [['Merr furçën', 'brush'], ['Vendos pastën', 'paste'], ['Lag furçën', 'drop'], ['Laj dhëmbët', 'brushing'], ['Shpëlaj gojën', 'cup'], ['Laj furçën', 'drop']] },
     tualeti: { title: 'Në tualet', i: 'toilet', steps: [['Ul pantallonat', 'pants'], ['Ulu', 'toilet'], ['Merr letër', 'paper'], ['Ngre pantallonat', 'pants'], ['Lësho ujin', 'drop'], ['Laj duart', 'hands']] },
     veshja: { title: 'Veshja', i: 'shirt', steps: [['Vish maicën', 'shirt'], ['Vish çorapet', 'sock'], ['Vish pantallonat', 'pants'], ['Mbath këpucët', 'shoe'], ['Vish xhaketën', 'jacket']] }
   };

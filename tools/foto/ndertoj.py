@@ -19,6 +19,7 @@ B['motorr'] = {**B['skuter'], 'n': 'motorr', 'img': 'skuter', 'keys': ['🛵'], 
 B['gote-bosh'] = {**B['gote'], 'n': 'gotë e zbrazët', 'img': 'gote', 'keys': ['cupEmpty'], 'real': 1}
 B['skuter'] = {**B['skuter'], 'n': 'trotinet', 'keys': ['🛴']}
 B['gote'] = {**B['gote'], 'keys': ['cup', 'cupFull']}
+B['hene']['keys'] = B['hene']['keys'] + ['moon']; B['vesh']['keys'] = B['vesh']['keys'] + ['ear']
 B['liber'] = {**B['liber'], 'keys': B['liber']['keys'] + ['📘']}
 # Fotot që nuk i kishim fare: skedari → (fjala, çelësat). Vlejnë edhe për çelësat që SKIP ua ndalon fotove të vjetra.
 TE_REJA = {
@@ -26,10 +27,10 @@ TE_REJA = {
  'pune-zjarrfikesi': ('zjarrfikësi', '🧑‍🚒'), 'pune-mekaniku': ('mekaniku', '🧑‍🔧'), 'pune-frizerja': ('frizerja', '💇'), 'pune-piloti': ('piloti', '🧑‍✈️'),
  'pune-postieri': ('postieri', '👨✉️'), 'pune-veterinarja': ('veterinarja', '🐶🩺'), 'pune-futbollisti': ('futbollisti', '⚽🏃'), 'pune-shitesja': ('shitësja', '🛒🧑'),
  'pune-shoferi': ('shoferi', '🚌🧑'), 'pune-kamarieri': ('kamarieri', '🤵'),
- 'po-pi': ('po pi', '🧒🥛'), 'po-ha': ('po ha', '🧒🍽️'), 'po-fle': ('po fle', '🛌'), 'po-vrapon': ('po vrapon', '🏃 run'), 'po-qan': ('po qan', '😭'),
+ 'po-pi': ('po pi', '🧒🥛'), 'po-ha': ('po ha', '🧒🍽️ eat'), 'po-fle': ('po fle', '🛌 sleep'), 'po-vrapon': ('po vrapon', '🏃 run'), 'po-qan': ('po qan', '😭'),
  'po-qesh': ('po qesh', '😂'), 'po-kercen': ('po kërcen', '🤸'), 'po-lexon': ('po lexon', '🧒📖'), 'po-shkruan': ('po shkruan', '✍️'), 'po-vallezon': ('po vallëzon', '💃'),
  'po-vozit': ('po vozit biçikletën', '🚴'), 'po-pershendet': ('po përshëndet', '🙋 👋 wave'), 'po-gatuan': ('po gatuan', '👩🍲'), 'po-kendon': ('po këndon', '🧒🎤'),
- 'po-gjuan': ('po gjuan topin', '🧒⚽'), 'po-lan-dhembet': ('po i lan dhëmbët', '🧒🪥'), 'po-ngjitet': ('po ngjitet', '🧗'), 'po-pret': ('po pret', '🔪🍞'),
+ 'po-gjuan': ('po gjuan topin', '🧒⚽'), 'po-lan-dhembet': ('po i lan dhëmbët', '🧒🪥 brushing'), 'po-ngjitet': ('po ngjitet', '🧗'), 'po-pret': ('po pret', '🔪🍞'),
  'po-luan': ('po luan', '🧒🧸'), 'po-pastron': ('po pastron', '🧹'), 'po-perqafon': ('po përqafon', '🤗'), 'po-telefonon': ('po bisedon', '🧒📞'),
  'po-ulet': ('po ulet', '🧒🪑'), 'po-nderton': ('po ndërton', '🧒🧱'),
  'njeri-djale': ('djalë', '👦'), 'njeri-vajze': ('vajzë', '👧'), 'njeri-mami': ('mami', '👩'), 'njeri-babi': ('babi', '👨'), 'njeri-gjyshja': ('gjyshja', '👵'),
@@ -39,9 +40,17 @@ TE_REJA = {
  'lule': ('lule', '🌸'), 'luledielli': ('luledielli', '🌻'), 'fare': ('mbjellja e farës', '🌱'), 'filiz': ('filiz', '🌿'), 'zog-celet': ('zogu del nga veza', '🐣'),
  'dhurate': ('dhuratë', '🎁'), 'kripe': ('kripë', '🧂'), 'gjalpe': ('gjalpë', '🧈'), 'sanduic': ('sanduiç', '🥪'), 'sfungjer': ('sfungjer', '🧽'),
  'televizor': ('televizor', '📺'), 'aparat-foto': ('aparat fotografik', '📷'), 'kocke': ('kockë', '🦴'), 'dhi': ('dhi', '🐐'), 'peshkaqen': ('peshkaqen', '🦈'), 'puzzle': ('puzzle', '🧩'),
- # Këto presin foton nga pronari (pjesa 2); hyjnë vetë sapo skedari të jetë në dosjen ai/
+ # Këto presin foton nga pronari (pjesët 2 dhe 7–9); hyjnë vetë sapo skedari të jetë në dosjen ai/
  'emo-lumtur': ('i lumtur', '😀 happy'), 'emo-merzitur': ('i mërzitur', '😢 sad'), 'emo-nervozuar': ('i nervozuar', '😠 angry'), 'emo-habitur': ('i habitur', '😮 surprised'),
  'emo-pergjumur': ('i përgjumur', '😴'), 'emo-turperuar': ('i turpëruar', '😳'), 'emo-menduar': ('i menduar', '🤔'),
+ 'trup-koka': ('koka', '🙂 🧒 head'), 'trup-duart': ('duart', '🙌'), 'trup-kembet': ('këmbët', '🦵'), 'ben-duartroket': ('po duartroket', '👏 clap'), 'ben-dore-lart': ('dora lart', 'handUp'),
+ 'gisht-po': ('po', '👍'), 'gisht-jo': ('jo', '👎'), 'dhemb-koka': ('po i dhemb', '🤕'), 'shije-mire': ('i shijon', '😋'), 'shije-keq': ('nuk i shijon', '😖'),
+ 'duar-shkume': ('duart me shkumë', 'hands'), 'sapun-leng': ('sapun i lëngshëm', '🧴'), 'pelerine': ('pelerinë shiu', 'jacket'), 'llambe-tavani': ('dritë', '💡'), 'tas-dritherat': ('tas', '🥣'),
+ 'pompe-benzine': ('benzinë', '⛽'), 'porte-futbolli': ('portë futbolli', '🥅'), 'flete-shkrimi': ('fletë', '📝'), 'qift': ('balonë qielli', '🪁'), 'jojo': ('jojo', '🪀'), 'boronica': ('boronica', '🫐'),
+ 'balona-dy': ('dy tullumbace', '🎈🎈'), 'dush': ('dush', '🚿'), 'mal': ('mal', '🏔️'),
+ 'po-fryn': ('po fryn', '🧒🎈'), 'po-mban': ('po mban', '🧒📦'), 'po-nget': ('po e nget makinën', '🧑🚗'), 'po-vishet': ('po vishet', '🧒👕'), 'po-mbathet': ('po mbathet', '🧒👟'),
+ 'po-gropon': ('po gropon', '🧒⛏️'), 'po-fshin-hunden': ('po fshin hundën', '🤧'), 'po-puth': ('po puth', '😘'), 'po-rreshqet': ('po rrëshqet', '⛸️'), 'po-than': ('po than rrobat', '👕🧺'),
+ 'po-lekundet': ('po lëkundet', '🧒🎠'), 'po-pret-barin': ('po pret barin', '🌱✂️'), 'po-shtyn': ('po shtyn', '🧒🛒'), 'po-noton': ('po noton', '🏊'),
 }
 # Njerëzit në këmbë janë të gjatë e të hollë: mbahet pjesa e sipërme, që fytyra dhe veglat të shihen mirë në kartelë.
 AFRO = {'pune-mjeku', 'pune-polici', 'pune-kuzhinieri', 'pune-zjarrfikesi', 'pune-piloti', 'pune-postieri', 'pune-kamarieri', 'po-qan', 'po-qesh', 'po-pershendet',

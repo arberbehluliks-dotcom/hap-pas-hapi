@@ -622,7 +622,7 @@ function tSot() {
   return `<div class="card stack sot">
       <div class="row"><h2 class="spacer">Rutina e sotme</h2><span class="badge b-none">${done} nga ${S.sched.length}</span></div>
       <div class="bar"><i style="width:${S.sched.length ? Math.round(100 * done / S.sched.length) : 0}%;background:var(--teal)"></i></div>
-      ${now ? `<div class="row nn"><span class="sq">${icon(now.icon)}</span><span class="spacer"><span class="small muted" style="font-weight:900">TANI</span><br><b>${esc(now.label)}</b>${nx ? `<br><span class="muted small">Pastaj: <b style="font-size:15px">${esc(nx.label)}</b></span>` : ''}</span></div>` : `<p class="muted">${S.sched.length ? 'E gjithë rutina e sotme u krye.' : 'Orari është bosh. Shtoni hapat më poshtë.'}</p>`}
+      ${now ? `<div class="row nn"><span class="sq">${sicon(now.icon)}</span><span class="spacer"><span class="small muted" style="font-weight:900">TANI</span><br><b>${esc(now.label)}</b>${nx ? `<br><span class="muted small">Pastaj: <b style="font-size:15px">${esc(nx.label)}</b></span>` : ''}</span></div>` : `<p class="muted">${S.sched.length ? 'E gjithë rutina e sotme u krye.' : 'Orari është bosh. Shtoni hapat më poshtë.'}</p>`}
       <button class="btn btn-p btn-big" data-a="startRoutine">${icon('calendar')} Nis rutinën</button>
       <button class="btn btn-g" data-a="orariEdit">Ndrysho hapat e orarit</button></div>
     ${g ? `<div class="card stack"><h2>Një lojë e shkurtër</h2><p class="muted small">${esc(g.name)} · 5 pyetje · rreth 3 minuta. E zgjedhim sipas asaj që fëmija ka luajtur më pak.</p>
@@ -633,7 +633,7 @@ function tSot() {
 }
 const SCHED_ICONS = [['sun', 'Mëngjes / dielli'], ['eat', 'Ushqim'], ['brush', 'Dhëmbët'], ['hands', 'Larja e duarve'], ['toilet', 'Tualeti'], ['shirt', 'Veshja'], ['shoe', 'Këpucët'], ['home', 'Shtëpia'], ['car', 'Rruga / makina'], ['book', 'Libri'], ['ball', 'Loja me top'], ['beads', 'Rruazat'], ['blocks', 'Lodrat'], ['run', 'Ushtrime'], ['music', 'Muzika'], ['cards', 'Lojëra'], ['talkBoard', 'Terapia'], ['bed', 'Shtrati'], ['sleep', 'Gjumi'], ['moon', 'Mbrëmja']];
 function vOrariEdit() {
-  const rows = S.edit.map((x, n) => `<div class="card edrow"><span class="sq">${icon(x.icon)}</span>
+  const rows = S.edit.map((x, n) => `<div class="card edrow"><span class="sq">${sicon(x.icon)}</span>
     <div class="spacer stack" style="gap:6px"><input type="text" aria-label="Emri i hapit" data-ed="label" data-n="${n}" value="${esc(x.label)}" maxlength="40">
       <select aria-label="Figura" data-ed="icon" data-n="${n}">${SCHED_ICONS.map(([k, l]) => `<option value="${k}" ${x.icon === k ? 'selected' : ''}>${l}</option>`).join('')}</select></div>
     <div class="edbtns"><button class="iconbtn" aria-label="Lart" data-a="edMove" data-v="${n}:-1" ${n === 0 ? 'disabled' : ''}>↑</button><button class="iconbtn" aria-label="Poshtë" data-a="edMove" data-v="${n}:1" ${n === S.edit.length - 1 ? 'disabled' : ''}>↓</button><button class="iconbtn" aria-label="Hiqe hapin" data-a="edDel" data-v="${n}">✕</button></div></div>`).join('');
@@ -967,15 +967,15 @@ function nowNext(link) {
   const now = nowItem(), nx = nextAfter(now);
   if (!S.sched.length) return '';
   if (!now) return `<div class="nownext alldone">${smile('slotf')}<b>Mbarove gjithë orarin e sotëm!</b></div>`;
-  return `<div class="nownext"><button class="now" ${link ? 'data-a="kid" data-v="orari"' : `data-a="sched" data-v="${now.id}"`}><span class="sq">${icon(now.icon)}</span><span class="spacer"><span class="small" style="color:var(--teal);font-weight:900;display:block">TANI</span><b style="font-size:26px">${esc(now.label)}</b></span>${link ? '' : `<span class="tick">${icon('check')}</span>`}</button>
-    ${nx ? `<div class="then"><span class="sq">${icon(nx.icon)}</span><span><span class="small" style="font-weight:900;display:block;color:var(--muted)">PASTAJ</span><b>${esc(nx.label)}</b></span></div>` : ''}</div>`;
+  return `<div class="nownext"><button class="now" ${link ? 'data-a="kid" data-v="orari"' : `data-a="sched" data-v="${now.id}"`}><span class="sq">${sicon(now.icon)}</span><span class="spacer"><span class="small" style="color:var(--teal);font-weight:900;display:block">TANI</span><b style="font-size:26px">${esc(now.label)}</b></span>${link ? '' : `<span class="tick">${icon('check')}</span>`}</button>
+    ${nx ? `<div class="then"><span class="sq">${sicon(nx.icon)}</span><span><span class="small" style="font-weight:900;display:block;color:var(--muted)">PASTAJ</span><b>${esc(nx.label)}</b></span></div>` : ''}</div>`;
 }
 function vKid() {
   const k = S.kid;
   if (S.game) return vGame();
   if (k.screen === 'orari') {
     const now = nowItem();
-    return kidTop('Orari i ditës') + nowNext() + `<div class="stack">${S.sched.map((x) => { const done = S.schedDone.includes(x.id); return `<button class="sched ${done ? 'done' : ''} ${now && now.id === x.id ? 'now' : ''}" data-a="sched" data-v="${x.id}" aria-pressed="${done}"><span class="sq">${icon(x.icon)}</span><span class="spacer">${esc(x.label)}</span><span class="tick">${done ? icon('check') : ''}</span></button>`; }).join('') || '<p class="muted">Orari është bosh.</p>'}</div>`;
+    return kidTop('Orari i ditës') + nowNext() + `<div class="stack">${S.sched.map((x) => { const done = S.schedDone.includes(x.id); return `<button class="sched ${done ? 'done' : ''} ${now && now.id === x.id ? 'now' : ''}" data-a="sched" data-v="${x.id}" aria-pressed="${done}"><span class="sq">${sicon(x.icon)}</span><span class="spacer">${esc(x.label)}</span><span class="tick">${done ? icon('check') : ''}</span></button>`; }).join('') || '<p class="muted">Orari është bosh.</p>'}</div>`;
   }
   if (k.screen === 'hapat') {
     return kidTop('Hapat') + `<div class="grid2">${Object.entries(D.SEQS).map(([id, s]) => `<button class="tile" style="background:#fff;height:200px" data-a="seq" data-v="${id}"><span class="circ" style="background:var(--sun-l);color:var(--sun-d)">${icon(s.i)}</span>${esc(s.title)}<span class="muted small">${s.steps.length} hapa</span></button>`).join('')}</div>`;
@@ -986,7 +986,7 @@ function vKid() {
     return kidTop(s.title, 'hapat') + `<div class="stack" style="flex:1;align-items:stretch;text-align:center">
       <div class="stepdots">${s.steps.map((_, n) => `<i class="${n <= k.step ? 'on' : ''}"></i>`).join('')}</div>
       <span class="muted" style="font-weight:800">Hapi ${k.step + 1} nga ${s.steps.length}</span>
-      <div class="bigpic">${icon(st[1])}</div>
+      <div class="bigpic">${sicon(st[1])}</div>
       <p style="font-size:34px;font-weight:900">${esc(st[0])}</p>
       <div class="row" style="margin-top:auto">${k.step > 0 ? `<button class="btn btn-s btn-big" style="flex:1" data-a="seqPrev">Prapa</button>` : ''}<button class="btn btn-p btn-big" style="flex:2" data-a="seqNext">${k.step === s.steps.length - 1 ? 'Mbarova' : 'Tjetri'}</button></div></div>`;
   }
@@ -1006,7 +1006,7 @@ function vKid() {
     const utiles = L.SECS.map(([k, n]) => { const ms = mods.filter((m) => m.sec === k); return ms.length ? `<h3 class="kidh2">${esc(n)}</h3><div class="grid2">${ms.map(tile).join('')}</div>` : ''; }).join('')
       + `<button class="btn btn-g" style="margin-top:10px" data-a="kidAll">${S.kid.all ? 'Shfaq vetëm për moshën' : 'Shfaq të gjitha moshat'}</button>`;
     const artic = gameLang() !== 'sq' ? [] : S.games.filter((g) => g.domain_id === 'artikulimi' && GEN[g.id]);
-    const list = (S.kid.all ? S.games.filter((g) => GEN[g.id] && gameOk(g.id)) : bandGames()).filter((g) => !g.id.startsWith('p-') && g.domain_id !== 'artikulimi').sort((a, b) => S.domains.findIndex((d) => d.id === a.domain_id) - S.domains.findIndex((d) => d.id === b.domain_id));
+    const list = (S.kid.all ? S.games.filter((g) => GEN[g.id] && gameOk(g.id)) : bandGames()).filter((g) => !/^[pl]-/.test(g.id) && g.domain_id !== 'artikulimi').sort((a, b) => S.domains.findIndex((d) => d.id === a.domain_id) - S.domains.findIndex((d) => d.id === b.domain_id));
     return kidTop('Lojërat') + (units.length ? `<h2 class="kidh">Programi: preke · thuaje · përgjithëso</h2>${utiles}<h2 class="kidh">Lojëra të tjera</h2>` : '') + `<div class="grid2">${list.map((g) => { const st = D.DOMAIN_STYLE[g.domain_id]; return `<button class="tile" style="background:${st.t};height:170px;font-size:18px;padding:8px" data-a="play" data-v="${g.id}"><span class="circ" style="color:${st.c};width:68px;height:68px;font-size:40px">${icon(st.i)}</span>${esc(g.name)}${g.parent_scored ? '<span class="small muted">me prindin</span>' : ''}</button>`; }).join('')}</div>`
       + (artic.length ? `<h2 class="kidh">Artikulimi</h2><p class="muted small">Tingujt ushtrohen sipas nevojës, jo sipas moshës.</p><div class="grid2">${artic.map((g) => `<button class="tile" style="background:${D.DOMAIN_STYLE.artikulimi.t};height:150px;font-size:18px;padding:8px" data-a="play" data-v="${g.id}"><span class="circ" style="color:${D.DOMAIN_STYLE.artikulimi.c};width:64px;height:64px;font-size:40px">${icon(D.DOMAIN_STYLE.artikulimi.i)}</span>${esc(g.name)}</button>`).join('')}</div>` : '');
   }
@@ -1242,7 +1242,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v37';
+const APP_VER = 'hph-v38';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1376,6 +1376,7 @@ const EMO_OF = { apple: '🍎', banana: '🍌', orange: '🍊', bread: '🍞', i
 const emoPic = (i) => EMO_OF[i] ? `<span class="emo emopic">${EMO_OF[i]}</span>` : icon(i);
 const PLAIN = { on: false }; // te të kundërtat: pa foto, nëse mungon ndonjëra anë
 const pic = (i) => ph(i) || emoPic(i);
+const sicon = (i) => ph(i) || icon(i);  // orari dhe hapat: foto kur ka, përndryshe ikona
 const hasPh = (o) => o.vis ? o.vis.i ? !!PH[o.vis.i] : !!(o.vis.e && PH[o.vis.e] && !o.vis.o && !o.vis.dirty && !o.vis.w && !o.vis.pos2) : !!PH[o.i];
 const PAIR_GAMES = ['p-konceptet', 'l-konceptet2', 'madh-vogel'];
 // «një apo shumë»: fotot që vetë tregojnë disa copa (palë çorape, disa kube) do ta ngatërronin fëmijën
@@ -1389,6 +1390,7 @@ function vis(v) {
   if (v.bar) return `<span class="vbar" style="height:${v.bar}px"></span>`;
   if (v.pos2) return `<span class="sky ${v.pos2}"><span class="emo">${v.e}</span></span>`;
   if (v.i) return pic(v.i);
+  if (v.badge) return PH[v.e] && !PLAIN.on ? `<span class="phbadge">${ph(v.e)}<span class="emo">${v.badge}</span></span>` : `<span class="emo">${v.e}${v.badge}</span>`;
   if (v.row && !PLAIN.on && v.row.every((e) => PH[e])) return `<span class="phrow">${v.row.map((e) => ph(e)).join('')}</span>`;
   if (v.row) return `<span class="emorow">${v.row.map((e) => `<span class="emo">${e}</span>`).join('')}</span>`;
   if (v.c && PH[v.e] && !PLAIN.on) return `<span class="phcount">${Array.from({ length: v.c }, () => ph(v.e)).join('')}</span>`;
@@ -1456,7 +1458,7 @@ function vGame() {
     body = `<div class="opts">${it.opts.map((o) => { const n = it.chosen.indexOf(o.key); return `<button class="opt ${g.hint === o.key ? 'hint' : ''} ${n >= 0 ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="order" data-v="${o.key}" ${n >= 0 ? 'disabled' : ''}>${n >= 0 ? `<span class="num">${n + 1}</span>` : ''}${o.vis ? vis({ ...o.vis, cap: o.label }) : pic(o.i)}</button>`; }).join('')}</div>
       <p class="muted small" style="text-align:center">Prek fotot me radhë: çka vjen së pari, pastaj…</p>`;
   } else if (it.type === 'gonogo') {
-    body = `<div class="bigpic" style="color:${it.go ? '#E0A020' : '#4A5A7A'}">${icon(it.go ? 'sun' : 'moon')}</div>
+    body = `<div class="bigpic" style="color:${it.go ? '#E0A020' : '#4A5A7A'}">${pic(it.go ? 'sun' : 'moon')}</div>
       <button class="btn btn-p btn-big" style="min-height:96px;font-size:28px" data-a="gonogo" ${g.lock ? 'disabled' : ''}>Prek!</button>`;
   } else if (it.type === 'memory') {
     body = it.phase === 'show'
