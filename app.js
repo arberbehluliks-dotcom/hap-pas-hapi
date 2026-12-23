@@ -236,7 +236,7 @@ function vAuth() {
       <label class="f">Email<input type="email" name="email" autocomplete="email" required autofocus></label>
       ${reset ? '' : `<label class="f">Fjalëkalimi${pwInput(login ? 'current-password' : 'new-password')}</label>`}
       ${S.authErr ? `<p class="err">${esc(S.authErr)}</p>` : ''}
-      ${S.authMsg ? `<p class="muted" style="font-weight:800">${esc(S.authMsg)}</p>` : ''}
+      ${S.authMsg ? `<p class="muted" id="authmsg" style="font-weight:800">${esc(S.authMsg)}</p>` : ''}
       <button class="btn btn-p" ${S.busy ? 'disabled' : ''}>${reset ? 'Dërgo lidhjen' : login ? 'Hyr' : 'Hap llogarinë'}</button>
       ${login ? '<button type="button" class="btn btn-g" data-a="authTab" data-v="reset">Kam harruar fjalëkalimin</button>' : ''}
       ${reset ? '<button type="button" class="btn btn-g" data-a="authTab" data-v="login">Kthehu te hyrja</button>' : ''}
@@ -1183,7 +1183,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v35';
+const APP_VER = 'hph-v36';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1853,6 +1853,7 @@ document.addEventListener('submit', async (e) => {
   const busy = (b) => { S.busy = b; const btn = f.querySelector('button:not([type=button])'); if (btn) btn.disabled = b; };
   const fail = (m) => { m = TR(m); busy(false); let p = f.querySelector('.err'); if (!p) { p = document.createElement('p'); p.className = 'err'; p.setAttribute('role', 'alert'); const btn = f.querySelector('button:not([type=button])'); btn ? btn.before(p) : f.append(p); } p.textContent = m; };
   S.authErr = '';
+  if (S.authMsg && document.getElementById('authmsg')) { S.authMsg = ''; document.getElementById('authmsg').remove(); }  // mesazhi i vjetër të mos rrijë pranë gabimit të ri
   try {
     if (k === 'login' || k === 'signup' || k === 'reset') {
       const email = String(fd.get('email') || '').trim(), password = String(fd.get('password') || '');
@@ -1868,10 +1869,10 @@ document.addEventListener('submit', async (e) => {
         const { data, error } = await sb.auth.signUp({ email, password, options: { emailRedirectTo: redirectTo, data: { full_name: String(fd.get('name') || '').trim(), role: fd.get('role') } } });
         if (error) throw error; busy(false);
         if (data.session) { await afterLogin(data.session); return; }
-        S.authTab = 'login'; S.authMsg = 'Ju dërguam një email. Hapni lidhjen në të për ta konfirmuar llogarinë, pastaj hyni këtu.'; render(); return;
+        S.authTab = 'login'; S.authMsg = 'Nëse ky email është i ri, ju dërguam lidhjen për ta konfirmuar llogarinë. Nëse keni pasur llogari më parë, fjalëkalimi nuk ndryshoi: hyni me të vjetrin ose shtypni «Kam harruar fjalëkalimin».'; render(); return;
       }
       const { error } = await sb.auth.resetPasswordForEmail(email, { redirectTo }); if (error) throw error;
-      busy(false); S.authTab = 'login'; S.authMsg = 'Nëse ky email ka llogari, ju dërguam lidhjen për fjalëkalim të ri.'; render(); return;
+      busy(false); S.authTab = 'login'; S.authMsg = 'Nëse ky email ka llogari, ju dërguam lidhjen për fjalëkalim të ri. Hapni email-in më të fundit; lidhjet e vjetra nuk vlejnë më.'; render(); return;
     }
     if (k === 'newpass') {
       const password = String(fd.get('password') || ''); if (password.length < 8) return fail('Të paktën 8 shenja.');

@@ -25,3 +25,8 @@ T.update({
 'Fjalëkalimi i ri duhet të jetë i ndryshëm nga i vjetri.': ('The new password must be different from the old one.', 'Das neue Passwort muss sich vom alten unterscheiden.'),
 'Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».': ('This link has expired or was already used. Request a new one under “I forgot my password”.', 'Dieser Link ist abgelaufen oder wurde schon benutzt. Fordern Sie unter „Passwort vergessen“ einen neuen an.'),
 })
+
+T.update({
+'Nëse ky email është i ri, ju dërguam lidhjen për ta konfirmuar llogarinë. Nëse keni pasur llogari më parë, fjalëkalimi nuk ndryshoi: hyni me të vjetrin ose shtypni «Kam harruar fjalëkalimin».': ('If this email is new, we sent you a link to confirm the account. If you already had an account, your password did not change: log in with the old one or tap “I forgot my password”.', 'Wenn diese E-Mail neu ist, haben wir Ihnen einen Link zur Bestätigung geschickt. Wenn Sie schon ein Konto hatten, hat sich Ihr Passwort nicht geändert: Melden Sie sich mit dem alten an oder tippen Sie auf „Passwort vergessen“.'),
+'Nëse ky email ka llogari, ju dërguam lidhjen për fjalëkalim të ri. Hapni email-in më të fundit; lidhjet e vjetra nuk vlejnë më.': ('If this email has an account, we sent you a link for a new password. Open the most recent email; older links no longer work.', 'Wenn diese E-Mail ein Konto hat, haben wir Ihnen einen Link für ein neues Passwort geschickt. Öffnen Sie die neueste E-Mail; ältere Links funktionieren nicht mehr.'),
+})

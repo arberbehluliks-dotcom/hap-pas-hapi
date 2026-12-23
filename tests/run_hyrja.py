@@ -24,6 +24,12 @@ try:
     pg=new(b); pg.goto(U+'#error=access_denied&error_code=otp_expired&error_description=x'); pg.wait_for_timeout(600); pg.screenshot(path=OUT+'/skaduar.png')
     print('skaduar', pg.evaluate('__hph.S.view'), 'ka skaduar' in pg.inner_text('form'), pg.evaluate('location.hash')=='')
     pg=new(b); pg.goto(U+'#access_token=mire&type=signup'); pg.wait_for_timeout(900); print('konfirmim', pg.evaluate('__hph.S.view'))
+    pg=new(b); pg.goto(U); pg.wait_for_timeout(500); pg.click('[data-a=authTab][data-v=signup]'); pg.fill('input[name=email]','a@b.co'); pg.fill('input[name=password]','provë-123')
+    for q in pg.query_selector_all('form input[name=name]'): q.fill('Prov')
+    for q in pg.query_selector_all('form input[type=checkbox]'): q.check()
+    pg.click('form button.btn-p'); pg.wait_for_timeout(500); m='llogari më parë' in pg.inner_text('form'); pg.screenshot(path=OUT+'/email.png')
+    pg.fill('input[name=email]','keq'); pg.fill('input[name=password]','provë-123'); pg.evaluate("document.querySelector('form').noValidate=true"); pg.click('form button.btn-p'); pg.wait_for_timeout(300)
+    print('regjistrim', m, 'llogari më parë' in pg.inner_text('form'), pg.locator('form .err').count())
     pg=new(b,'en'); pg.goto(U); pg.wait_for_timeout(500); print('en', pg.get_attribute('.pw-eye','aria-label'))
 finally:
   srv.terminate()

@@ -1022,7 +1022,9 @@ window.HPH_I18N.add('en', {
 "Shfaq fjalëkalimin": "Show password",
 "Fshih fjalëkalimin": "Hide password",
 "Fjalëkalimi i ri duhet të jetë i ndryshëm nga i vjetri.": "The new password must be different from the old one.",
-"Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».": "This link has expired or was already used. Request a new one under “I forgot my password”."
+"Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».": "This link has expired or was already used. Request a new one under “I forgot my password”.",
+"Nëse ky email është i ri, ju dërguam lidhjen për ta konfirmuar llogarinë. Nëse keni pasur llogari më parë, fjalëkalimi nuk ndryshoi: hyni me të vjetrin ose shtypni «Kam harruar fjalëkalimin».": "If this email is new, we sent you a link to confirm the account. If you already had an account, your password did not change: log in with the old one or tap “I forgot my password”.",
+"Nëse ky email ka llogari, ju dërguam lidhjen për fjalëkalim të ri. Hapni email-in më të fundit; lidhjet e vjetra nuk vlejnë më.": "If this email has an account, we sent you a link for a new password. Open the most recent email; older links no longer work."
 });
 window.HPH_I18N.add('de', {
 "\"Bëj si unë\" për {0} minuta para ngrënies.": "„Mach es wie ich\" {0} Minuten vor dem Essen.",
@@ -2047,7 +2049,9 @@ window.HPH_I18N.add('de', {
 "Shfaq fjalëkalimin": "Passwort anzeigen",
 "Fshih fjalëkalimin": "Passwort verbergen",
 "Fjalëkalimi i ri duhet të jetë i ndryshëm nga i vjetri.": "Das neue Passwort muss sich vom alten unterscheiden.",
-"Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».": "Dieser Link ist abgelaufen oder wurde schon benutzt. Fordern Sie unter „Passwort vergessen“ einen neuen an."
+"Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».": "Dieser Link ist abgelaufen oder wurde schon benutzt. Fordern Sie unter „Passwort vergessen“ einen neuen an.",
+"Nëse ky email është i ri, ju dërguam lidhjen për ta konfirmuar llogarinë. Nëse keni pasur llogari më parë, fjalëkalimi nuk ndryshoi: hyni me të vjetrin ose shtypni «Kam harruar fjalëkalimin».": "Wenn diese E-Mail neu ist, haben wir Ihnen einen Link zur Bestätigung geschickt. Wenn Sie schon ein Konto hatten, hat sich Ihr Passwort nicht geändert: Melden Sie sich mit dem alten an oder tippen Sie auf „Passwort vergessen“.",
+"Nëse ky email ka llogari, ju dërguam lidhjen për fjalëkalim të ri. Hapni email-in më të fundit; lidhjet e vjetra nuk vlejnë më.": "Wenn diese E-Mail ein Konto hat, haben wir Ihnen einen Link für ein neues Passwort geschickt. Öffnen Sie die neueste E-Mail; ältere Links funktionieren nicht mehr."
 });
 window.HPH_GL_MODULES = ["l-aktivitetet", "l-bashke", "l-funksioni", "l-imitimi", "l-imitimi-obj", "l-instruksionet", "l-kerkesat", "l-klasifiko", "l-konceptet2", "l-motorika-fine", "l-motorika-globale", "l-nuk-shkon", "l-pershkruaj", "l-pojo", "l-pyetjet", "l-rreth-meje", "l-thuaj", "l-tregimet", "l-trupi", "l-vemendja", "l-vendet", "l-vetekujdesi", "l-vizuale", "p-dhomat", "p-emocionet", "p-kategorite", "p-konceptet", "p-ngjyrat", "p-objektet", "p-profesionet", "p-veprimet"];
 window.HPH_I18N.add('g-en', {
@@ -6086,7 +6090,9 @@ window.HPH_I18N.add('g-en', {
 "Shfaq fjalëkalimin": "Show password",
 "Fshih fjalëkalimin": "Hide password",
 "Fjalëkalimi i ri duhet të jetë i ndryshëm nga i vjetri.": "The new password must be different from the old one.",
-"Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».": "This link has expired or was already used. Request a new one under “I forgot my password”."
+"Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».": "This link has expired or was already used. Request a new one under “I forgot my password”.",
+"Nëse ky email është i ri, ju dërguam lidhjen për ta konfirmuar llogarinë. Nëse keni pasur llogari më parë, fjalëkalimi nuk ndryshoi: hyni me të vjetrin ose shtypni «Kam harruar fjalëkalimin».": "If this email is new, we sent you a link to confirm the account. If you already had an account, your password did not change: log in with the old one or tap “I forgot my password”.",
+"Nëse ky email ka llogari, ju dërguam lidhjen për fjalëkalim të ri. Hapni email-in më të fundit; lidhjet e vjetra nuk vlejnë më.": "If this email has an account, we sent you a link for a new password. Open the most recent email; older links no longer work."
 });
 window.HPH_I18N.add('g-de', {
 "A e tha fëmija \"akullorja\"? Pranohet edhe fjala e tij për këtë send.": "Hat das Kind „Eis\" gesagt? Auch sein eigenes Wort dafür zählt.",
@@ -10124,5 +10130,7 @@ window.HPH_I18N.add('g-de', {
 "Shfaq fjalëkalimin": "Passwort anzeigen",
 "Fshih fjalëkalimin": "Passwort verbergen",
 "Fjalëkalimi i ri duhet të jetë i ndryshëm nga i vjetri.": "Das neue Passwort muss sich vom alten unterscheiden.",
-"Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».": "Dieser Link ist abgelaufen oder wurde schon benutzt. Fordern Sie unter „Passwort vergessen“ einen neuen an."
+"Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».": "Dieser Link ist abgelaufen oder wurde schon benutzt. Fordern Sie unter „Passwort vergessen“ einen neuen an.",
+"Nëse ky email është i ri, ju dërguam lidhjen për ta konfirmuar llogarinë. Nëse keni pasur llogari më parë, fjalëkalimi nuk ndryshoi: hyni me të vjetrin ose shtypni «Kam harruar fjalëkalimin».": "Wenn diese E-Mail neu ist, haben wir Ihnen einen Link zur Bestätigung geschickt. Wenn Sie schon ein Konto hatten, hat sich Ihr Passwort nicht geändert: Melden Sie sich mit dem alten an oder tippen Sie auf „Passwort vergessen“.",
+"Nëse ky email ka llogari, ju dërguam lidhjen për fjalëkalim të ri. Hapni email-in më të fundit; lidhjet e vjetra nuk vlejnë më.": "Wenn diese E-Mail ein Konto hat, haben wir Ihnen einen Link für ein neues Passwort geschickt. Öffnen Sie die neueste E-Mail; ältere Links funktionieren nicht mehr."
 });
