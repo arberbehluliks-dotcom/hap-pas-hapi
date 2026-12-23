@@ -20,3 +20,8 @@ T.update({
 'E kuqe': ('Red', 'Rot'), 'E verdhë': ('Yellow', 'Gelb'), 'E gjelbër': ('Green', 'Grün'), 'E kaltër': ('Blue', 'Blau'),
 })
 T.update({'Burimet e fotove': ('Photo credits', 'Bildnachweise')})
+T.update({
+'Shfaq fjalëkalimin': ('Show password', 'Passwort anzeigen'), 'Fshih fjalëkalimin': ('Hide password', 'Passwort verbergen'),
+'Fjalëkalimi i ri duhet të jetë i ndryshëm nga i vjetri.': ('The new password must be different from the old one.', 'Das neue Passwort muss sich vom alten unterscheiden.'),
+'Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».': ('This link has expired or was already used. Request a new one under “I forgot my password”.', 'Dieser Link ist abgelaufen oder wurde schon benutzt. Fordern Sie unter „Passwort vergessen“ einen neuen an.'),
+})

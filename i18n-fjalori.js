@@ -1018,7 +1018,11 @@ window.HPH_I18N.add('en', {
 "E verdhë": "Yellow",
 "E gjelbër": "Green",
 "E kaltër": "Blue",
-"Burimet e fotove": "Photo credits"
+"Burimet e fotove": "Photo credits",
+"Shfaq fjalëkalimin": "Show password",
+"Fshih fjalëkalimin": "Hide password",
+"Fjalëkalimi i ri duhet të jetë i ndryshëm nga i vjetri.": "The new password must be different from the old one.",
+"Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».": "This link has expired or was already used. Request a new one under “I forgot my password”."
 });
 window.HPH_I18N.add('de', {
 "\"Bëj si unë\" për {0} minuta para ngrënies.": "„Mach es wie ich\" {0} Minuten vor dem Essen.",
@@ -2039,7 +2043,11 @@ window.HPH_I18N.add('de', {
 "E verdhë": "Gelb",
 "E gjelbër": "Grün",
 "E kaltër": "Blau",
-"Burimet e fotove": "Bildnachweise"
+"Burimet e fotove": "Bildnachweise",
+"Shfaq fjalëkalimin": "Passwort anzeigen",
+"Fshih fjalëkalimin": "Passwort verbergen",
+"Fjalëkalimi i ri duhet të jetë i ndryshëm nga i vjetri.": "Das neue Passwort muss sich vom alten unterscheiden.",
+"Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».": "Dieser Link ist abgelaufen oder wurde schon benutzt. Fordern Sie unter „Passwort vergessen“ einen neuen an."
 });
 window.HPH_GL_MODULES = ["l-aktivitetet", "l-bashke", "l-funksioni", "l-imitimi", "l-imitimi-obj", "l-instruksionet", "l-kerkesat", "l-klasifiko", "l-konceptet2", "l-motorika-fine", "l-motorika-globale", "l-nuk-shkon", "l-pershkruaj", "l-pojo", "l-pyetjet", "l-rreth-meje", "l-thuaj", "l-tregimet", "l-trupi", "l-vemendja", "l-vendet", "l-vetekujdesi", "l-vizuale", "p-dhomat", "p-emocionet", "p-kategorite", "p-konceptet", "p-ngjyrat", "p-objektet", "p-profesionet", "p-veprimet"];
 window.HPH_I18N.add('g-en', {
@@ -6074,7 +6082,11 @@ window.HPH_I18N.add('g-en', {
 "Prek çdo flluskë me gisht. Në nivelet e larta flluskat janë më të vogla dhe më shumë.": "Touch every bubble with your finger. At higher levels the bubbles are smaller and there are more.",
 "Motorika fine në ekran, ngjyrat dhe grupet": "On-screen fine motor skills, colours and groups",
 "Motorika fine në ekran: saktësia e prekjes": "On-screen fine motor skills: touch accuracy",
-"Burimet e fotove": "Photo credits"
+"Burimet e fotove": "Photo credits",
+"Shfaq fjalëkalimin": "Show password",
+"Fshih fjalëkalimin": "Hide password",
+"Fjalëkalimi i ri duhet të jetë i ndryshëm nga i vjetri.": "The new password must be different from the old one.",
+"Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».": "This link has expired or was already used. Request a new one under “I forgot my password”."
 });
 window.HPH_I18N.add('g-de', {
 "A e tha fëmija \"akullorja\"? Pranohet edhe fjala e tij për këtë send.": "Hat das Kind „Eis\" gesagt? Auch sein eigenes Wort dafür zählt.",
@@ -10108,5 +10120,9 @@ window.HPH_I18N.add('g-de', {
 "Prek çdo flluskë me gisht. Në nivelet e larta flluskat janë më të vogla dhe më shumë.": "Tippe jede Blase an. Auf höheren Stufen sind die Blasen kleiner und zahlreicher.",
 "Motorika fine në ekran, ngjyrat dhe grupet": "Feinmotorik am Bildschirm, Farben und Gruppen",
 "Motorika fine në ekran: saktësia e prekjes": "Feinmotorik am Bildschirm: Treffsicherheit",
-"Burimet e fotove": "Bildnachweise"
+"Burimet e fotove": "Bildnachweise",
+"Shfaq fjalëkalimin": "Passwort anzeigen",
+"Fshih fjalëkalimin": "Passwort verbergen",
+"Fjalëkalimi i ri duhet të jetë i ndryshëm nga i vjetri.": "Das neue Passwort muss sich vom alten unterscheiden.",
+"Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».": "Dieser Link ist abgelaufen oder wurde schon benutzt. Fordern Sie unter „Passwort vergessen“ einen neuen an."
 });

@@ -29,6 +29,8 @@ const ERR = [
   [/email not confirmed/i, 'Konfirmoni email-in para se të hyni: hapni lidhjen që ju dërguam.'],
   [/already registered|already been registered/i, 'Ky email ka tashmë llogari. Hyni me fjalëkalimin tuaj.'],
   [/password should be at least|at least 6/i, 'Fjalëkalimi duhet të ketë të paktën 8 shenja.'],
+  [/should be different from the old/i, 'Fjalëkalimi i ri duhet të jetë i ndryshëm nga i vjetri.'],
+  [/session missing|session_not_found/i, 'Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».'],
   [/rate limit|too many/i, 'Shumë përpjekje. Provoni pas pak minutash.'],
   [/fetch|network/i, 'Nuk ka lidhje me internetin. Provoni përsëri.']
 ];
@@ -88,16 +90,24 @@ addEventListener('online', flush);
 /* ---------- nisja ---------- */
 async function boot() {
   if (!window.supabase || !window.supabase.createClient) { $app.innerHTML = `<div class="boot"><p>Nuk u ngarkua lidhja me databazën. Kontrolloni internetin dhe rifreskoni faqen.</p></div>`; return; }
+  // Lidhja nga email-i: lexohet para krijimit të klientit, sepse ai e pastron adresën.
+  const link = new URLSearchParams(location.hash.replace(/^#/, ''));
+  S.recover = link.get('type') === 'recovery' && !!link.get('access_token');
+  const linkErr = link.get('error_code') || link.get('error');
+  if (linkErr) history.replaceState(null, '', location.pathname + location.search);
   sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   watchErrors();
   const q = new URLSearchParams(location.search);
   if (q.get('ftesa')) { sessionStorage.setItem('hph-ftesa', q.get('ftesa')); history.replaceState(null, '', location.pathname + location.hash); }
   sb.auth.onAuthStateChange((ev, session) => {
-    if (ev === 'PASSWORD_RECOVERY') { S.view = 'newpass'; render(); }
+    if (ev === 'PASSWORD_RECOVERY') { S.recover = true; S.view = 'newpass'; render(); }
     if (ev === 'SIGNED_OUT') { Object.assign(S, { user: null, children: [], child: null, childId: null }); S.view = 'auth'; render(); }
   });
   const { data } = await sb.auth.getSession();
-  if (data.session) await afterLogin(data.session); else { S.view = 'auth'; render(); }
+  if (data.session && S.recover) { S.user = data.session.user; S.view = 'newpass'; render(); return; }
+  if (data.session) { await afterLogin(data.session); return; }
+  if (linkErr || S.recover) { S.recover = false; S.authTab = 'login'; S.authMsg = 'Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».'; }
+  S.view = 'auth'; render();
 }
 
 async function afterLogin(session) {
@@ -202,6 +212,16 @@ const polHref = () => (window.HPH_I18N.lang === 'sq' ? 'politika.html' : `politi
 function langChips() {
   return `<div class="langchips" role="group" aria-label="Gjuha" data-notr>${window.HPH_I18N.LANGS.map(([k, n]) => `<button class="${window.HPH_I18N.lang === k ? 'on' : ''}" data-a="lang" data-v="${k}" lang="${k}">${n}</button>`).join('')}</div>`;
 }
+// Fusha e fjalëkalimit me butonin «Shfaq / Fshih»; ndryshohet drejt në faqe, që të mos humbet ajo që është shkruar.
+const EYE = '<svg viewBox="0 0 24 24" width="24" height="24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/><path class="off" d="M4 20L20 4"/></svg>';
+const pwInput = (ac, focus) => `<span class="pw"><input type="password" name="password" autocomplete="${ac}" minlength="8" autocapitalize="none" spellcheck="false" required ${focus ? 'autofocus' : ''}><button type="button" class="pw-eye" data-pw aria-label="${TR('Shfaq fjalëkalimin')}" aria-pressed="false">${EYE}</button></span>`;
+document.addEventListener('click', (e) => {
+  const b = e.target.closest && e.target.closest('[data-pw]'); if (!b) return;
+  e.preventDefault();
+  const i = b.parentElement.querySelector('input'), show = i.type === 'password';
+  i.type = show ? 'text' : 'password';
+  b.setAttribute('aria-pressed', String(show)); b.setAttribute('aria-label', TR(show ? 'Fshih fjalëkalimin' : 'Shfaq fjalëkalimin'));
+});
 function vAuth() {
   const login = S.authTab === 'login', reset = S.authTab === 'reset';
   return `<div class="auth stack">
@@ -214,7 +234,7 @@ function vAuth() {
       ${!login && !reset ? `<label class="f">Emri juaj<input type="text" name="name" autocomplete="name" required></label>
         <label class="f">Jam<select name="role"><option value="parent">Prind</option><option value="therapist">Terapist / logoped</option></select></label>` : ''}
       <label class="f">Email<input type="email" name="email" autocomplete="email" required autofocus></label>
-      ${reset ? '' : `<label class="f">Fjalëkalimi<input type="password" name="password" autocomplete="${login ? 'current-password' : 'new-password'}" minlength="8" required></label>`}
+      ${reset ? '' : `<label class="f">Fjalëkalimi${pwInput(login ? 'current-password' : 'new-password')}</label>`}
       ${S.authErr ? `<p class="err">${esc(S.authErr)}</p>` : ''}
       ${S.authMsg ? `<p class="muted" style="font-weight:800">${esc(S.authMsg)}</p>` : ''}
       <button class="btn btn-p" ${S.busy ? 'disabled' : ''}>${reset ? 'Dërgo lidhjen' : login ? 'Hyr' : 'Hap llogarinë'}</button>
@@ -468,7 +488,7 @@ function demoTestItems(band, quiet) {
 function vNewPass() {
   return `<div class="auth stack"><div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div>
     <form class="card stack" data-f="newpass"><h2>Fjalëkalimi i ri</h2>
-    <label class="f">Fjalëkalimi i ri<input type="password" name="password" minlength="8" autocomplete="new-password" required autofocus></label>
+    <label class="f">Fjalëkalimi i ri${pwInput('new-password', true)}</label>
     ${S.authErr ? `<p class="err">${esc(S.authErr)}</p>` : ''}
     <button class="btn btn-p">Ruaje</button></form></div>`;
 }
@@ -1163,7 +1183,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v32';
+const APP_VER = 'hph-v33';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1856,7 +1876,7 @@ document.addEventListener('submit', async (e) => {
     if (k === 'newpass') {
       const password = String(fd.get('password') || ''); if (password.length < 8) return fail('Të paktën 8 shenja.');
       const { data, error } = await sb.auth.updateUser({ password }); if (error) throw error;
-      toast('Fjalëkalimi u ndryshua.'); const { data: s } = await sb.auth.getSession(); await afterLogin(s.session || { user: data.user }); return;
+      S.recover = false; toast('Fjalëkalimi u ndryshua.'); const { data: s } = await sb.auth.getSession(); await afterLogin(s.session || { user: data.user }); return;
     }
     if (k === 'childNew' || k === 'childEdit') {
       const name = String(fd.get('name') || '').trim(); if (!name) return fail('Shkruani emrin e fëmijës.');

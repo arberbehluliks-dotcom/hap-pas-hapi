@@ -87,11 +87,16 @@ try { if (!localStorage.getItem('hph-lang')) localStorage.setItem('hph-lang', 's
         }) },
         auth: {
           onAuthStateChange(fn) { listeners.push(fn); },
-          async getSession() { return { data: { session } }; },
+          async getSession() {
+            // si klienti i vërtetë: lexon lidhjen nga email-i, e pastron adresën dhe njofton pak më vonë
+            const h = new URLSearchParams(location.hash.slice(1));
+            if (h.get('access_token')) { history.replaceState(null, '', location.pathname); if (h.get('access_token') === 'mire') { session = { user: { id: uid, email: 'prind@prove.test' } }; db.profiles.push({ id: uid, full_name: 'Prind Provë', role: 'parent', email: 'prind@prove.test' }); if (h.get('type') === 'recovery') setTimeout(() => listeners.forEach((f) => f('PASSWORD_RECOVERY', session)), 0); } }
+            return { data: { session } };
+          },
           async signInWithPassword({ email, password }) { if (password !== 'fjalekalim1') return { data: {}, error: { message: 'Invalid login credentials' } }; session = { user: { id: uid, email } }; db.profiles.push({ id: uid, full_name: 'Prind Provë', role: 'parent', email }); return { data: { session }, error: null }; },
           async signUp() { return { data: { session: null }, error: null }; },
           async resetPasswordForEmail() { return { error: null }; },
-          async updateUser() { return { data: {}, error: null }; },
+          async updateUser(p) { window.__newpass = p.password; return { data: {}, error: null }; },
           async signOut() { session = null; listeners.forEach((f) => f('SIGNED_OUT', null)); }
         }
       };

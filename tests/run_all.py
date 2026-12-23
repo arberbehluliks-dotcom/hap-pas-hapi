@@ -5,6 +5,7 @@ here = os.path.dirname(os.path.abspath(__file__))
 PROVAT = [
   ('Fotot: skedarët dhe licencat e lira', 'run_foto.py', [r'pa gabime\s*$']),
   ('Të gjitha lojërat dhe mënyrat', 'run10.py', [r'pa gabime\s*$']),
+  ('Hyrja dhe fjalëkalimi i ri', 'run_hyrja.py', [r'^syri password text password provë-123', r'^i ri newpass fjalekalimIri9 newchild', r'^skaduar auth True True', r'^konfirmim newchild', r'^en Show password', r'pa gabime\s*$']),
   ('Paneli i administratorit', 'run12.py', [r'pa gabime\s*$']),
   ('Abonimi: prova dhe skadimi', 'run_pay.py', [r'^provë kid', r'^skaduar abonimi', r'pa gabime\s*$']),
   ('Tabela e komunikimit dhe këshillat', 'run_aac.py', [r'^sq coach True', r'^sq strip Dua Top', r'pa gabime\s*$']),
