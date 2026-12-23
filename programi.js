@@ -54,7 +54,7 @@
   // Konceptet: çifte me dy figura. v = si vizatohet secila anë; q = pyetja verbale; a/b = përgjigjet
   const CONC = [
     { k: 'madh', l: 1, R: ['Preke kutinë e madhe!', 'Preke kutinë e vogël!'], q: 'Si është kutia?', a: { e: '📦', s: 1.5, n: 'E madhe' }, b: { e: '📦', s: 0.7, n: 'E vogël' }, g: 'Trego diçka të madhe në dhomë.' },
-    { k: 'mbushur', l: 1, R: ['Preke gotën e mbushur!', 'Preke gotën e zbrazët!'], q: 'Si është gota?', a: { i: 'cupFull', n: 'E mbushur' }, b: { i: 'cup', n: 'E zbrazët' }, g: 'Trego një gotë apo shishe të zbrazët në shtëpi.' },
+    { k: 'mbushur', l: 1, R: ['Preke gotën e mbushur!', 'Preke gotën e zbrazët!'], q: 'Si është gota?', a: { i: 'cupFull', n: 'E mbushur' }, b: { i: 'cupEmpty', n: 'E zbrazët' }, g: 'Trego një gotë apo shishe të zbrazët në shtëpi.' },
     { k: 'shume', l: 1, R: ['Preke ku ka shumë mollë!', 'Preke ku ka pak mollë!'], q: 'A ka pak apo shumë mollë?', a: { e: '🍎', c: 7, n: 'Shumë' }, b: { e: '🍎', c: 2, n: 'Pak' }, g: 'Më jep shumë lodra… tani më jep pak.' },
     { k: 'hapur', l: 1, R: ['Preke librin e hapur!', 'Preke librin e mbyllur!'], q: 'Si është libri?', a: { e: '📖', n: 'I hapur' }, b: { e: '📕', n: 'I mbyllur' }, g: 'Trego: a është dera e hapur apo e mbyllur?' },
     { k: 'gjate', l: 2, R: ['Preke lapsin e gjatë!', 'Preke lapsin e shkurtër!'], q: 'Si është lapsi?', a: { e: '✏️', w: 1.8, n: 'I gjatë' }, b: { e: '✏️', w: 0.7, n: 'I shkurtër' }, g: 'Trego diçka të gjatë në dhomë.' },

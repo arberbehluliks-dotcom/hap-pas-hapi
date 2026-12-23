@@ -1059,7 +1059,7 @@ Object.assign(GEN, {
   }),
   // Motorika fine në ekran: tërhiq figurën në kutinë e duhur (ngjyrat dhe grupet)
   'vendose-ne-kuti': (lvl, n = 6) => {
-    const COL = [['E kuqe', '#D93A32', ['🍎', '🍓', '🍅', '🍒']], ['E verdhë', '#F2C21B', ['🍌', '🍋', '🧀', '🐥']], ['E gjelbër', '#2E9E48', ['🥦', '🥒', '🍐', '🐸']], ['E kaltër', '#2F6FD0', ['🐳', '🧢', '🫐', '🌊']]];
+    const COL = [['E kuqe', '#D93A32', ['🍎', '🍓', '🍅', '🍒']], ['E verdhë', '#F2C21B', ['🍌', '🍋', '🧀', '🐥']], ['E gjelbër', '#2E9E48', ['🥦', '🥒', '🍃', '🐸']], ['E kaltër', '#2F6FD0', ['📘', '🚲', '🫐', '🌊']]];
     const GRP = [['Ushqime', 'eat', D.OBJ.filter((o) => o.cat === 'ushqim')], ['Veshje', 'shirt', D.OBJ.filter((o) => o.cat === 'veshje')], ['Lodra', 'ball', D.OBJ.filter((o) => o.cat === 'lodra')]];
     return Array.from({ length: n }, (_, k) => {
       if (k % 2 === 0 || lvl === 1) { const bins = pickN(COL, 3); const b = pickN(bins, 1)[0]; const e = pickN(b[2], 1)[0];
@@ -1183,7 +1183,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v33';
+const APP_VER = 'hph-v34';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1317,10 +1317,10 @@ const EMO_OF = { apple: '🍎', banana: '🍌', orange: '🍊', bread: '🍞', i
 const emoPic = (i) => EMO_OF[i] ? `<span class="emo emopic">${EMO_OF[i]}</span>` : icon(i);
 const PLAIN = { on: false }; // te të kundërtat: pa foto, nëse mungon ndonjëra anë
 const pic = (i) => ph(i) || emoPic(i);
-const hasPh = (o) => o.vis ? !!(o.vis.e && PH[o.vis.e] && !o.vis.o && !o.vis.dirty && !o.vis.w && !o.vis.pos2) : !!PH[o.i];
+const hasPh = (o) => o.vis ? o.vis.i ? !!PH[o.vis.i] : !!(o.vis.e && PH[o.vis.e] && !o.vis.o && !o.vis.dirty && !o.vis.w && !o.vis.pos2) : !!PH[o.i];
 const PAIR_GAMES = ['p-konceptet', 'l-konceptet2', 'madh-vogel'];
-// «një apo shumë»: fotot që vetë tregojnë disa copa (tufë banane, palë çorape) do ta ngatërronin fëmijën
-const MANY_PH = ['banana', 'blocks', 'boots', 'sock', 'shoe', 'beads', 'glasses'];
+// «një apo shumë»: fotot që vetë tregojnë disa copa (palë çorape, disa kube) do ta ngatërronin fëmijën
+const MANY_PH = ['blocks', 'boots', 'sock', 'shoe', 'beads', 'glasses'];
 const plainItem = (it) => (it.game === 'nje-shume' && it.opts.some((o) => MANY_PH.includes(o.ci))) || PAIR_GAMES.includes(it.game) && it.opts && !it.opts.every((o) => o.key === 'x' || hasPh(o));
 function vis(v) {
   if (!v) return '';
