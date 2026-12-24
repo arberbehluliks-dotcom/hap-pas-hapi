@@ -10,13 +10,13 @@ window.HPH_CONFIG = {
     paddleEnv: 'production',  // 'sandbox' për prova
     trialDays: 14,
     prices: { month: '', year: '' },  // ID-të e çmimeve në Paddle (pri_…); çmimet sipas vendit vendosen te Paddle
-    // çmimet që shfaqen para se të lidhet Paddle (dhe si rezervë). Pronari caktoi 20 € në muaj (24.12.2026).
+    // çmimet që shfaqen para se të lidhet Paddle (dhe si rezervë). Pronari caktoi 20 / 30 / 40 € në muaj (24.12.2026).
     // month bosh = për ato shtete del «Çmimi do të shpallet së shpejti»; B vlen për të gjitha shtetet që nuk përmenden.
     // year bosh = plani vjetor nuk shfaqet derisa pronari ta caktojë çmimin
     tiers: {
       A: { countries: ['Kosovë', 'Shqipëri', 'Maqedoni e Veriut', 'Mal i Zi', 'Serbi', 'Luginë e Preshevës', 'Bosnjë e Hercegovinë'], month: '20 €', year: '' },
       B: { countries: [], month: '30 €', year: '' },
-      C: { countries: ['Zvicër', 'Norvegji', 'Lihtenshtajn', 'Luksemburg', 'SHBA', 'Kanada', 'Australi', 'Emiratet e Bashkuara Arabe', 'Katar'], month: '', year: '' }
+      C: { countries: ['Zvicër', 'Norvegji', 'Lihtenshtajn', 'Luksemburg', 'SHBA', 'Kanada', 'Australi', 'Emiratet e Bashkuara Arabe', 'Katar'], month: '40 €', year: '' }
     }
   }
 };
