@@ -3,7 +3,7 @@
 import subprocess, sys, os, re
 here = os.path.dirname(os.path.abspath(__file__))
 PROVAT = [
-  ('Fotot: skedarët dhe licencat e lira', 'run_foto.py', [r'pa gabime\s*$']),
+  ('Fotot: skedarët dhe licencat e lira', 'run_foto.py', [r'^klipe \d+ në rregull', r'pa gabime\s*$']),
   ('Të gjitha lojërat dhe mënyrat', 'run10.py', [r'pa gabime\s*$']),
   ('Hyrja dhe fjalëkalimi i ri', 'run_hyrja.py', [r'^syri password text password provë-123', r'^i ri newpass fjalekalimIri9 newchild', r'^skaduar auth True True', r'^konfirmim newchild', r'^regjistrim True False 1', r'^en Show password', r'pa gabime\s*$']),
   ('Paneli i administratorit', 'run12.py', [r'^terapistë: 1 Logopede', r'^kartela: True True', r'^si prind: parent Provë 1', r'^lojëra: True True', r'^kthimi: admin 0', r'pa gabime\s*$']),

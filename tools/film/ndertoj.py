@@ -1,6 +1,8 @@
 # Klipet e lëvizjeve: një foto me 4 pamje (2×2) → klip që përsëritet (film/<emri>.webp) dhe pamja e parë pa lëvizje (film/<emri>-0.webp).
 # Përdorimi: python3 tools/film/ndertoj.py /rruga/te/foto-ai      (lexon ai/film-*.webp, shkruan film/ dhe film/film.js)
 import glob, json, os, sys
+import cv2
+import numpy as np
 from PIL import Image, ImageChops
 here = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__)))); src = os.path.join(sys.argv[1], 'ai'); dst = os.path.join(here, 'film'); os.makedirs(dst, exist_ok=True)
 # emri i klipit → fjalitë e lojërave ku shfaqet (shkronja të vogla, pa pikësim)
@@ -14,10 +16,27 @@ KU = {
  'kub-mbi-kub': ['vendose kubin mbi kub', 'vendos kubin mbi kub'], 'kapela-ne-koke': ['vendose kapelën në kokë'], 'laji-dhembet': ['laji dhëmbët'], 'fol-telefon': ['fol në telefon'], 'gjuaje-topin': ['gjuaje topin'],
  'krehi-floket': ['krehi flokët'], 'pastroje-hunden': ['pastroje hundën'], 'ushqimi-ne-pjate': ['vendose ushqimin në pjatë'], 'hape-librin': ['hape librin'],
 }
-RRETH = {'rrotullohu', 'perzieje', 'rrotulloji-duart', 'duartrokit', 'ferkoji-duart'}  # 1-2-3-4 dhe prapë nga fillimi; të tjerat shkojnë e kthehen
-def kuadrot(p):
+RRETH = {'rrotullohu', 'perzieje', 'rrotulloji-duart', 'duartrokit', 'ferkoji-duart', 'papa'}  # 1-2-3-4 dhe prapë nga fillimi; të tjerat shkojnë e kthehen
+# radha e veçantë e pamjeve: (pamja, milisekonda)
+RADHA = {'kerce': [(0, 700), (1, 380), (2, 420), (1, 260), (3, 500)], 'trokit': [(0, 600), (1, 250), (2, 300), (1, 250), (2, 300), (1, 250), (2, 300), (3, 500)],
+         'cohu': [(0, 900), (1, 420), (2, 420), (3, 1300)], 'ulu': [(0, 900), (1, 420), (2, 420), (3, 1300)]}
+KTHYER = {'ulu': 'cohu'}  # klipi që del nga pamjet e një tjetri, mbrapsht
+# lëvizjet e duarve: mbahet vetëm pjesa e sipërme e trupit, që duart dhe fytyra të shihen mirë (pjesa e lartësisë)
+LART = {'duartrokit': .5, 'papa': .5, 'mbuloje-fytyren': .66, 'ngriti-duart': .66, 'prek-koken': .66, 'prek-hunden': .66, 'zgjati-duart': .66, 'trokit': .66, 'hapi-krahet': .7,
+        'ferkoji-duart': .55, 'cake': .55, 'levize-koken': .5, 'hap-gojen': .45, 'rrotulloji-duart': .55, 'ngri-doren': .66, 'duart-ne-bel': .66, 'perqafo': .6}
+PALEVIZ = {'kerce', 'rrotullohu', 'levizi-kembet'}  # këtu trupi lëviz vetë, prandaj pamjet nuk përputhen me njëra-tjetrën
+def perputh(cells):
+    # pamjet rreshtohen sipas këmbëve të pamjes së parë, që trupi të mos dridhet
+    a = [np.array(c.convert('L')) for c in cells]; h, w = a[0].shape; r = round(w * .05); y0 = round(h * .72); t = a[0][y0:h - r, r:w - r]; out = [cells[0]]
+    for c, x in zip(cells[1:], a[1:]):
+        m = cv2.matchTemplate(x[y0 - r:h], t, cv2.TM_SQDIFF); _, _, (dx, dy), _ = cv2.minMaxLoc(m)
+        n = Image.new('RGB', c.size, 'white'); n.paste(c, (r - dx, r - dy)); out.append(n)
+    return out
+def kuadrot(p, k):
     im = Image.open(p).convert('RGB').point(lambda v: min(255, round(v * 255 / 247))); w, h = im.size; m = round(min(w, h) * .008)  # pak nga skaji, ku mund të ketë vijë ndarëse
     cells = [im.crop((x * w // 2 + m, y * h // 2 + m, (x + 1) * w // 2 - m, (y + 1) * h // 2 - m)) for y in (0, 1) for x in (0, 1)]
+    if k not in PALEVIZ: cells = perputh(cells)
+    if k in LART: cells = [c.crop((0, 0, c.width, round(c.height * LART[k]))) for c in cells]
     # e njëjta prerje për të katra, që personi të mos «kërcejë» nga një pamje te tjetra
     bb = None
     for c in cells:
@@ -27,12 +46,15 @@ def kuadrot(p):
     for c in cells: c.thumbnail((440, 440), Image.LANCZOS)
     return cells
 F = {}
-for p in sorted(glob.glob(os.path.join(src, 'film-*.webp'))):
-    k = os.path.basename(p)[5:-5]
+P = {os.path.basename(p)[5:-5]: p for p in sorted(glob.glob(os.path.join(src, 'film-*.webp')))}
+for k, prej in KTHYER.items():
+    if k not in P and prej in P: P[k] = P[prej]
+for k, p in P.items():
     if k not in KU: print('emër i panjohur:', k); continue
-    c = kuadrot(p); seq = c if k in RRETH else [c[0], c[1], c[2], c[3], c[2], c[1]]
-    kohet = [380] * len(seq); kohet[0] = 650
-    if k not in RRETH: kohet[3] = 700
+    c = kuadrot(p, k)
+    if k in KTHYER and p == P.get(KTHYER[k]): c = c[::-1]
+    rr = RADHA.get(k) or ([(0, 480), (1, 380), (2, 380), (3, 380)] if k in RRETH else [(0, 650), (1, 380), (2, 380), (3, 850), (2, 380), (1, 380)])
+    seq = [c[i] for i, _ in rr]; kohet = [t for _, t in rr]
     seq[0].save(os.path.join(dst, k + '.webp'), 'WEBP', save_all=True, append_images=seq[1:], duration=kohet, loop=0, quality=78, method=6)
     c[0].save(os.path.join(dst, k + '-0.webp'), 'WEBP', quality=80, method=6)
     for t in KU[k]: F[t] = k

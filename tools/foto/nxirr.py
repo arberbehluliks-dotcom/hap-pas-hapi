@@ -14,5 +14,6 @@ for f in sys.argv[2:]:
     if p.lower().endswith(('.png', '.jpg', '.jpeg', '.webp')): ruaj(os.path.splitext(os.path.basename(p))[0], open(p, 'rb').read()); continue
     s = open(p, encoding='utf-8', errors='replace').read(); seen = set()
     for m in re.finditer(r'<a[^>]*?download="([\w-]+)\.\w+"[^>]*?href="data:image/[\w+]+;base64,([A-Za-z0-9+/=]+)"', s): seen.add(m[1]); ruaj(m[1], base64.b64decode(m[2]))
+    if seen: continue  # lidhjet e shkarkimit kanë emrat e saktë; <img> është vetëm pamja paraprake
     for m in re.finditer(r'<img[^>]*?src="data:image/[\w+]+;base64,([A-Za-z0-9+/=]+)"[^>]*?alt="([\w-]+)"', s):
-        if m[2] not in seen: ruaj(m[2], base64.b64decode(m[1]))
+        ruaj(m[2], base64.b64decode(m[1]))

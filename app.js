@@ -1242,7 +1242,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v40';
+const APP_VER = 'hph-v41';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1378,6 +1378,7 @@ const emoPic = (i) => EMO_OF[i] ? `<span class="emo emopic">${EMO_OF[i]}</span>`
 const FILM = window.HPH_FILM || {};
 const filmKey = (t) => String(t || '').toLowerCase().replace(/^bëj si unë:\s*/, '').replace(/[!.]+$/, '').trim();
 const filmOf = (it) => it && it.type === 'parent' && it.mode !== 'in' && it.game !== 'bej-te-kunderten' ? FILM[filmKey(it.target)] || FILM[filmKey(it.prompt)] || '' : '';
+const filmHint = (h) => String(h || '').replace('Bëjeni ju lëvizjen një herë.', 'Shikojeni klipin bashkë.');
 const filmHtml = (k) => `<div class="bigpic progpic film"><img class="ph" draggable="false" src="film/${k}${document.body.classList.contains('no-anim') || matchMedia('(prefers-reduced-motion:reduce)').matches ? '-0' : ''}.webp" alt=""></div>`;
 const PLAIN = { on: false }; // te të kundërtat: pa foto, nëse mungon ndonjëra anë
 const pic = (i) => ph(i) || emoPic(i);
@@ -1484,7 +1485,7 @@ function vGame() {
       <circle class="startdot" r="16" fill="#2E7D4F"/></svg></div>`;
   } else {
     const steps = hasVid(it) && !g.vrec ? `<div class="vidbox"><video id="pvid" playsinline preload="auto"></video><button class="vidplay" aria-label="Shiko përsëri" data-a="vidPlay">${icon('play', 'fill')}</button></div>` : g.vrec ? '' : filmOf(it) ? filmHtml(filmOf(it)) : it.vis ? `<div class="bigpic progpic">${vis(it.vis)}</div>` : it.vis === null ? '' : it.steps ? `<div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${it.steps.map((st) => `<div class="opt" style="height:110px"><span style="font-size:60px;color:var(--teal)">${pic(st[1])}</span></div>`).join('')}</div>` : `<div class="bigpic" style="width:min(220px,60vw)">${pic(it.i)}</div>`;
-    body = `<span class="parentbar">PRINDI SHËNON</span>${steps}${vidPanel(g, it)}${g.vrec ? '' : earPanel(g, it)}<p class="muted" style="font-weight:800">${esc(it.hint)}</p>
+    body = `<span class="parentbar">PRINDI SHËNON</span>${steps}${vidPanel(g, it)}${g.vrec ? '' : earPanel(g, it)}<p class="muted" style="font-weight:800">${esc(!hasVid(it) && filmOf(it) ? filmHint(it.hint) : it.hint)}</p>
       <div class="stack"><button class="btn btn-p" data-a="score" data-v="0">Po, vetë</button><button class="btn btn-s" data-a="score" data-v="2">Me ndihmë</button><button class="btn btn-g" data-a="score" data-v="3">Ende jo</button></div>`;
   }
   return `${head}<div class="stack" style="flex:1">${prompt}${body}<div class="feedback">${fb}</div></div>`;

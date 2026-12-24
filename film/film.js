@@ -1,2 +1,2 @@
 // Ndërtohet nga tools/film/ndertoj.py: fjalia e lojës → klipi i lëvizjes
-window.HPH_FILM = {};
+window.HPH_FILM = {"çohu": "cohu", "duartrokit": "duartrokit", "hapi krahët": "hapi-krahet", "kërce": "kerce", "mbuloje fytyrën": "mbuloje-fytyren", "ngriti duart": "ngriti-duart", "bëj «pa-pa» me dorë": "papa", "përshëndet me dorë": "papa", "prek hundën": "prek-hunden", "prek kokën": "prek-koken", "rrotullohu": "rrotullohu", "trokit": "trokit", "zgjati duart": "zgjati-duart", "ulu": "ulu"};

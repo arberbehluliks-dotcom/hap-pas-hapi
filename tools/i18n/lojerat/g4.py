@@ -11,6 +11,7 @@ IM = [('Bëj «pa-pa» me dorë','Wave bye-bye','Wink tschüss'), ('Bëj çake (
  ('Preke tavolinën','Touch the table','Fass den Tisch an'), ('Përqafo','Hug','Umarme'), ('Rrotullohu','Turn around','Dreh dich um'), ('Rrotulloji duart','Roll your hands','Dreh die Hände'),
  ('Trokit','Knock','Klopf'), ('Ulu','Sit down','Setz dich hin'), ('Zgjati duart','Stretch out your hands','Streck die Hände aus'), ('Çohu','Stand up','Steh auf')]
 for sq, en, de in IM: act(sq, en, de)
+put('Shikojeni klipin bashkë. A e imitoi brenda 5 sekondave?', 'Watch the clip together. Did your child imitate it within 5 seconds?', 'Schauen Sie den Clip gemeinsam an. Hat Ihr Kind die Bewegung innerhalb von 5 Sekunden nachgemacht?')
 put('Bëjeni ju lëvizjen një herë. A e imitoi brenda 5 sekondave?', 'Do the movement once. Did your child imitate it within 5 seconds?', 'Machen Sie die Bewegung einmal vor. Hat Ihr Kind sie innerhalb von 5 Sekunden nachgemacht?')
 put('Thuajeni vetëm me fjalë, pa e bërë ju. A e bëri?', 'Say it only in words, without doing it. Did your child do it?', 'Sagen Sie es nur mit Worten, ohne es vorzumachen. Hat Ihr Kind es gemacht?')
 IO = [('Fol në telefon','Talk on the phone','Telefonier','Telefon lodër','Toy phone','Spielzeugtelefon'), ('Fute gotën në gotë','Put the cup in the cup','Steck den Becher in den Becher','Dy gota','Two cups','Zwei Becher'),
