@@ -451,3 +451,6 @@ input[data-usearch]{width:100%;min-height:46px;border:2px solid var(--line);bord
 .phbadge{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%}
 .phbadge .emo{position:absolute;right:2px;bottom:2px;font-size:34px;line-height:1;background:#fff;border-radius:50%;padding:4px;box-shadow:0 1px 5px rgba(30,43,58,.18)}
 .bigpic.film{width:min(300px,78vw);border-radius:26px}.bigpic.film>img.ph{width:92%;height:92%;max-width:92%;max-height:92%;object-fit:contain}
+.shtetet{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.shtetet button{min-height:52px;border:2px solid var(--line);background:#fff;border-radius:14px;font:inherit;font-weight:800;padding:8px 10px;text-align:left;color:inherit}
+.shtetet button.on{border-color:var(--teal);background:var(--teal-l)}

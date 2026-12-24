@@ -1180,9 +1180,14 @@ async function loadAccess() {
 }
 const daysLeft = (t) => Math.max(0, Math.ceil((new Date(t) - Date.now()) / 86400000));
 const canPlay = () => S.demo || (S.childOk !== false && (!S.acc || S.acc.access !== false || role() === 'therapist'));
-function paywall() { if (canPlay()) return false; S.view = 'abonimi'; S.game = null; render(); window.scrollTo(0, 0); showLocalPrices(); return true; }
+function paywall() { if (canPlay()) return false; S.view = 'abonimi'; S.abShtet = null; S.game = null; render(); window.scrollTo(0, 0); return true; }
+// shtetet: emri, flamuri, kodi; të parat dalin si butona, të tjerat te lista
+const SHTETET = [['Kosovë', '🇽🇰', 'XK'], ['Shqipëri', '🇦🇱', 'AL'], ['Maqedoni e Veriut', '🇲🇰', 'MK'], ['Gjermani', '🇩🇪', 'DE'], ['Zvicër', '🇨🇭', 'CH'], ['Austri', '🇦🇹', 'AT'],
+  ['Mal i Zi', '🇲🇪', 'ME'], ['Serbi', '🇷🇸', 'RS'], ['Bosnjë e Hercegovinë', '🇧🇦', 'BA'], ['Kroaci', '🇭🇷', 'HR'], ['Slloveni', '🇸🇮', 'SI'], ['Greqi', '🇬🇷', 'GR'], ['Itali', '🇮🇹', 'IT'], ['Francë', '🇫🇷', 'FR'], ['Belgjikë', '🇧🇪', 'BE'],
+  ['Holandë', '🇳🇱', 'NL'], ['Luksemburg', '🇱🇺', 'LU'], ['Lihtenshtajn', '🇱🇮', 'LI'], ['Suedi', '🇸🇪', 'SE'], ['Norvegji', '🇳🇴', 'NO'], ['Danimarkë', '🇩🇰', 'DK'], ['Finlandë', '🇫🇮', 'FI'], ['Mbretëri e Bashkuar', '🇬🇧', 'GB'], ['Irlandë', '🇮🇪', 'IE'],
+  ['Spanjë', '🇪🇸', 'ES'], ['Turqi', '🇹🇷', 'TR'], ['SHBA', '🇺🇸', 'US'], ['Kanada', '🇨🇦', 'CA'], ['Australi', '🇦🇺', 'AU'], ['Emiratet e Bashkuara Arabe', '🇦🇪', 'AE'], ['Katar', '🇶🇦', 'QA'], ['Shtet tjetër', '🌍', '']];
 function priceTier() {
-  const c = (S.profile && S.profile.country) || tzCountry() || '';
+  const c = S.abShtet || '';  // çmimi del vetëm pasi prindi ta zgjedhë vetë shtetin
   const T = BILL.tiers || {}; for (const k of Object.keys(T)) if ((T[k].countries || []).includes(c)) return T[k];
   return T.B || { month: '', year: '' };
 }
@@ -1207,11 +1212,14 @@ function vAbonimi() {
     <div class="card stack"><h2>${S.acc && S.acc.access ? 'Vazhdoni pa ndërprerje' : 'Prova falas ka mbaruar'}</h2>
       <p class="muted">${S.acc && S.acc.access ? 'Abonohuni kur të jeni gati. Abonimi fillon ditën që paguani dhe anulohet kur të doni.' : 'Të dhënat, raportet dhe ecuria e fëmijës janë ruajtur dhe mund t’i shihni e t’i shkarkoni. Për lojëra të reja, abonohuni.'}</p>
       <ul class="feat">${feat.map((f) => `<li>${f}</li>`).join('')}</ul></div>
-    <div class="plans"${t.year ? '' : ' style="grid-template-columns:1fr"'}>
+    <div class="card stack"><h2>Në cilin shtet jetoni?</h2><p class="muted small">Prekni shtetin dhe shihni çmimin.</p>
+      <div class="shtetet">${SHTETET.slice(0, 6).map(([n, f]) => `<button class="${S.abShtet === n ? 'on' : ''}" aria-pressed="${S.abShtet === n}" data-a="abShtet" data-v="${n}"><span aria-hidden="true">${f}</span> ${n}</button>`).join('')}</div>
+      <label class="f">Shtet tjetër<select data-ch="abShtet"><option value="">Zgjidhni nga lista</option>${SHTETET.slice(6).map(([n, f]) => `<option value="${n}" ${S.abShtet === n ? 'selected' : ''}>${n}</option>`).join('')}</select></label></div>
+    ${!S.abShtet ? '' : t.month ? `<div class="plans" style="grid-template-columns:${t.year ? '1fr 1fr' : '1fr'}">
       ${t.year ? `<button class="plan" data-a="abBuy" data-v="year"><span class="badge b-ok">Më e leverdishme</span><b>Vjetor</b><span class="pp" data-price="year">${esc(t.year)}</span><span class="muted small">në vit</span></button>` : ''}
       <button class="plan" data-a="abBuy" data-v="month"><b>Mujor</b><span class="pp" data-price="month">${esc(t.month)}</span><span class="muted small">në muaj</span></button>
-    </div>
-    <p class="muted small">${new Set(Object.values(BILL.tiers || {}).map((x) => x.month)).size > 1 ? 'Çmimi përshtatet sipas shtetit ku jetoni dhe përfshin TVSH-në. Anulohet kur të doni, nga ky ekran.' : 'Çmimi përfshin TVSH-në. Anulohet kur të doni, nga ky ekran.'} ${ready ? '' : '<b>Pagesat hapen së shpejti.</b>'}</p>`}
+    </div>` : '<div class="card abmsg"><p><b>Çmimi për këtë shtet do të shpallet së shpejti.</b></p></div>'}
+    <p class="muted small">Çmimi përfshin TVSH-në. Anulohet kur të doni, nga ky ekran. ${ready ? '' : '<b>Pagesat hapen së shpejti.</b>'}</p>`}
     <p class="muted small"><a href="${polHref()}" target="_blank" rel="noopener">Politika e privatësisë</a> · <a href="${termsHref()}" target="_blank" rel="noopener">Kushtet e përdorimit</a></p></div>`;
 }
 const termsHref = () => (window.HPH_I18N.lang === 'sq' ? 'kushtet.html' : `kushtet-${window.HPH_I18N.lang}.html`);
@@ -1226,8 +1234,9 @@ function loadPaddle() {
   return paddleReady;
 }
 async function showLocalPrices() {
+  const sh = SHTETET.find((x) => x[0] === S.abShtet); if (!sh || !sh[2]) return;
   const P2 = await loadPaddle(); if (!P2 || !BILL.prices.month) return;
-  try { const r = await P2.PricePreview({ items: [{ priceId: BILL.prices.month, quantity: 1 }].concat(BILL.prices.year ? [{ priceId: BILL.prices.year, quantity: 1 }] : []) });
+  try { const r = await P2.PricePreview({ address: { countryCode: sh[2] }, items: [{ priceId: BILL.prices.month, quantity: 1 }].concat(BILL.prices.year ? [{ priceId: BILL.prices.year, quantity: 1 }] : []) });
     const li = r.data.details.lineItems; const m = li.find((x) => x.price.id === BILL.prices.month), y = li.find((x) => x.price.id === BILL.prices.year);
     const set = (k, v) => { const el = document.querySelector(`[data-price=${k}]`); if (el && v) el.textContent = v.formattedTotals.total; };
     set('month', m); set('year', y); } catch (e) {}
@@ -1242,7 +1251,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v43';
+const APP_VER = 'hph-v44';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1632,7 +1641,8 @@ const A = {
     window.HPH_I18N.setLang(v); try { localStorage.setItem('hph-lang-set', '1'); } catch (e) {} render();
     if (S.user && S.profile && S.profile.ui_lang !== v) { S.profile.ui_lang = v; sb.from('profiles').update({ ui_lang: v }).eq('id', S.user.id).then(() => {}); }
   },
-  abonimi() { S.view = 'abonimi'; render(); window.scrollTo(0, 0); showLocalPrices(); },
+  abonimi() { S.view = 'abonimi'; S.abShtet = null; render(); window.scrollTo(0, 0); },
+  abShtet(v) { S.abShtet = v || null; render(); const e = document.querySelector('.plans, .abmsg'); if (e && e.scrollIntoView) e.scrollIntoView({ block: 'center' }); showLocalPrices(); },
   abBack() { S.view = 'parent'; render(); },
   async abBuy(v) {
     const P2 = await loadPaddle(); const priceId = BILL.prices && BILL.prices[v];
@@ -1903,6 +1913,7 @@ document.addEventListener('change', async (e) => {
   const t = e.target;
   if (t.matches('.pill input')) t.closest('.pill').classList.toggle('on', t.checked);
   if (t.dataset.ed === 'icon') { readEdit(); render(); return; }
+  if (t.dataset.ch === 'abShtet') { A.abShtet(t.value); return; }
   if (t.dataset.ch === 'adminRole') { sb.rpc('admin_set_role', { p_user: t.dataset.id, p_role: t.value }).then(({ error }) => { toast(error ? errText(error) : 'Roli u ndryshua.'); loadAdmin(); }); return; }
   if (t.dataset.ch === 'child') {
     if (t.value === '__new') { S.view = 'newchild'; S.authErr = ''; render(); return; }
