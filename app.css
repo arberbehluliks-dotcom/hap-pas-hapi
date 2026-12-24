@@ -450,4 +450,4 @@ input[data-usearch]{width:100%;min-height:46px;border:2px solid var(--line);bord
 .bigpic{overflow:hidden}.bigpic>img.ph{object-fit:contain;max-width:82%;max-height:82%}
 .phbadge{position:relative;display:flex;align-items:center;justify-content:center;width:100%;height:100%}
 .phbadge .emo{position:absolute;right:2px;bottom:2px;font-size:34px;line-height:1;background:#fff;border-radius:50%;padding:4px;box-shadow:0 1px 5px rgba(30,43,58,.18)}
-.bigpic.film{width:min(300px,78vw);border-radius:26px}.bigpic.film>img.ph{max-width:94%;max-height:94%}
+.bigpic.film{width:min(300px,78vw);border-radius:26px}.bigpic.film>img.ph{width:92%;height:92%;max-width:92%;max-height:92%;object-fit:contain}
