@@ -1207,11 +1207,11 @@ function vAbonimi() {
     <div class="card stack"><h2>${S.acc && S.acc.access ? 'Vazhdoni pa ndërprerje' : 'Prova falas ka mbaruar'}</h2>
       <p class="muted">${S.acc && S.acc.access ? 'Abonohuni kur të jeni gati. Abonimi fillon ditën që paguani dhe anulohet kur të doni.' : 'Të dhënat, raportet dhe ecuria e fëmijës janë ruajtur dhe mund t’i shihni e t’i shkarkoni. Për lojëra të reja, abonohuni.'}</p>
       <ul class="feat">${feat.map((f) => `<li>${f}</li>`).join('')}</ul></div>
-    <div class="plans">
-      <button class="plan" data-a="abBuy" data-v="year"><span class="badge b-ok">Më e leverdishme</span><b>Vjetor</b><span class="pp" data-price="year">${esc(t.year)}</span><span class="muted small">në vit</span></button>
+    <div class="plans"${t.year ? '' : ' style="grid-template-columns:1fr"'}>
+      ${t.year ? `<button class="plan" data-a="abBuy" data-v="year"><span class="badge b-ok">Më e leverdishme</span><b>Vjetor</b><span class="pp" data-price="year">${esc(t.year)}</span><span class="muted small">në vit</span></button>` : ''}
       <button class="plan" data-a="abBuy" data-v="month"><b>Mujor</b><span class="pp" data-price="month">${esc(t.month)}</span><span class="muted small">në muaj</span></button>
     </div>
-    <p class="muted small">Çmimi përshtatet sipas shtetit ku jetoni dhe përfshin TVSH-në. Anulohet kur të doni, nga ky ekran. ${ready ? '' : '<b>Pagesat hapen së shpejti.</b>'}</p>`}
+    <p class="muted small">${new Set(Object.values(BILL.tiers || {}).map((x) => x.month)).size > 1 ? 'Çmimi përshtatet sipas shtetit ku jetoni dhe përfshin TVSH-në. Anulohet kur të doni, nga ky ekran.' : 'Çmimi përfshin TVSH-në. Anulohet kur të doni, nga ky ekran.'} ${ready ? '' : '<b>Pagesat hapen së shpejti.</b>'}</p>`}
     <p class="muted small"><a href="${polHref()}" target="_blank" rel="noopener">Politika e privatësisë</a> · <a href="${termsHref()}" target="_blank" rel="noopener">Kushtet e përdorimit</a></p></div>`;
 }
 const termsHref = () => (window.HPH_I18N.lang === 'sq' ? 'kushtet.html' : `kushtet-${window.HPH_I18N.lang}.html`);
@@ -1227,7 +1227,7 @@ function loadPaddle() {
 }
 async function showLocalPrices() {
   const P2 = await loadPaddle(); if (!P2 || !BILL.prices.month) return;
-  try { const r = await P2.PricePreview({ items: [{ priceId: BILL.prices.month, quantity: 1 }, { priceId: BILL.prices.year, quantity: 1 }] });
+  try { const r = await P2.PricePreview({ items: [{ priceId: BILL.prices.month, quantity: 1 }].concat(BILL.prices.year ? [{ priceId: BILL.prices.year, quantity: 1 }] : []) });
     const li = r.data.details.lineItems; const m = li.find((x) => x.price.id === BILL.prices.month), y = li.find((x) => x.price.id === BILL.prices.year);
     const set = (k, v) => { const el = document.querySelector(`[data-price=${k}]`); if (el && v) el.textContent = v.formattedTotals.total; };
     set('month', m); set('year', y); } catch (e) {}
@@ -1242,7 +1242,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v42';
+const APP_VER = 'hph-v43';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
