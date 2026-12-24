@@ -15,7 +15,7 @@ window.HPH_CONFIG = {
     // year bosh = plani vjetor nuk shfaqet derisa pronari ta caktojë çmimin
     tiers: {
       A: { countries: ['Kosovë', 'Shqipëri', 'Maqedoni e Veriut', 'Mal i Zi', 'Serbi', 'Luginë e Preshevës', 'Bosnjë e Hercegovinë'], month: '20 €', year: '' },
-      B: { countries: [], month: '', year: '' },
+      B: { countries: [], month: '30 €', year: '' },
       C: { countries: ['Zvicër', 'Norvegji', 'Lihtenshtajn', 'Luksemburg', 'SHBA', 'Kanada', 'Australi', 'Emiratet e Bashkuara Arabe', 'Katar'], month: '', year: '' }
     }
   }

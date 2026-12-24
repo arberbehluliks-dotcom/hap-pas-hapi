@@ -18,6 +18,7 @@ def go(b, acc, tz, name):
     if v=='abonimi':  # çmimi fshihet derisa të zgjidhet shteti
         f=page.locator('.pp').count(); q='€' in page.inner_text('#app'); page.click('[data-a=abShtet][data-v="Kosovë"]'); page.wait_for_timeout(200); c=page.inner_text('.pp'); page.screenshot(path=f'{OUT}/cmimi.png', full_page=True)
         page.select_option('[data-ch=abShtet]','Suedi'); page.wait_for_timeout(200); v+=f' fshehur {f==0 and not q} kosovë {c} tjetër {page.evaluate("__hph.S.abShtet")} {page.locator(".pp").count()}'
+        v+=' '+' | '.join(f'{x} {page.inner_text(".pp") if (page.evaluate("(x)=>{__hph.S.abShtet=x;__hph.render()}",x) or page.locator(".pp").count()) else "-"}' for x in ('Gjermani','Austri','Shqipëri','Zvicër'))
         page.screenshot(path=f'{OUT}/tjeter.png', full_page=True)
     ctx.close(); return v
 try:
