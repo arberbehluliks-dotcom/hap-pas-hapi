@@ -98,6 +98,8 @@ async function boot() {
   sb = window.supabase.createClient(C.url, C.key, { auth: { persistSession: true, autoRefreshToken: true, detectSessionInUrl: true } });
   watchErrors();
   const q = new URLSearchParams(location.search);
+  // nga faqet publike: gjuha e zgjedhur atje (?gj=en); prova pa llogari hapet me #prove
+  if (window.HPH_I18N.LANGS.some(([k]) => k === q.get('gj'))) { window.HPH_I18N.setLang(q.get('gj')); q.delete('gj'); const rest = q.toString(); history.replaceState(null, '', location.pathname + (rest ? '?' + rest : '') + location.hash); }
   if (q.get('ftesa')) { sessionStorage.setItem('hph-ftesa', q.get('ftesa')); history.replaceState(null, '', location.pathname + location.hash); }
   sb.auth.onAuthStateChange((ev, session) => {
     if (ev === 'PASSWORD_RECOVERY') { S.recover = true; S.view = 'newpass'; render(); }
@@ -106,6 +108,7 @@ async function boot() {
   const { data } = await sb.auth.getSession();
   if (data.session && S.recover) { S.user = data.session.user; S.view = 'newpass'; render(); return; }
   if (data.session) { await afterLogin(data.session); return; }
+  if (location.hash === '#prove') { history.replaceState(null, '', location.pathname + location.search); A.demo(); return; }
   if (linkErr || S.recover) { S.recover = false; S.authTab = 'login'; S.authMsg = 'Kjo lidhje ka skaduar ose është përdorur një herë. Kërkoni një lidhje të re te «Kam harruar fjalëkalimin».'; }
   S.view = 'auth'; render();
 }
@@ -232,6 +235,7 @@ function render() {
 }
 
 /* hyrja */
+const pageHref = (p) => (window.HPH_I18N.lang === 'sq' ? `${p}.html` : `${p}-${window.HPH_I18N.lang}.html`);
 const polHref = () => (window.HPH_I18N.lang === 'sq' ? 'politika.html' : `politika-${window.HPH_I18N.lang}.html`);
 function langChips() {
   return `<div class="langchips" role="group" aria-label="Gjuha" data-notr>${window.HPH_I18N.LANGS.map(([k, n]) => `<button class="${window.HPH_I18N.lang === k ? 'on' : ''}" data-a="lang" data-v="${k}" lang="${k}">${n}</button>`).join('')}</div>`;
@@ -267,7 +271,8 @@ function vAuth() {
     </form>
     ${reset ? '' : `<div class="card stack demo-cta"><h2>Provo pa llogari</h2><p class="muted small">Luani disa lojëra dhe një kontroll të shkurtër me fëmijën, për të parë si funksionon app-i. Asgjë nuk ruhet.</p>
       <button type="button" class="btn btn-s" data-a="demo">Provo tani</button></div>`}
-    <p class="muted small" style="text-align:center"><a href="${polHref()}">Politika e privatësisë</a> · <a href="${termsHref()}">Kushtet e përdorimit</a> · <a href="foto-burimet.html">Burimet e fotove</a></p>
+    <a class="btn btn-g" style="text-decoration:none" href="${pageHref('rreth')}">Çka është Hap pas Hapi dhe sa kushton</a>
+    <p class="muted small" style="text-align:center"><a href="${polHref()}">Politika e privatësisë</a> · <a href="${termsHref()}">Kushtet e përdorimit</a> · <a href="${pageHref('kthimi')}">Kthimi i parave</a> · <a href="foto-burimet.html">Burimet e fotove</a></p>
   </div>`;
 }
 /* ---------- paneli i administratorit: numra të përgjithshëm, pa të dhëna të fëmijëve ---------- */
@@ -527,7 +532,9 @@ function vDemo() {
   const games = bandGames(S.demo.band).sort((a, c) => (a.parent_scored ? 1 : 0) - (c.parent_scored ? 1 : 0)).slice(0, 6);
   const tiles = games.map((g) => { const st = D.DOMAIN_STYLE[g.domain_id] || {}; return `<button class="tile" style="background:${st.t}" data-a="demoGame" data-v="${g.id}"><span class="circ" style="color:${st.c}">${icon(st.i)}</span><b>${esc(g.name)}</b>${g.parent_scored ? '<span class="muted small">me prindin</span>' : ''}</button>`; }).join('');
   return `${top}<div class="content stack">
-    <div class="card stack demo-note"><b>Grupi: ${esc(b.n)}</b> <span class="muted small">Asgjë nga kjo provë nuk ruhet. <button class="linkbtn" data-a="demoBand" data-v="">Ndrysho moshën</button></span></div>
+    <div class="card stack demo-note"><b>Grupi: ${esc(b.n)}</b> <span class="muted small">Asgjë nga kjo provë nuk ruhet. <button class="linkbtn" data-a="demoBand" data-v="">Ndrysho moshën</button></span>
+      <span class="small" style="font-weight:800">Gjuha e lojërave</span>
+      <div class="langchips" data-notr>${window.HPH_I18N.LANGS.map(([k, n2]) => `<button class="${gameLang() === k ? 'on' : ''}" aria-pressed="${gameLang() === k}" data-a="demoLang" data-v="${k}" lang="${k}">${n2}</button>`).join('')}</div></div>
     <button class="cta" data-a="demoTest">${icon('test')}<span class="spacer"><b style="font-size:18px">Kontroll i shkurtër</b><br><span class="small" style="opacity:.9">${n} pyetje · rreth ${Math.max(3, Math.round(n * 0.5))} minuta · raport në fund</span></span>${icon('next')}</button>
     <button class="card demo-band" data-a="demoRoutine"><b>${icon('calendar')} Provo rutinën e ditës</b><span class="muted small">Fëmija sheh hapin TANI dhe atë që vjen PASTAJ, dhe e shënon vetë kur e kryen.</span></button>
     <h2>Disa lojëra</h2><div class="grid2">${tiles}</div>
@@ -535,6 +542,7 @@ function vDemo() {
       <button class="btn btn-p" data-a="demoSignup">Hap llogari falas</button></div></div>`;
 }
 function demoTestItems(band, quiet) {
+  if (gameLang() !== 'sq') return (TESTS_GL[band] || TESTS_GL.b2).flatMap(([g, n, lvl = 2]) => GEN[g](lvl, n).slice(0, n)).slice(0, 10);
   const one = (g, n, lvl = 2) => GEN[g](lvl, n);
   const sets = {
     b1: () => [...one('me-trego', 3, 1), ...one('pjeset-trupit', 2, 1), ...one('bej-si-une', 1), ...one('emerto', 2, 1)],
@@ -1182,10 +1190,7 @@ const daysLeft = (t) => Math.max(0, Math.ceil((new Date(t) - Date.now()) / 86400
 const canPlay = () => S.demo || (S.childOk !== false && (!S.acc || S.acc.access !== false || role() === 'therapist'));
 function paywall() { if (canPlay()) return false; S.view = 'abonimi'; S.abShtet = null; S.game = null; render(); window.scrollTo(0, 0); return true; }
 // shtetet: emri, flamuri, kodi; të parat dalin si butona, të tjerat te lista
-const SHTETET = [['Kosovë', '🇽🇰', 'XK'], ['Shqipëri', '🇦🇱', 'AL'], ['Maqedoni e Veriut', '🇲🇰', 'MK'], ['Gjermani', '🇩🇪', 'DE'], ['Zvicër', '🇨🇭', 'CH'], ['Austri', '🇦🇹', 'AT'],
-  ['Mal i Zi', '🇲🇪', 'ME'], ['Serbi', '🇷🇸', 'RS'], ['Bosnjë e Hercegovinë', '🇧🇦', 'BA'], ['Kroaci', '🇭🇷', 'HR'], ['Slloveni', '🇸🇮', 'SI'], ['Greqi', '🇬🇷', 'GR'], ['Itali', '🇮🇹', 'IT'], ['Francë', '🇫🇷', 'FR'], ['Belgjikë', '🇧🇪', 'BE'],
-  ['Holandë', '🇳🇱', 'NL'], ['Luksemburg', '🇱🇺', 'LU'], ['Lihtenshtajn', '🇱🇮', 'LI'], ['Suedi', '🇸🇪', 'SE'], ['Norvegji', '🇳🇴', 'NO'], ['Danimarkë', '🇩🇰', 'DK'], ['Finlandë', '🇫🇮', 'FI'], ['Mbretëri e Bashkuar', '🇬🇧', 'GB'], ['Irlandë', '🇮🇪', 'IE'],
-  ['Spanjë', '🇪🇸', 'ES'], ['Turqi', '🇹🇷', 'TR'], ['SHBA', '🇺🇸', 'US'], ['Kanada', '🇨🇦', 'CA'], ['Australi', '🇦🇺', 'AU'], ['Emiratet e Bashkuara Arabe', '🇦🇪', 'AE'], ['Katar', '🇶🇦', 'QA'], ['Shtet tjetër', '🌍', '']];
+const SHTETET = window.HPH_CONFIG.shtetet;
 function priceTier() {
   const c = S.abShtet || '';  // çmimi del vetëm pasi prindi ta zgjedhë vetë shtetin
   const T = BILL.tiers || {}; for (const k of Object.keys(T)) if ((T[k].countries || []).includes(c)) return T[k];
@@ -1220,7 +1225,7 @@ function vAbonimi() {
       <button class="plan" data-a="abBuy" data-v="month"><b>Mujor</b><span class="pp" data-price="month">${esc(t.month)}</span><span class="muted small">në muaj</span></button>
     </div>` : '<div class="card abmsg"><p><b>Çmimi për këtë shtet do të shpallet së shpejti.</b></p></div>'}
     <p class="muted small">Çmimi përfshin TVSH-në. Anulohet kur të doni, nga ky ekran. ${ready ? '' : '<b>Pagesat hapen së shpejti.</b>'}</p>`}
-    <p class="muted small"><a href="${polHref()}" target="_blank" rel="noopener">Politika e privatësisë</a> · <a href="${termsHref()}" target="_blank" rel="noopener">Kushtet e përdorimit</a></p></div>`;
+    <p class="muted small"><a href="${polHref()}" target="_blank" rel="noopener">Politika e privatësisë</a> · <a href="${termsHref()}" target="_blank" rel="noopener">Kushtet e përdorimit</a> · <a href="${pageHref('kthimi')}" target="_blank" rel="noopener">Kthimi i parave</a></p></div>`;
 }
 const termsHref = () => (window.HPH_I18N.lang === 'sq' ? 'kushtet.html' : `kushtet-${window.HPH_I18N.lang}.html`);
 let paddleReady = null;
@@ -1251,7 +1256,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v46';
+const APP_VER = 'hph-v47';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1658,7 +1663,7 @@ const A = {
   demo() { S.demo = { band: null }; S.view = 'demo'; render(); },
   async demoBand(v) {
     if (!v) { S.demo.band = null; render(); return; }
-    S.demo.band = v; S.child = { id: null, name: 'Fëmija', birth_date: null, track: v, sound_on: true, animations_on: true }; S.childId = null; S.tokens = 0; S.sp = [];
+    S.demo.band = v; S.child = { id: null, name: 'Fëmija', birth_date: null, track: v, sound_on: true, animations_on: true, game_lang: S.demo.gl || window.HPH_I18N.lang }; S.childId = null; VOICE.setLang(gameLang()); S.tokens = 0; S.sp = [];
     render();
     if (!S.games.length) {
       const [d, g] = await Promise.all([sb.from('domains').select('*').order('sort'), sb.from('games').select('*').eq('active', true)]);
@@ -1666,6 +1671,7 @@ const A = {
       S.domains = d.data; S.games = g.data; render();
     }
   },
+  demoLang(v) { S.demo.gl = v; S.child.game_lang = v; VOICE.setLang(v); render(); },
   demoGame(v) { S.kid = { screen: 'lojera' }; S.pmode = 'r'; startGame(v); },
   demoTest() { startGame(null, 'test'); },
   demoRoutine() { S.sched = D.DEFAULT_SCHEDULE.map(([label, ic], n) => ({ id: 'd' + n, label, icon: ic, sort: n })); S.schedDone = []; S.schedRewarded = new Set(); S.view = 'kid'; S.kid = { screen: 'orari' }; S.game = null; render(); speak(S.sched[0].label); },

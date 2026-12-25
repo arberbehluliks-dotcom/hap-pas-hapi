@@ -1031,7 +1031,10 @@ window.HPH_I18N.add('en', {
 "Në cilin shtet jetoni?": "Which country do you live in?",
 "Prekni shtetin dhe shihni çmimin.": "Tap your country to see the price.",
 "Zgjidhni nga lista": "Choose from the list",
-"Çmimi për këtë shtet do të shpallet së shpejti.": "The price for this country will be announced soon."
+"Çmimi për këtë shtet do të shpallet së shpejti.": "The price for this country will be announced soon.",
+"Gjuha e lojërave": "Game language",
+"Kthimi i parave": "Refunds",
+"Çka është Hap pas Hapi dhe sa kushton": "What Hap pas Hapi is and what it costs"
 });
 window.HPH_I18N.add('de', {
 "\"Bëj si unë\" për {0} minuta para ngrënies.": "„Mach es wie ich\" {0} Minuten vor dem Essen.",
@@ -2065,7 +2068,10 @@ window.HPH_I18N.add('de', {
 "Në cilin shtet jetoni?": "In welchem Land leben Sie?",
 "Prekni shtetin dhe shihni çmimin.": "Tippen Sie auf Ihr Land, um den Preis zu sehen.",
 "Zgjidhni nga lista": "Aus der Liste wählen",
-"Çmimi për këtë shtet do të shpallet së shpejti.": "Der Preis für dieses Land wird bald bekannt gegeben."
+"Çmimi për këtë shtet do të shpallet së shpejti.": "Der Preis für dieses Land wird bald bekannt gegeben.",
+"Gjuha e lojërave": "Sprache der Spiele",
+"Kthimi i parave": "Rückerstattung",
+"Çka është Hap pas Hapi dhe sa kushton": "Was Hap pas Hapi ist und was es kostet"
 });
 window.HPH_GL_MODULES = ["l-aktivitetet", "l-bashke", "l-funksioni", "l-imitimi", "l-imitimi-obj", "l-instruksionet", "l-kerkesat", "l-klasifiko", "l-konceptet2", "l-motorika-fine", "l-motorika-globale", "l-nuk-shkon", "l-pershkruaj", "l-pojo", "l-pyetjet", "l-rreth-meje", "l-thuaj", "l-tregimet", "l-trupi", "l-vemendja", "l-vendet", "l-vetekujdesi", "l-vizuale", "p-dhomat", "p-emocionet", "p-kategorite", "p-konceptet", "p-ngjyrat", "p-objektet", "p-profesionet", "p-veprimet"];
 window.HPH_I18N.add('g-en', {
@@ -6114,7 +6120,10 @@ window.HPH_I18N.add('g-en', {
 "Në cilin shtet jetoni?": "Which country do you live in?",
 "Prekni shtetin dhe shihni çmimin.": "Tap your country to see the price.",
 "Zgjidhni nga lista": "Choose from the list",
-"Çmimi për këtë shtet do të shpallet së shpejti.": "The price for this country will be announced soon."
+"Çmimi për këtë shtet do të shpallet së shpejti.": "The price for this country will be announced soon.",
+"Gjuha e lojërave": "Game language",
+"Kthimi i parave": "Refunds",
+"Çka është Hap pas Hapi dhe sa kushton": "What Hap pas Hapi is and what it costs"
 });
 window.HPH_I18N.add('g-de', {
 "A e tha fëmija \"akullorja\"? Pranohet edhe fjala e tij për këtë send.": "Hat das Kind „Eis\" gesagt? Auch sein eigenes Wort dafür zählt.",
@@ -10162,5 +10171,8 @@ window.HPH_I18N.add('g-de', {
 "Në cilin shtet jetoni?": "In welchem Land leben Sie?",
 "Prekni shtetin dhe shihni çmimin.": "Tippen Sie auf Ihr Land, um den Preis zu sehen.",
 "Zgjidhni nga lista": "Aus der Liste wählen",
-"Çmimi për këtë shtet do të shpallet së shpejti.": "Der Preis für dieses Land wird bald bekannt gegeben."
+"Çmimi për këtë shtet do të shpallet së shpejti.": "Der Preis für dieses Land wird bald bekannt gegeben.",
+"Gjuha e lojërave": "Sprache der Spiele",
+"Kthimi i parave": "Rückerstattung",
+"Çka është Hap pas Hapi dhe sa kushton": "Was Hap pas Hapi ist und was es kostet"
 });

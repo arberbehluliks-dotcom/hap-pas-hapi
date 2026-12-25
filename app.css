@@ -93,8 +93,8 @@ input:focus,select:focus{border-color:var(--teal);outline:none}
 .kid h1{font-size:30px}
 .kid-top{display:flex;align-items:center;gap:12px;margin-bottom:14px}
 .tokpill{display:flex;align-items:center;gap:6px;background:var(--sun-l);padding:8px 12px;border-radius:999px;font-weight:900}
-.tile{height:168px;border:0;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:21px;font-weight:900;color:var(--ink)}
-.tile .circ{width:78px;height:78px;border-radius:39px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:46px}
+.tile{min-height:168px;padding:12px 8px;border:0;border-radius:24px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:12px;font-size:21px;font-weight:900;color:var(--ink)}
+.tile .circ{flex-shrink:0;width:78px;height:78px;border-radius:39px;background:#fff;display:flex;align-items:center;justify-content:center;font-size:46px}
 .now{display:flex;align-items:center;gap:16px;padding:16px;border:3px solid var(--teal);border-radius:24px;background:#fff;text-align:left;width:100%}
 .now .sq{width:72px;height:72px;border-radius:20px;background:var(--teal-l);color:var(--teal);display:flex;align-items:center;justify-content:center;font-size:48px;flex:none}
 .sched{display:flex;align-items:center;gap:14px;padding:12px 14px 12px 12px;border-radius:22px;border:3px solid transparent;background:#fff;width:100%;text-align:left;font-size:21px;font-weight:900}

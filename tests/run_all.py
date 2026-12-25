@@ -8,6 +8,7 @@ PROVAT = [
   ('Hyrja dhe fjalëkalimi i ri', 'run_hyrja.py', [r'^syri password text password provë-123', r'^i ri newpass fjalekalimIri9 newchild', r'^skaduar auth True True', r'^konfirmim newchild', r'^regjistrim True False 1', r'^en Show password', r'pa gabime\s*$']),
   ('Paneli i administratorit', 'run12.py', [r'^terapistë: 1 Logopede', r'^kartela: True True', r'^si prind: parent Provë 1', r'^lojëra: True True', r'^kthimi: admin 0', r'pa gabime\s*$']),
   ('Abonimi: prova dhe skadimi', 'run_pay.py', [r'^provë kid', r'^skaduar abonimi fshehur True kosovë 20 € tjetër Suedi 1 Gjermani 30 € \| Austri 30 € \| Shqipëri 20 € \| Zvicër 40 €', r'pa gabime\s*$']),
+  ('Faqet publike, çmimi dhe prova në tri gjuhë', 'run_faqet.py', [r'^sq fshehur True njësoj me app-in True .*demo sq', r'^en fshehur True njësoj me app-in True .*/ Show me', r'^de fshehur True njësoj me app-in True .*/ Zeig mir', r'pa gabime\s*$']),
   ('Tabela e komunikimit dhe këshillat', 'run_aac.py', [r'^sq coach True', r'^sq strip Dua Top', r'pa gabime\s*$']),
   ('Motorika fine: tërhiq dhe plas flluskat', 'run_motorika.py', [r'^drag 3 \[true,true,true\]', r'^pop \d+ 1 \[true\]', r'pa gabime\s*$']),
   ('Videoja e prindit dhe mikrofoni', 'run_vid.py', [r'^ear ok voiced True', r'^vids \[.v', r'pa gabime\s*$']),

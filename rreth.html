@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- Krijuar nga tools/faqet/ndertoj.py; ndryshimet bëhen atje. -->
+<html lang="sq">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Çka është Hap pas Hapi · Hap pas Hapi</title>
+<meta name="description" content="App për prindër dhe fëmijë: lojëra për gjuhën, orar i ditës, ecuria dhe raporti për logopedin. 14 ditë provë falas.">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#F7F5F0;--ink:#1E2B3A;--muted:#5B6675;--line:#D9D4C8;--teal:#1F7A80;--teal-l:#E3F1F1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 18px 60px}
+a{color:var(--teal);font-weight:700}
+h1{font-size:28px;margin:10px 0 4px}
+h2{font-size:19px;margin:0 0 6px}
+.card{background:#fff;border-radius:20px;padding:16px 18px;margin:14px 0;box-shadow:0 1px 3px rgba(30,43,58,.08)}
+.muted{color:var(--muted);font-size:15px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:3px 0}
+.key{background:var(--teal-l);border-radius:20px;padding:14px 18px}
+.key li{font-weight:600}
+
+.logo{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:900;margin-top:14px}.logo img{width:48px;height:48px;border-radius:14px}
+h1{line-height:1.2}
+.lead{font-size:18px}
+.btn{display:block;text-align:center;text-decoration:none;background:var(--teal);color:#fff;border-radius:16px;padding:15px 18px;font-weight:800;margin:14px 0}
+.pam{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.pam figure{margin:0}.pam img{width:100%;height:auto;display:block;border-radius:18px;border:1px solid var(--line)}.pam figcaption{font-size:15px;color:var(--muted);margin-top:6px}
+.sh{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.sh button{min-height:52px;border:2px solid var(--line);background:#fff;border-radius:14px;font:inherit;font-weight:700;padding:8px 10px;text-align:left;color:inherit;cursor:pointer}.sh button[aria-pressed=true]{border-color:var(--teal);background:var(--teal-l)}
+label{display:block;font-weight:700;font-size:15px}select{display:block;width:100%;min-height:52px;margin-top:4px;border:2px solid var(--line);border-radius:14px;background:#fff;font:inherit;padding:8px 10px;color:inherit}
+#cm{margin-top:12px}#cm b{font-size:30px;color:var(--teal)}
+.lg{float:right;font-size:15px}.lg a{margin-left:10px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #E0A100;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <span class="lg"><a href="rreth-en.html" lang="en">English</a> <a href="rreth-de.html" lang="de">Deutsch</a></span><a href="./?gj=sq">← Hap app-in</a>
+  <div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div>
+  <h1>Lojëra për gjuhën e fëmijës, çdo ditë nga pak</h1>
+  <p class="lead">Hap pas Hapi është app për prindër dhe fëmijë. Fëmija luan lojëra të shkurtra që ushtrojnë të folurit dhe të kuptuarit, ndërsa ju shihni si po ecën.</p>
+  <a class="btn" href="./?gj=sq#prove">Provo pa llogari</a>
+  <div class="pam"><figure><img src="faqet/loja-sq.webp" width="585" height="1050" alt="Fëmija dëgjon fjalën dhe prek foton."><figcaption>Fëmija dëgjon fjalën dhe prek foton.</figcaption></figure><figure><img src="faqet/orari-sq.webp" width="585" height="1050" alt="Orari i ditës me figura: tani dhe pastaj."><figcaption>Orari i ditës me figura: tani dhe pastaj.</figcaption></figure></div>
+  <div class="card"><h2>Çka përfshin</h2><ul><li>Lojëra për katër grupmosha: 1½–3, 3–5, 5–7 dhe mbi 7 vjeç</li><li>Kontroll i shkurtër dhe raport që mund t’ia jepni logopedit</li><li>Synimet dhe ecuria javë pas jave</li><li>Orari i ditës dhe detyrat</li><li>Klipe të shkurtra me lëvizje që fëmija i imiton, dhe zëri juaj në lojëra</li><li>App-i në shqip, anglisht dhe gjermanisht. Shumica e lojërave janë në të tria gjuhët; lojërat me tingujt e gjuhës janë në shqip.</li></ul></div>
+  <div class="card"><h2>Si fillohet</h2><ol style="margin:6px 0 0;padding-left:22px"><li>Hapni llogari me email. 14 ditë janë falas, pa kartelë.</li><li>Shtoni fëmijën dhe datën e lindjes. Lojërat zgjidhen sipas moshës.</li><li>Luani së bashku disa minuta në ditë dhe shihni ecurinë.</li></ol></div>
+  <div class="card" id="cmimi"><h2>Çmimi</h2><p style="margin:0">Prekni shtetin ku jetoni dhe shihni çmimin.</p>
+    <div class="sh"><button type="button" aria-pressed="false" data-c="Kosovë"><span aria-hidden="true">🇽🇰</span> Kosovë</button><button type="button" aria-pressed="false" data-c="Shqipëri"><span aria-hidden="true">🇦🇱</span> Shqipëri</button><button type="button" aria-pressed="false" data-c="Maqedoni e Veriut"><span aria-hidden="true">🇲🇰</span> Maqedoni e Veriut</button><button type="button" aria-pressed="false" data-c="Gjermani"><span aria-hidden="true">🇩🇪</span> Gjermani</button><button type="button" aria-pressed="false" data-c="Zvicër"><span aria-hidden="true">🇨🇭</span> Zvicër</button><button type="button" aria-pressed="false" data-c="Austri"><span aria-hidden="true">🇦🇹</span> Austri</button></div>
+    <label>Shtet tjetër<select id="sel"><option value="">Zgjidhni nga lista</option><option value="Australi">Australi</option><option value="Belgjikë">Belgjikë</option><option value="Bosnjë e Hercegovinë">Bosnjë e Hercegovinë</option><option value="Danimarkë">Danimarkë</option><option value="Emiratet e Bashkuara Arabe">Emiratet e Bashkuara Arabe</option><option value="Finlandë">Finlandë</option><option value="Francë">Francë</option><option value="Greqi">Greqi</option><option value="Holandë">Holandë</option><option value="Irlandë">Irlandë</option><option value="Itali">Itali</option><option value="Kanada">Kanada</option><option value="Katar">Katar</option><option value="Kroaci">Kroaci</option><option value="Lihtenshtajn">Lihtenshtajn</option><option value="Luksemburg">Luksemburg</option><option value="Mal i Zi">Mal i Zi</option><option value="Mbretëri e Bashkuar">Mbretëri e Bashkuar</option><option value="Norvegji">Norvegji</option><option value="SHBA">SHBA</option><option value="Serbi">Serbi</option><option value="Slloveni">Slloveni</option><option value="Spanjë">Spanjë</option><option value="Suedi">Suedi</option><option value="Turqi">Turqi</option><option value="Shtet tjetër">Shtet tjetër</option></select></label>
+    <div id="cm" aria-live="polite"></div></div>
+  <div class="card"><h2>Pagesa</h2><p style="margin:0">Pagesat i përpunon Paddle.com, shitësi zyrtar (Merchant of Record) i abonimit. Terapistët dhe logopedët që i fton familja hyjnë falas. <a href="kthimi.html">Kthimi i parave</a></p><p id="hapur" style="margin:8px 0 0" hidden><b>Pagesat nuk janë hapur ende. Deri atëherë provohet falas.</b></p></div>
+  <div class="key"><h2>E rëndësishme</h2><p style="margin:0">App-i ndihmon ushtrimin në shtëpi. Nuk është diagnozë dhe nuk zëvendëson logopedin.</p></div>
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      var B = window.HPH_CONFIG.billing, T = B.tiers, sel = document.getElementById('sel'), cm = document.getElementById('cm'), bs = [].slice.call(document.querySelectorAll('.sh button'));
+      if (!B.paddleToken) document.getElementById('hapur').hidden = false;
+      function cmimi(c) { for (var k in T) if (T[k].countries.indexOf(c) >= 0) return T[k].month; return T.B.month; }
+      function zgjidh(c) {
+        bs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === c)); });
+        if (bs.some(function (b) { return b.dataset.c === c; })) sel.value = '';
+        var p = c ? cmimi(c) : ''; cm.innerHTML = !c ? '' : p ? '<b></b> në muaj<br><span class="muted">Abonim mujor, me TVSH të përfshirë. Vlen për familjen, me 14 ditë provë falas përpara. E anuloni kur të doni.</span>' : 'Çmimi për këtë shtet do të shpallet së shpejti.';
+        if (p) cm.querySelector('b').textContent = p;
+      }
+      bs.forEach(function (b) { b.onclick = function () { zgjidh(b.dataset.c); }; }); sel.onchange = function () { zgjidh(sel.value); };
+    })();
+  </script>
+  <p class="muted"><a href="kushtet.html">Kushtet e përdorimit</a> · <a href="kthimi.html">Kthimi i parave</a> · <a href="politika.html">Politika e privatësisë</a> · <a href="foto-burimet.html">Burimet e fotove</a></p>
+</main>
+</body>
+</html>

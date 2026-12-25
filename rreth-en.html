@@ -1,0 +1,71 @@
+<!doctype html>
+<!-- Krijuar nga tools/faqet/ndertoj.py; ndryshimet bëhen atje. -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>What Hap pas Hapi is · Hap pas Hapi</title>
+<meta name="description" content="An app for parents and children: language games, a daily schedule, progress and a report for the speech therapist. 14-day free trial.">
+<link rel="icon" href="icon.svg">
+<style>
+:root{--bg:#F7F5F0;--ink:#1E2B3A;--muted:#5B6675;--line:#D9D4C8;--teal:#1F7A80;--teal-l:#E3F1F1}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.55 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:720px;margin:0 auto;padding:20px 18px 60px}
+a{color:var(--teal);font-weight:700}
+h1{font-size:28px;margin:10px 0 4px}
+h2{font-size:19px;margin:0 0 6px}
+.card{background:#fff;border-radius:20px;padding:16px 18px;margin:14px 0;box-shadow:0 1px 3px rgba(30,43,58,.08)}
+.muted{color:var(--muted);font-size:15px}
+ul{margin:6px 0 0;padding-left:20px}
+li{margin:3px 0}
+.key{background:var(--teal-l);border-radius:20px;padding:14px 18px}
+.key li{font-weight:600}
+
+.logo{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:900;margin-top:14px}.logo img{width:48px;height:48px;border-radius:14px}
+h1{line-height:1.2}
+.lead{font-size:18px}
+.btn{display:block;text-align:center;text-decoration:none;background:var(--teal);color:#fff;border-radius:16px;padding:15px 18px;font-weight:800;margin:14px 0}
+.pam{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.pam figure{margin:0}.pam img{width:100%;height:auto;display:block;border-radius:18px;border:1px solid var(--line)}.pam figcaption{font-size:15px;color:var(--muted);margin-top:6px}
+.sh{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.sh button{min-height:52px;border:2px solid var(--line);background:#fff;border-radius:14px;font:inherit;font-weight:700;padding:8px 10px;text-align:left;color:inherit;cursor:pointer}.sh button[aria-pressed=true]{border-color:var(--teal);background:var(--teal-l)}
+label{display:block;font-weight:700;font-size:15px}select{display:block;width:100%;min-height:52px;margin-top:4px;border:2px solid var(--line);border-radius:14px;background:#fff;font:inherit;padding:8px 10px;color:inherit}
+#cm{margin-top:12px}#cm b{font-size:30px;color:var(--teal)}
+.lg{float:right;font-size:15px}.lg a{margin-left:10px}
+button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #E0A100;outline-offset:2px}
+</style>
+</head>
+<body>
+<main>
+  <span class="lg"><a href="rreth.html" lang="sq">Shqip</a> <a href="rreth-de.html" lang="de">Deutsch</a></span><a href="./?gj=en">← Open the app</a>
+  <div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div>
+  <h1>Language games for your child, a little every day</h1>
+  <p class="lead">Hap pas Hapi (“step by step” in Albanian) is an app for parents and children. Your child plays short games that practise speaking and understanding, and you see how it is going.</p>
+  <a class="btn" href="./?gj=en#prove">Try without an account</a>
+  <div class="pam"><figure><img src="faqet/loja-en.webp" width="585" height="1050" alt="The child hears the word and taps the photo."><figcaption>The child hears the word and taps the photo.</figcaption></figure><figure><img src="faqet/orari-en.webp" width="585" height="1050" alt="The daily schedule in pictures: now and next."><figcaption>The daily schedule in pictures: now and next.</figcaption></figure></div>
+  <div class="card"><h2>What you get</h2><ul><li>Games for four age groups: 1½–3, 3–5, 5–7 and over 7</li><li>A short check and a report you can hand to a speech therapist</li><li>Goals and progress week by week</li><li>A daily schedule and tasks</li><li>Short movement clips for the child to imitate, and your own voice in the games</li><li>The app in Albanian, English and German. Most games are in all three; games about speech sounds are in Albanian.</li></ul></div>
+  <div class="card"><h2>How to start</h2><ol style="margin:6px 0 0;padding-left:22px"><li>Sign up with your email. 14 days are free, no card needed.</li><li>Add your child and date of birth. Games are chosen by age.</li><li>Play together for a few minutes a day and watch the progress.</li></ol></div>
+  <div class="card" id="cmimi"><h2>Price</h2><p style="margin:0">Tap the country you live in to see the price.</p>
+    <div class="sh"><button type="button" aria-pressed="false" data-c="Kosovë"><span aria-hidden="true">🇽🇰</span> Kosovo</button><button type="button" aria-pressed="false" data-c="Shqipëri"><span aria-hidden="true">🇦🇱</span> Albania</button><button type="button" aria-pressed="false" data-c="Maqedoni e Veriut"><span aria-hidden="true">🇲🇰</span> North Macedonia</button><button type="button" aria-pressed="false" data-c="Gjermani"><span aria-hidden="true">🇩🇪</span> Germany</button><button type="button" aria-pressed="false" data-c="Zvicër"><span aria-hidden="true">🇨🇭</span> Switzerland</button><button type="button" aria-pressed="false" data-c="Austri"><span aria-hidden="true">🇦🇹</span> Austria</button></div>
+    <label>Another country<select id="sel"><option value="">Choose from the list</option><option value="Australi">Australia</option><option value="Belgjikë">Belgium</option><option value="Bosnjë e Hercegovinë">Bosnia and Herzegovina</option><option value="Kanada">Canada</option><option value="Kroaci">Croatia</option><option value="Danimarkë">Denmark</option><option value="Finlandë">Finland</option><option value="Francë">France</option><option value="Greqi">Greece</option><option value="Irlandë">Ireland</option><option value="Itali">Italy</option><option value="Lihtenshtajn">Liechtenstein</option><option value="Luksemburg">Luxembourg</option><option value="Mal i Zi">Montenegro</option><option value="Holandë">Netherlands</option><option value="Norvegji">Norway</option><option value="Katar">Qatar</option><option value="Serbi">Serbia</option><option value="Slloveni">Slovenia</option><option value="Spanjë">Spain</option><option value="Suedi">Sweden</option><option value="Turqi">Turkey</option><option value="SHBA">USA</option><option value="Emiratet e Bashkuara Arabe">United Arab Emirates</option><option value="Mbretëri e Bashkuar">United Kingdom</option><option value="Shtet tjetër">Another country</option></select></label>
+    <div id="cm" aria-live="polite"></div></div>
+  <div class="card"><h2>Payment</h2><p style="margin:0">Payments are processed by Paddle.com, the Merchant of Record for the subscription. Therapists and speech therapists invited by the family use the app for free. <a href="kthimi-en.html">Refund policy</a></p><p id="hapur" style="margin:8px 0 0" hidden><b>Payments are not open yet. Until then you can try it for free.</b></p></div>
+  <div class="key"><h2>Please note</h2><p style="margin:0">The app supports practice at home. It is not a diagnosis and does not replace a speech therapist.</p></div>
+  <script src="config.js"></script>
+  <script>
+    (function () {
+      var B = window.HPH_CONFIG.billing, T = B.tiers, sel = document.getElementById('sel'), cm = document.getElementById('cm'), bs = [].slice.call(document.querySelectorAll('.sh button'));
+      if (!B.paddleToken) document.getElementById('hapur').hidden = false;
+      function cmimi(c) { for (var k in T) if (T[k].countries.indexOf(c) >= 0) return T[k].month; return T.B.month; }
+      function zgjidh(c) {
+        bs.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.c === c)); });
+        if (bs.some(function (b) { return b.dataset.c === c; })) sel.value = '';
+        var p = c ? cmimi(c) : ''; cm.innerHTML = !c ? '' : p ? '<b></b> per month<br><span class="muted">Monthly subscription, VAT included. It covers the family and starts after a 14-day free trial. Cancel any time.</span>' : 'The price for this country will be announced soon.';
+        if (p) cm.querySelector('b').textContent = p;
+      }
+      bs.forEach(function (b) { b.onclick = function () { zgjidh(b.dataset.c); }; }); sel.onchange = function () { zgjidh(sel.value); };
+    })();
+  </script>
+  <p class="muted"><a href="kushtet-en.html">Terms of use</a> · <a href="kthimi-en.html">Refund policy</a> · <a href="politika-en.html">Privacy policy</a> · <a href="foto-burimet.html">Photo credits</a></p>
+</main>
+</body>
+</html>

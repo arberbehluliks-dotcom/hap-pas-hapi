@@ -18,5 +18,10 @@ window.HPH_CONFIG = {
       B: { countries: [], month: '30 €', year: '' },
       C: { countries: ['Zvicër', 'Norvegji', 'Lihtenshtajn', 'Luksemburg', 'SHBA', 'Kanada', 'Australi', 'Emiratet e Bashkuara Arabe', 'Katar'], month: '40 €', year: '' }
     }
-  }
+  },
+  // shtetet që shfaqen te zgjedhja e çmimit (app-i dhe faqja rreth.html); gjashtë të parat dalin si butona
+  shtetet: [['Kosovë', '🇽🇰', 'XK'], ['Shqipëri', '🇦🇱', 'AL'], ['Maqedoni e Veriut', '🇲🇰', 'MK'], ['Gjermani', '🇩🇪', 'DE'], ['Zvicër', '🇨🇭', 'CH'], ['Austri', '🇦🇹', 'AT'],
+    ['Mal i Zi', '🇲🇪', 'ME'], ['Serbi', '🇷🇸', 'RS'], ['Bosnjë e Hercegovinë', '🇧🇦', 'BA'], ['Kroaci', '🇭🇷', 'HR'], ['Slloveni', '🇸🇮', 'SI'], ['Greqi', '🇬🇷', 'GR'], ['Itali', '🇮🇹', 'IT'], ['Francë', '🇫🇷', 'FR'], ['Belgjikë', '🇧🇪', 'BE'],
+    ['Holandë', '🇳🇱', 'NL'], ['Luksemburg', '🇱🇺', 'LU'], ['Lihtenshtajn', '🇱🇮', 'LI'], ['Suedi', '🇸🇪', 'SE'], ['Norvegji', '🇳🇴', 'NO'], ['Danimarkë', '🇩🇰', 'DK'], ['Finlandë', '🇫🇮', 'FI'], ['Mbretëri e Bashkuar', '🇬🇧', 'GB'], ['Irlandë', '🇮🇪', 'IE'],
+    ['Spanjë', '🇪🇸', 'ES'], ['Turqi', '🇹🇷', 'TR'], ['SHBA', '🇺🇸', 'US'], ['Kanada', '🇨🇦', 'CA'], ['Australi', '🇦🇺', 'AU'], ['Emiratet e Bashkuara Arabe', '🇦🇪', 'AE'], ['Katar', '🇶🇦', 'QA'], ['Shtet tjetër', '🌍', '']]
 };
