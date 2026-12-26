@@ -3,7 +3,7 @@
 const fs = require('fs'), vm = require('vm');
 const dir = process.argv[2], out = process.argv[3];
 const ctx = { window: {} }; vm.createContext(ctx);
-for (const f of ['data.js', 'mosha.js', 'programi.js', 'libri.js']) vm.runInContext(fs.readFileSync(dir + '/' + f, 'utf8'), ctx);
+for (const f of ['data.js', 'mosha.js', 'programi.js', 'foto/foto.js', 'libri.js']) vm.runInContext(fs.readFileSync(dir + '/' + f, 'utf8'), ctx);
 const src = fs.readFileSync(dir + '/app.js', 'utf8'); const lines = src.split('\n');
 const s = lines.findIndex((l) => l.startsWith('/* ---------- lojërat')); const e = lines.findIndex((l, i) => i > s && l.startsWith('});'));
 const gl = src.match(/const GL_GAMES = (\[[\s\S]*?\]);/)[1];

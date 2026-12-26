@@ -5,6 +5,7 @@ const ctx={window:{}};vm.createContext(ctx);
 vm.runInContext(fs.readFileSync(dir+'/data.js','utf8'),ctx);
 vm.runInContext(fs.readFileSync(dir+'/mosha.js','utf8'),ctx);
 vm.runInContext(fs.readFileSync(dir+'/programi.js','utf8'),ctx);
+vm.runInContext(fs.readFileSync(dir+'/foto/foto.js','utf8'),ctx);
 vm.runInContext(fs.readFileSync(dir+'/libri.js','utf8'),ctx);
 const src=fs.readFileSync(dir+'/app.js','utf8');
 const lines=src.split('\n');

@@ -47,10 +47,10 @@
 
   /* ================= VEPRIMET (39 folje të librit) ================= */
   const VERBS = [['po ha', '🧒🍽️', 'Vajza po ha mollë'], ['po pi', '🧒🥛', 'Djali po pi ujë'], ['po pret', '🔪🍞', 'Mami po pret bukë'], ['po luan', '🧒🧸', 'Fëmija po luan me arushin'],
-    ['po kërcen', '🤸', 'Djali po kërcen lart'], ['po lexon', '🧒📖', 'Vajza po lexon libër'], ['po lahet', '🛀', 'Fëmija po lahet në vaskë'], ['po vrapon', '🏃', 'Djali po vrapon shpejt'],
+    ['po kërcen', '🤸', 'Djali po kërcen lart'], ['po lexon', '🧒📖', 'Vajza po lexon libër'], ['po lahet', '🛀', 'Arushi po lahet në vaskë'], ['po vrapon', '🏃', 'Djali po vrapon shpejt'],
     ['po pastron', '🧹', 'Babi po pastron dhomën'], ['po fshin hundën', '🤧', 'Vajza po fshin hundën'], ['po gropon', '🧒⛏️', 'Djali po gropon në rërë'], ['po përqafon', '🤗', 'Mami po përqafon fëmijën'],
     ['po qan', '😭', 'Bebja po qan fort'], ['po fle', '🛌', 'Djali po fle në shtrat'], ['po këndon', '🧒🎤', 'Vajza po këndon një këngë'], ['po bisedon', '🧒📞', 'Gjyshja po bisedon në telefon'],
-    ['po puth', '😘', 'Mami po puth bebin'], ['po noton', '🏊', 'Djali po noton në pishinë'], ['po i lan dhëmbët', '🧒🪥', 'Vajza po i lan dhëmbët'], ['po gjuan topin', '🧒⚽', 'Djali po gjuan topin'],
+    ['po puth', '😘', 'Mami po puth bebin'], ['po noton', '🏊', 'Burri po noton në pishinë'], ['po i lan dhëmbët', '🧒🪥', 'Vajza po i lan dhëmbët'], ['po gjuan topin', '🧒⚽', 'Djali po gjuan topin'],
     ['po qesh', '😂', 'Fëmija po qesh shumë'], ['po vozit biçikletën', '🚴', 'Vajza po vozit biçikletën'], ['po fryn', '🧒🎈', 'Djali po fryn tullumbacen'], ['po mban', '🧒📦', 'Babi po mban kutinë'],
     ['po ngas makinën', '🧑🚗', 'Babi po e nget makinën'], ['po vishet', '🧒👕', 'Djali po vishet'], ['po ngjitet', '🧗', 'Djali po ngjitet lart'], ['po gatuan', '👩🍲', 'Mami po gatuan supë'],
     ['po përshëndet', '👋', 'Vajza po përshëndet me dorë'], ['po rrëshqet', '⛸️', 'Fëmija po rrëshqet në akull'], ['po mbathet', '🧒👟', 'Vajza po mbath këpucët'], ['po shkruan', '✍️', 'Djali po shkruan detyrat'],
@@ -58,6 +58,8 @@
     ['po pret barin', '🌱✂️', 'Gjyshi po pret barin'], ['po shtyn', '🧒🛒', 'Fëmija po shtyn karrocën'], ['po ndërton', '🧒🧱', 'Djali po ndërton një kullë']];
 
   /* ================= TË MENDUARIT LOGJIK (me çka…? çka bëjmë me…?) ================= */
+  // sende që do të ishin edhe ato përgjigje e pranueshme: nuk dalin bashkë si zgjedhje
+  const AFER = [['shtrati', 'jastëku'], ['shtrati', 'karrigia'], ['sholja', 'karrigia'], ['thika', 'gërshërët'], ['lapsi', 'ngjyrat']];
   const LOGIC = [['gota', 'gotën', '🥛', 'Me çka pimë ujë?', 'Pimë ujë'], ['lapsi', 'lapsin', '✏️', 'Me çka shkruajmë?', 'Shkruajmë'], ['makina', 'makinën', '🚗', 'Me çka udhëtojmë?', 'Udhëtojmë'],
     ['luga', 'lugën', '🥄', 'Me çka hamë supë?', 'Hamë supë'], ['mikrofoni', 'mikrofonin', '🎤', 'Me çka këndojmë fort?', 'Këndojmë'], ['thika', 'thikën', '🔪', 'Me çka presim bukën?', 'Presim'],
     ['gërshërët', 'gërshërët', '✂️', 'Me çka presim letrën?', 'Presim letër'], ['topi', 'topin', '⚽', 'Me çka luajmë futboll?', 'Luajmë'], ['pjata', 'pjatën', '🍽️', 'Ku e vendosim ushqimin?', 'Vendosim ushqimin'],
@@ -189,7 +191,7 @@
   const STORIES3 = [['Veza çelet', [['🥚', 'Veza'], ['🐣', 'Del zogu'], ['🐥', 'Zogu i vogël']]], ['Lulja rritet', [['🌱', 'Mbjellim farën'], ['🌿', 'Del bima'], ['🌻', 'Çel lulja']]],
     ['Bie shi', [['☁️', 'Vijnë retë'], ['🌧️', 'Bie shi'], ['🌈', 'Del ylberi']]], ['Mëngjesi', [['🛌', 'Fle'], ['⏰', 'Zgjohet'], ['🥣', 'Ha mëngjes']]],
     ['Akullorja', [['🍦', 'Blen akullore'], ['☀️', 'Dielli e nxeh'], ['💧', 'Akullorja shkrihet']]], ['Dhurata', [['🎁', 'Merr dhuratë'], ['✂️', 'E hap'], ['🧸', 'Luan me arushin']]],
-    ['Kulla', [['blocks', 'Merr kubet'], ['🏗️', 'Ndërton kullën'], ['🧱💥', 'Kulla bie']]], ['Tullumbacja', [['🎈', 'Fryn tullumbacen'], ['🎈🎈', 'Bëhet e madhe'], ['🎈💥', 'Plas']]]];
+    ['Kulla', [['blocks', 'Merr kubet'], ['🏗️', 'Ndërton kullën'], ['🧱💥', 'Kulla bie']]], ['Tullumbacja', [['🧒🎈', 'Fryn tullumbacen'], ['🎈', 'Bëhet e madhe'], ['🎈💥', 'Plas']]]];
   const STORIES4 = [['Pula', [['🥚', 'Veza'], ['🐣', 'Çelet'], ['🐥', 'Zogu i vogël'], ['🐔', 'Bëhet pulë']]], ['Molla', [['🌱', 'Mbjellim'], ['🌳', 'Rritet pema'], ['🍎', 'Del molla'], ['😋', 'E hamë']]],
     ['Për në kopsht', [['⏰', 'Zgjohet'], ['🪥', 'Lan dhëmbët'], ['👕', 'Vishet'], ['🏫', 'Shkon në kopsht']]], ['Bora', [['🌨️', 'Bie borë'], ['🧤', 'Vesh dorezat'], ['⛄', 'Bën njeri bore'], ['☀️', 'Bora shkrihet']]],
     ['Byreku', [['🛒', 'Blen në market'], ['🥣', 'Përzien'], ['🔥', 'E pjek'], ['🍽️', 'E hamë']]], ['Gjumi', [['🛁', 'Lahet'], ['🪥', 'Lan dhëmbët'], ['📖', 'Lexon përrallë'], ['😴', 'Fle']]]];
@@ -279,7 +281,7 @@
     e: { n: 'Verbale', note: 'Ju tregoni pjesën te vetja; fëmija e thotë.', band: 'b1', items: BODYP.map(([n, acc, e]) => pp('Çka është kjo?', `Tregoni ${acc} tuaj. A tha «${n}»?`, { vis: e ? { e } : null, t: n })) },
     dh: { n: 'Dhimbja', note: 'Bëni sikur ju dhemb (dora te pjesa) dhe pyesni «Çka më dhemb?». Pastaj pyeteni: «Po ty, çka të dhemb?»', band: 'b2', items: PAIN.map(([n, s]) => pp('Çka më dhemb mua?', `Mbajeni dorën te ${n}. Pritet: «Të dhemb ${n}». Pastaj ai/ajo e thotë për vete: «${s}».`, { vis: { e: '🤕' }, t: n })) } } });
   add({ id: 'l-funksioni', n: 'Të menduarit logjik', e: '🤔', sec: 'menduarit', dom: 'kategorite', modes: {
-    r: { n: 'Me çka…? (me figurë)', note: 'Prek sendin e duhur.', band: 'b2', items: LOGIC.filter((x) => kaFoto(x[2])).map(([n, acc, e, q]) => pick(q, V(e), take(LOGIC.filter((x) => x[0] !== n && kaFoto(x[2])), 2).map((x) => V(x[2])), { t: n })) },
+    r: { n: 'Me çka…? (me figurë)', note: 'Prek sendin e duhur.', band: 'b2', items: LOGIC.filter((x) => kaFoto(x[2])).map(([n, acc, e, q]) => pick(q, V(e), take(LOGIC.filter((x) => x[0] !== n && kaFoto(x[2]) && !AFER.some((g) => g.includes(n) && g.includes(x[0]))), 2).map((x) => V(x[2])), { t: n })) },
     e: { n: 'Çka bëjmë me…? (me figurë)', note: 'Fëmija thotë përdorimin.', band: 'b2', items: LOGIC.map(([n, acc, e, q, u]) => pp(`Çka bëjmë me ${acc}?`, `A tha p.sh. «${u}»?`, { vis: vf(e), t: n })) },
     g: { n: 'Pa ndihmë vizuale', note: 'Vetëm pyetja, pa figurë.', band: 'b3', items: LOGIC.map(([n, acc, e, q, u]) => pp(`Çka bëjmë me ${acc}?`, `Pa figurë. A tha p.sh. «${u}»?`, { vis: null, t: n })) },
     g2: { n: 'Me çka…? pa figurë', note: 'Fëmija e thotë sendin.', band: 'b3', items: LOGIC.map(([n, acc, e, q]) => pp(q, `Pa figurë. A tha «${n}»?`, { vis: null, t: n })) },
@@ -339,7 +341,7 @@
       const kind = take(['kush', 'ku', 'cka'], 1)[0];
       if (kind === 'kush') return pick(qWho, V(PEOPLE[who], who), take(Object.keys(PEOPLE).filter((x) => x !== who && PEOPLE[x] !== PEOPLE[who]), 99).filter((x, i, a) => a.findIndex((y) => PEOPLE[y] === PEOPLE[x]) === i).slice(0, 2).map((x) => V(PEOPLE[x], x)), { story: s, say: `${s} ${qWho}`, t: `kush: ${who}` });
       if (kind === 'ku') return pick(qWhere, V(PLACE_E[where], where.replace(/^në /, '')), take(Object.keys(PLACE_E).filter((x) => x !== where), 2).map((x) => V(PLACE_E[x], x.replace(/^në /, ''))), { story: s, say: `${s} ${qWhere}`, t: `ku: ${where}` });
-      const others = take(SCENES.filter((x) => x[3][1] !== what[1]), 2).map((x) => V(x[3][1], x[3][2]));
+      const others = take(SCENES.filter((x) => x[3][1] !== what[1] && (/^Me /.test(x[3][2]) === /^Me /.test(what[0]) || !/^Me /.test(x[3][2]))), 2).map((x) => V(x[3][1], x[3][2]));
       return pick(what[0], V(what[1], what[2]), others, { story: s, say: `${s} ${what[0]}`, t: `çka: ${what[2]}` }); }) },
     e: { n: 'Me fjalë', note: 'Lexojani fjalinë, pastaj bëni pyetjen. Fëmija përgjigjet me fjalë.', band: 'b2', make: (lvl, n) => take(SCENES, n).flatMap(([s, who, where, what, qWho, qWhere]) => [pp(`${s} ${qWho}`, `Pritet: «${who}».`, { vis: null, t: `kush: ${who}` }), pp(`${s} ${qWhere}`, `Pritet: «${where.charAt(0).toUpperCase() + where.slice(1)}».`, { vis: null, t: `ku: ${where}` }), pp(`${s} ${what[0]}`, `Pritet: «${what[2]}».`, { vis: null, t: `çka: ${what[2]}` })]).slice(0, n) },
     ps: { n: 'PSE? me figura', note: 'Prek përgjigjen e duhur.', band: 'b3', items: kartat(PSE) },
