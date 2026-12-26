@@ -1065,7 +1065,7 @@ const GEN = {
   'madh-vogel': (lvl, n = 6) => Array.from({ length: n }, (_, k) => {
     const v = k % 3, flip = Math.random() < 0.5;
     if (v === 0) return pickItem('madh-vogel', 'konceptet', flip ? 'Cili top është i madh?' : 'Cili top është i vogël?', [{ key: 'big', i: 'ball', label: 'Top i madh' }, { key: 'mid', i: 'ball', label: 'Top i mesëm', md: true }, { key: 'small', i: 'ball', label: 'Top i vogël', sm: true }], flip ? 'big' : 'small');
-    if (v === 1) return pickItem('madh-vogel', 'konceptet', flip ? 'Ku është topi brenda kutisë?' : 'Ku është topi jashtë kutisë?', [{ key: 'in', i: 'boxIn', label: 'Brenda' }, { key: 'out', i: 'boxOut', label: 'Jashtë' }, { key: 'on', i: 'boxOn', label: 'Mbi kuti' }], flip ? 'in' : 'out');
+    if (v === 1) return pickItem('madh-vogel', 'konceptet', flip ? 'Ku është topi brenda kutisë?' : 'Ku është topi jashtë kutisë?', [{ key: 'in', i: 'top-brenda', label: 'Brenda' }, { key: 'out', i: 'top-jashte', label: 'Jashtë' }, { key: 'none', i: 'box', label: 'Kutia pa top' }], flip ? 'in' : 'out');
     return pickItem('madh-vogel', 'konceptet', flip ? 'Cila gotë është plot?' : 'Cila gotë është bosh?', [{ key: 'full', i: 'cupFull', label: 'Plot' }, { key: 'half', i: 'cupHalf', label: 'Gjysmë' }, { key: 'empty', i: 'cupEmpty', label: 'Bosh' }], flip ? 'full' : 'empty');
   }),
   'pak-shume': (lvl, n = 6) => Array.from({ length: n }, () => {
@@ -1088,8 +1088,8 @@ const GEN = {
   'zerat-kafsheve': (lvl, n = 4) => pickN(D.ANIMALS, n).map((a) => parentItem('zerat-kafsheve', 'imitimi', a.t, a.i, 'Bëni zërin ju së pari. A e përsëriti fëmija?')),
   'emerto': (lvl, n = 5) => pickN(D.OBJ, n).map((o) => ({ ...parentItem('emerto', 'folurit', 'Si quhet kjo?', o.i, `A e tha fëmija "${o.n.toLowerCase()}"? Pranohet edhe fjala e tij për këtë send.`), target: o.n })),
   'ploteso-fjaline': (lvl, n = 4) => pickN(D.STEMS, n).map((s) => parentItem('ploteso-fjaline', 'folurit', s.t, s.i, `Përgjigja: ${s.a}. A e plotësoi fëmija?`)),
-  'ciftet-fjaleve': (lvl, n = 3) => pickN(D.PAIRS, n).map((p) => parentItem('ciftet-fjaleve', 'artikulimi', p.t, 'mouthSound', `Thoni të dy fjalët ngadalë (${p.note}). A i tha fëmija qartë dhe ndryshe nga njëra-tjetra?`)),
-  'kerko-me-figure': (lvl, n = 3) => Array.from({ length: n }, () => parentItem('kerko-me-figure', 'aac', 'Kërko me figurë', 'talkBoard', 'Vendoseni lodrën e preferuar larg, por në sy. A e kërkoi fëmija me figurë, me gjest ose me fjalë?'))
+  'ciftet-fjaleve': (lvl, n = 3) => pickN(D.PAIRS, n).map((p) => parentItem('ciftet-fjaleve', 'artikulimi', p.t, 'mouth', `Thoni të dy fjalët ngadalë (${p.note}). A i tha fëmija qartë dhe ndryshe nga njëra-tjetra?`)),
+  'kerko-me-figure': (lvl, n = 3) => Array.from({ length: n }, () => parentItem('kerko-me-figure', 'aac', 'Kërko me figurë', '🧸', 'Vendoseni lodrën e preferuar larg, por në sy. A e kërkoi fëmija me figurë, me gjest ose me fjalë?'))
 };
 /* lojërat e reja */
 Object.assign(GEN, {
@@ -1117,8 +1117,8 @@ Object.assign(GEN, {
     const ang = [-135, -45, 135, 45][a];
     return pickItem('ku-po-shikon', 'vemendja', 'Shiko ku tregon shigjeta. Prek atë!', opts, opts[a].key, { noShuffle: true, arrow: ang });
   }),
-  'tregoja-mamit': () => [['Kur sheh diçka interesante, a ta tregon me gisht dhe pastaj të shikon?', 'point'], ['Kur i tregon ti diçka me gisht, a e shikon atë që tregon?', 'eye'], ['A ta sjell një lodër vetëm që ta shohësh?', 'ball']].map(([t, i]) => parentItem('tregoja-mamit', 'vemendja', t, i, 'Provojeni tani ose mendoni për ditët e fundit.')),
-  'perserit': () => D.WORD_LISTS.map((w) => parentItem('perserit', 'kujtesa', `Thuaji pas meje: ${w.join(', ')}`, 'memory', `Thoni ${w.length} fjalët ngadalë, një herë. A i përsëriti të gjitha me radhë?`)),
+  'tregoja-mamit': () => [['Kur sheh diçka interesante, a ta tregon me gisht dhe pastaj të shikon?', '🦋'], ['Kur i tregon ti diçka me gisht, a e shikon atë që tregon?', 'eye'], ['A ta sjell një lodër vetëm që ta shohësh?', 'ball']].map(([t, i]) => parentItem('tregoja-mamit', 'vemendja', t, i, 'Provojeni tani ose mendoni për ditët e fundit.')),
+  'perserit': () => D.WORD_LISTS.map((w) => parentItem('perserit', 'kujtesa', `Thuaji pas meje: ${w.join(', ')}`, 'ear', `Thoni ${w.length} fjalët ngadalë, një herë. A i përsëriti të gjitha me radhë?`)),
   'cfare-u-zhduk': (lvl, n = 5) => Array.from({ length: n }, () => {
     const k = lvl >= 2 ? 4 : 3; const shown = pickN(D.OBJ, k); const gone = pickN(shown, 1)[0];
     const extra = pickN(D.OBJ, lvl >= 3 ? 3 : 2, shown);
@@ -1145,7 +1145,7 @@ Object.assign(GEN, {
     'M40 150 L260 150', 'M40 230 C100 60 200 60 260 230', 'M30 200 L90 100 L150 200 L210 100 L270 200', 'M150 60 a90 90 0 1 1 -0.1 0'
   ].slice(0, lvl >= 2 ? 4 : 3).map((d) => ({ type: 'trace', game: 'ndiq-vijen', dom: 'motorika', prompt: 'Ndiq vijën me gisht, nga pika e gjelbër!', d })),
   'prek-e-shiko': (lvl, n = 6) => pickN(D.REVEAL, n).map((id) => { const o = D.OBJ.find((x) => x.id === id); return { type: 'reveal', game: 'prek-e-shiko', dom: 'vemendja', prompt: 'Prek kutinë!', obj: O(o), name: o.n, open: false, target: o.n }; }),
-  'nje-shume': (lvl, n = 6) => pickN(D.PLURAL, n).map(([id, one, many]) => { const o = D.OBJ.find((x) => x.id === id); const pl = Math.random() < 0.5; const oth = pickN(D.OBJ.filter((x) => x.id !== id && x.cat !== 'veshje'), 1)[0]; return pickItem('nje-shume', 'gramatika', pl ? many : one, [{ key: '1', count: 1, ci: o.i, label: 'Një' }, { key: 'n', count: 3, ci: o.i, label: 'Shumë' }, { key: 'x', count: pl ? 3 : 1, ci: oth.i, label: oth.n }], pl ? 'n' : '1', { target: pl ? 'shumësi' : 'njëjësi' }); }),
+  'nje-shume': (lvl, n = 6) => pickN(D.PLURAL.filter(([id]) => !D.MANY_PH.includes(D.OBJ.find((x) => x.id === id).i)), n).map(([id, one, many]) => { const o = D.OBJ.find((x) => x.id === id); const pl = Math.random() < 0.5; const oth = pickN(D.OBJ.filter((x) => x.id !== id && x.cat !== 'veshje' && !D.MANY_PH.includes(x.i)), 1)[0]; return pickItem('nje-shume', 'gramatika', pl ? many : one, [{ key: '1', count: 1, ci: o.i, label: 'Një' }, { key: 'n', count: 3, ci: o.i, label: 'Shumë' }, { key: 'x', count: pl ? 3 : 1, ci: oth.i, label: oth.n }], pl ? 'n' : '1', { target: pl ? 'shumësi' : 'njëjësi' }); }),
   'tingulli-fundit': (lvl, n = 6) => pickN(D.LAST, n).map(([w, i, snd]) => { const pool = [...new Set(D.LAST.map((x) => x[2]))].filter((x) => x !== snd); return pickItem('tingulli-fundit', 'fonologjia', `Me çka mbaron «${w}»?`, [snd, ...pickN(pool, 2)].map((x) => ({ key: x, txt: x, label: x })), snd, { show: { i, label: w, txt: w }, target: w }); }),
   'bashko-tingujt': (lvl, n = 6) => pickN(D.BLEND, n).map(([ph, i]) => { const w = ph.join(''); const others = pickN(D.BLEND.filter((b) => b[1] !== i), 2); return pickItem('bashko-tingujt', 'fonologjia', `Dëgjo: ${ph.join(' – ')}. Cila fjalë është?`, [{ key: w, i, label: w }, ...others.map(([p2, i2]) => ({ key: p2.join(''), i: i2, label: p2.join('') }))], w, { target: w }); }),
   'shkronja-e-pare': (lvl, n = 6) => pickN(D.LETTER, n).map(([w, i, L]) => pickItem('shkronja-e-pare', 'leximi', `Me cilën shkronjë fillon «${w}»?`, [L, ...pickN(D.ALPHA.filter((x) => x !== L), 2)].map((x) => ({ key: x, txt: `${x} ${x.toLowerCase()}`, label: x })), L, { show: { i, label: w }, target: w })),
@@ -1256,7 +1256,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v47';
+const APP_VER = 'hph-v48';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1271,7 +1271,9 @@ function watchErrors() {
 }
 /* ---------- videoja e prindit dhe mikrofoni ---------- */
 const VERBAL = ['folurit', 'artikulimi', 'kujtesa', 'tregimi', 'gramatika', 'fjalori'];
-const isVoiceItem = (it) => it && it.type === 'parent' && (it.mode === 'e' || VERBAL.includes(it.dom) || it.game === 'zerat-kafsheve' || /imitimi-verbal|peremrat|tingu|rrokj|rim/.test(it.game || ''));
+// detyrat me lëvizje ose me gisht nuk kërkojnë fjalë: atje s'ka mikrofon
+const NO_VOICE = /motorika|vetekujdesi|^l-vemendja|^l-lojerat|^l-klasifiko|^p-veprimet\/g|^l-peremrat\/p/;
+const isVoiceItem = (it) => it && it.type === 'parent' && !NO_VOICE.test(`${it.game}/${it.mode || ''}`) && (it.mode === 'e' || VERBAL.includes(it.dom) || it.game === 'zerat-kafsheve' || /imitimi-verbal|peremrat|tingu|rrokj|rim/.test(it.game || ''));
 const vidKeyOf = (it) => VOICE.vidKey(gameLang() + '|' + (it.target || it.prompt));
 const hasVid = (it) => !S.demo && it && it.type === 'parent' && VOICE.vids && VOICE.vids.has(vidKeyOf(it));
 let vidUrl = null;
@@ -1365,10 +1367,12 @@ function libItems(gid, mk, md, lvl, n = 6) {
   if (!md.make || list.length > n) list = pickN(list, Math.min(n, list.length));
   return list.map((x) => {
     if (x.kind === 'pick') {
-      const opts = x.o.map((v, i) => ({ key: 'k' + i, vis: v, label: v.cap || v.e || '' }));
+      const opts = x.o.map((v, i) => ({ key: 'k' + i, vis: v, label: v.cap || v.l || (/^[a-z-]+$/.test(v.e || '') ? 'Foto' : v.e) || '' }));
       return pickItem(gid, null, x.p, opts, 'k' + (x.ans || 0), { mode: mk, target: x.t, show: x.show ? { vis: x.show } : undefined, story: x.story, say: x.say, noShuffle: x.noShuffle });
     }
     if (x.kind === 'order') { const steps = x.steps.map((st, j) => ({ key: 'k' + j, vis: st.vis, label: st.label })); return { type: 'order', game: gid, prompt: x.p, steps, opts: shuffle(steps), chosen: [], mode: mk, target: x.t }; }
+    if (x.kind === 'pairs') return { type: 'pairs', game: gid, prompt: x.p, cards: shuffle([...x.o, ...x.o]).map((e) => ({ e, st: '' })), miss: 0, mode: mk, target: x.t };
+    if (x.kind === 'xo') return { type: 'xo', game: gid, prompt: x.p, cells: Array(9).fill(''), turn: 'a', mode: mk, target: x.t };
     return { type: 'parent', game: gid, prompt: x.p, vis: x.vis || null, hint: x.hint, mode: mk, target: x.t };
   });
 }
@@ -1397,13 +1401,14 @@ const filmHtml = (k) => `<div class="bigpic progpic film"><img class="ph" dragga
 const PLAIN = { on: false }; // te të kundërtat: pa foto, nëse mungon ndonjëra anë
 const pic = (i) => ph(i) || emoPic(i);
 const sicon = (i) => ph(i) || icon(i);  // orari dhe hapat: foto kur ka, përndryshe ikona
-const hasPh = (o) => o.vis ? o.vis.i ? !!PH[o.vis.i] : !!(o.vis.e && PH[o.vis.e] && !o.vis.o && !o.vis.dirty && !o.vis.w && !o.vis.pos2) : !!PH[o.i];
+const hasPh = (o) => o.vis ? (o.vis.bar || o.vis.dot || (o.vis.ph && PH[o.vis.ph])) ? true : o.vis.i ? !!PH[o.vis.i] : !!(o.vis.e && PH[o.vis.e] && !o.vis.o && !o.vis.dirty && !o.vis.w && !o.vis.pos2) : !!PH[o.i];
 const PAIR_GAMES = ['p-konceptet', 'l-konceptet2', 'madh-vogel'];
 // «një apo shumë»: fotot që vetë tregojnë disa copa (palë çorape, disa kube) do ta ngatërronin fëmijën
-const MANY_PH = ['blocks', 'boots', 'sock', 'shoe', 'beads', 'glasses'];
-const plainItem = (it) => (it.game === 'nje-shume' && it.opts.some((o) => MANY_PH.includes(o.ci))) || PAIR_GAMES.includes(it.game) && it.opts && !it.opts.every((o) => o.key === 'x' || hasPh(o));
+const plainItem = (it) => (it.game === 'nje-shume' && it.opts.some((o) => D.MANY_PH.includes(o.ci))) || PAIR_GAMES.includes(it.game) && it.opts && !it.opts.every((o) => o.key === 'x' || hasPh(o));
 function vis(v) {
   if (!v) return '';
+  if (v.big) return `<img class="ph big" draggable="false" src="foto/${v.ph}.webp" alt="" decoding="async">`; // pamje e plotë, sipas emrit të skedarit
+  if (v.ph && PH[v.ph] && !PLAIN.on) return ph(v.ph);
   if (v.sw) return `<span class="swatch" style="background:${v.sw}"></span>${v.cap ? `<span class="emocap">${esc(v.cap)}</span>` : ''}`;
   if (v.blob) return `<span class="blob" style="background:${v.blob}"></span>`;
   if (v.dot) return `<span class="lightbox"><span class="ldot" style="background:${v.dot}"></span></span>`;
@@ -1454,6 +1459,7 @@ async function finishGame() {
   }
   g.done = true; fx('win'); speak('E përfundove lojën dhe fitove një fytyrë'); render();
 }
+const xoWin = (c) => [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]].find(([a, b, d]) => c[a] && c[a] === c[b] && c[a] === c[d]) || null;
 function vGame() {
   const g = S.game;
   if (g.done) return kidTop('Bravo!', 'lojera') + celebrate('E përfundove lojën dhe fitove një fytyrë', 'lojera');
@@ -1466,7 +1472,7 @@ function vGame() {
   let body = ''; PLAIN.on = plainItem(it);
   const optInner = (o) => o.vis ? vis(o.vis) : o.count ? `<span class="apples ${it.opts.every((x) => (x.count || 0) <= 3) ? 'few' : ''}">${Array.from({ length: o.count }, () => pic(o.ci || 'apple')).join('')}</span>`
     : o.long ? `<span class="optlong">${esc(o.txt)}</span>` : o.txt ? `<span class="optxt">${esc(o.txt)}</span>` : o.color ? `<span style="color:${o.color}">${icon(o.i, 'fill')}</span>` : pic(o.i);
-  const opts = (list, act = 'pick') => `<div class="opts ${list.some((o) => o.long) ? 'optslong' : ''}">${list.map((o) => `<button class="opt ${o.sm ? 'sm' : o.md ? 'md' : ''} ${g.hint === o.key ? 'hint' : ''} ${g.picked === o.key ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="${act}" data-v="${esc(o.key)}">${optInner(o)}</button>`).join('')}</div>`;
+  const opts = (list, act = 'pick') => `<div class="opts ${list.some((o) => o.long) ? 'optslong' : 'n' + list.length}">${list.map((o) => `<button class="opt ${o.sm ? 'sm' : o.md ? 'md' : ''} ${g.hint === o.key ? 'hint' : ''} ${g.picked === o.key ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="${act}" data-v="${esc(o.key)}">${optInner(o)}</button>`).join('')}</div>`;
   const show = (sh) => !sh ? '' : sh.vis ? `<div class="bigpic progpic small">${vis(sh.vis)}</div>` : `<div class="card showcard">${sh.i ? (!sh.color ? pic(sh.i) : `<span style="color:${sh.color || 'var(--ink)'}">${icon(sh.i, sh.color ? 'fill' : '')}</span>`) : ''}${sh.txt ? `<span class="optxt">${esc(sh.txt)}</span>` : ''}</div>`;
   if (it.type === 'pick') {
     const arrow = it.arrow == null ? '' : `<div class="card showcard"><span style="color:var(--sun-d)">${icon('face')}</span><span class="arrowic" style="transform:rotate(${it.arrow}deg)">${icon('point')}</span></div>`;
@@ -1475,20 +1481,26 @@ function vGame() {
     body = it.open ? `<div class="bigpic reveal open" aria-live="polite">${pic(it.obj.i)}<span>${esc(it.name)}</span></div>`
       : `<button class="bigpic reveal" aria-label="Hape kutinë" data-a="reveal">${icon('gift')}</button>`;
   } else if (it.type === 'order') {
-    body = `<div class="opts">${it.opts.map((o) => { const n = it.chosen.indexOf(o.key); return `<button class="opt ${g.hint === o.key ? 'hint' : ''} ${n >= 0 ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="order" data-v="${o.key}" ${n >= 0 ? 'disabled' : ''}>${n >= 0 ? `<span class="num">${n + 1}</span>` : ''}${o.vis ? vis({ ...o.vis, cap: o.label }) : pic(o.i)}</button>`; }).join('')}</div>
+    body = `<div class="opts n${it.opts.length}">${it.opts.map((o) => { const n = it.chosen.indexOf(o.key); return `<button class="opt ${g.hint === o.key ? 'hint' : ''} ${n >= 0 ? 'picked' : ''}" aria-label="${esc(o.label)}" data-a="order" data-v="${o.key}" ${n >= 0 ? 'disabled' : ''}>${n >= 0 ? `<span class="num">${n + 1}</span>` : ''}${o.vis ? vis({ ...o.vis, cap: o.label }) : pic(o.i)}</button>`; }).join('')}</div>
       <p class="muted small" style="text-align:center">Prek fotot me radhë: çka vjen së pari, pastaj…</p>`;
   } else if (it.type === 'gonogo') {
     body = `<div class="bigpic" style="color:${it.go ? '#E0A020' : '#4A5A7A'}">${pic(it.go ? 'sun' : 'moon')}</div>
       <button class="btn btn-p btn-big" style="min-height:96px;font-size:28px" data-a="gonogo" ${g.lock ? 'disabled' : ''}>Prek!</button>`;
   } else if (it.type === 'memory') {
     body = it.phase === 'show'
-      ? `<div class="opts">${it.shown.map((o) => `<div class="opt" aria-label="${esc(o.label)}">${pic(o.i)}</div>`).join('')}</div><p class="muted" style="text-align:center;font-weight:800">Shiko mirë… do të fshihet njëri!</p>`
+      ? `<div class="opts n${it.shown.length}">${it.shown.map((o) => `<div class="opt" aria-label="${esc(o.label)}">${pic(o.i)}</div>`).join('')}</div><p class="muted" style="text-align:center;font-weight:800">Shiko mirë… do të fshihet njëri!</p>`
       : `<p style="font-size:22px;font-weight:900">${esc(it.ask)}</p><div class="card showcard small-icons">${it.left.map((o) => pic(o.i)).join('')}<span class="slot" style="width:48px;height:48px"></span></div>${opts(it.opts)}`;
   } else if (it.type === 'drag') {
     const tile = (o) => o.sw ? `<span class="swatch" style="background:${o.sw}"></span>` : o.i ? pic(o.i) : vis(o.vis);
     body = `<div class="dragwrap"><div class="dragobj" id="dragobj" aria-label="${esc(it.obj.label)}">${it.obj.vis ? vis(it.obj.vis) : pic(it.obj.i)}</div></div>
-      <div class="opts drops">${it.opts.map((o) => `<button class="opt drop ${g.hint === o.key ? 'hint' : ''}" data-a="pick" data-v="${esc(o.key)}" data-drop="${esc(o.key)}" aria-label="${esc(o.label)}">${tile(o)}<span class="droplbl">${esc(o.label)}</span></button>`).join('')}</div>
+      <div class="opts drops n${it.opts.length}">${it.opts.map((o) => `<button class="opt drop ${g.hint === o.key ? 'hint' : ''}" data-a="pick" data-v="${esc(o.key)}" data-drop="${esc(o.key)}" aria-label="${esc(o.label)}">${tile(o)}<span class="droplbl">${esc(o.label)}</span></button>`).join('')}</div>
       <p class="muted small" style="text-align:center">Mbaje figurën me gisht dhe çoje te kutia.</p>`;
+  } else if (it.type === 'pairs') {
+    body = `<div class="pairs c${it.cards.length > 8 ? 4 : it.cards.length > 4 ? 3 : 2}">${it.cards.map((c, j) => `<button class="pcard ${c.st}" data-a="pairCard" data-v="${j}" aria-label="${c.st ? 'Karta e hapur' : 'Karta e mbyllur'}" ${c.st ? 'disabled' : ''}>${c.st ? pic(c.e) : icon('star', 'fill')}</button>`).join('')}</div>`;
+  } else if (it.type === 'xo') {
+    const w = xoWin(it.cells);
+    body = `<div class="xoturn"><span class="${it.turn === 'a' && !w ? 'on' : ''}">${pic('apple')}<b>Fëmija</b></span><span class="${it.turn === 'b' && !w ? 'on' : ''}">${pic('banana')}<b>Prindi</b></span></div>
+      <div class="xo">${it.cells.map((c, j) => `<button class="pcard ${w && w.includes(j) ? 'ok' : ''}" data-a="xoCell" data-v="${j}" aria-label="${c ? (c === 'a' ? 'Mollë' : 'Banane') : 'Vend i lirë'}" ${c || w ? 'disabled' : ''}>${c ? pic(c === 'a' ? 'apple' : 'banana') : ''}</button>`).join('')}</div>`;
   } else if (it.type === 'pop') {
     body = `<div class="poparea">${it.bubbles.map((b, j) => b.gone ? '' : `<button class="bubble" style="left:${b.x}%;top:${b.y}%;width:${it.size}px;height:${it.size}px;background:radial-gradient(circle at 35% 30%,#fff 0 12%,${b.c} 13% 100%)" data-a="pop" data-v="${j}" aria-label="Flluskë"></button>`).join('')}</div>`;
   } else if (it.type === 'trace') {
@@ -1500,9 +1512,9 @@ function vGame() {
   } else {
     const steps = hasVid(it) && !g.vrec ? `<div class="vidbox"><video id="pvid" playsinline preload="auto"></video><button class="vidplay" aria-label="Shiko përsëri" data-a="vidPlay">${icon('play', 'fill')}</button></div>` : g.vrec ? '' : filmOf(it) ? filmHtml(filmOf(it)) : it.vis ? `<div class="bigpic progpic">${vis(it.vis)}</div>` : it.vis === null ? '' : it.steps ? `<div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${it.steps.map((st) => `<div class="opt" style="height:110px"><span style="font-size:60px;color:var(--teal)">${pic(st[1])}</span></div>`).join('')}</div>` : `<div class="bigpic" style="width:min(220px,60vw)">${pic(it.i)}</div>`;
     body = `<span class="parentbar">PRINDI SHËNON</span>${steps}${vidPanel(g, it)}${g.vrec ? '' : earPanel(g, it)}<p class="muted" style="font-weight:800">${esc(!hasVid(it) && filmOf(it) ? filmHint(it.hint) : it.hint)}</p>
-      <div class="stack"><button class="btn btn-p" data-a="score" data-v="0">Po, vetë</button><button class="btn btn-s" data-a="score" data-v="2">Me ndihmë</button><button class="btn btn-g" data-a="score" data-v="3">Ende jo</button></div>`;
+      <div class="scorerow"><button class="btn btn-p" data-a="score" data-v="0">Po, vetë</button><button class="btn btn-s" data-a="score" data-v="2">Me ndihmë</button><button class="btn btn-g" data-a="score" data-v="3">Ende jo</button></div>`;
   }
-  return `${head}<div class="stack" style="flex:1">${prompt}${body}<div class="feedback">${fb}</div></div>`;
+  return `${head}<div class="stack play ${it.show || it.story || it.arrow != null || it.type === 'drag' || (it.type === 'memory' && it.phase === 'ask') ? 'has-show' : ''}" style="flex:1">${prompt}${body}<div class="feedback">${fb}</div></div>`;
 }
 function onPick(key) {
   const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx];
@@ -1704,6 +1716,18 @@ const A = {
     b.gone = true; it.left--; fx('tap');
     if (it.left > 0) { const el = $app.querySelector(`.bubble[data-v="${v}"]`); if (el) el.remove(); return; }
     if (g.attempt === 0) record(true, 0); g.fb = g.mode === 'test' ? 'n' : 'ok'; if (g.mode !== 'test') { fx('ok'); speak('Bravo!'); } nextItem(1100);
+  },
+  pairCard(v) {
+    const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx]; const c = it.cards[Number(v)]; if (it.type !== 'pairs' || !c || c.st) return;
+    const prev = it.cards.find((x) => x.st === 'open'); c.st = 'open'; fx('tap');
+    if (!prev) { render(); return; }
+    if (prev.e === c.e) { prev.st = c.st = 'ok'; if (it.cards.every((x) => x.st === 'ok')) { record(true, it.miss > it.cards.length ? 1 : 0); g.fb = 'ok'; fx('ok'); speak('Bravo!'); nextItem(1500); } else { fx('ok'); render(); } return; }
+    it.miss++; g.lock = true; render(); setTimeout(() => { if (S.game !== g) return; prev.st = c.st = ''; g.lock = false; render(); }, 1100);
+  },
+  xoCell(v) {
+    const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx]; if (it.type !== 'xo' || it.cells[Number(v)] || xoWin(it.cells)) return;
+    it.cells[Number(v)] = it.turn; it.turn = it.turn === 'a' ? 'b' : 'a'; fx('tap');
+    if (xoWin(it.cells) || it.cells.every(Boolean)) { record(true, 0); g.fb = 'ok'; fx('ok'); speak('Bravo!'); nextItem(2200); } else render();
   },
   gonogo() { onGoNoGo(true); },
   order(v) { onOrder(v); },

@@ -4,7 +4,7 @@ import json, glob, os
 here = os.path.dirname(os.path.abspath(__file__))
 T = {}
 for f in sorted(glob.glob(os.path.join(here, 'p*.py'))):
-    ns = {}; exec(open(f, encoding='utf-8').read(), ns); T.update(ns['T'])
+    ns = {'here': here}; exec(open(f, encoding='utf-8').read(), ns); T.update(ns['T'])
 en = {k: v[0] for k, v in T.items()}; de = {k: v[1] for k, v in T.items()}
 out = "/* Fjalori i përkthimeve të ndërfaqes (anglisht, gjermanisht). Çelësi është teksti shqip; {0},{1}… janë numra, {s} tekst i lirë. */\n"
 out += "window.HPH_I18N.add('en', " + json.dumps(en, ensure_ascii=False, indent=0) + ");\n"

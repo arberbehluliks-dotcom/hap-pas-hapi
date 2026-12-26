@@ -57,13 +57,13 @@
     { k: 'mbushur', l: 1, R: ['Preke gotën e mbushur!', 'Preke gotën e zbrazët!'], q: 'Si është gota?', a: { i: 'cupFull', n: 'E mbushur' }, b: { i: 'cupEmpty', n: 'E zbrazët' }, g: 'Trego një gotë apo shishe të zbrazët në shtëpi.' },
     { k: 'shume', l: 1, R: ['Preke ku ka shumë mollë!', 'Preke ku ka pak mollë!'], q: 'A ka pak apo shumë mollë?', a: { e: '🍎', c: 7, n: 'Shumë' }, b: { e: '🍎', c: 2, n: 'Pak' }, g: 'Më jep shumë lodra… tani më jep pak.' },
     { k: 'hapur', l: 1, R: ['Preke librin e hapur!', 'Preke librin e mbyllur!'], q: 'Si është libri?', a: { e: '📖', n: 'I hapur' }, b: { e: '📕', n: 'I mbyllur' }, g: 'Trego: a është dera e hapur apo e mbyllur?' },
-    { k: 'gjate', l: 2, R: ['Preke lapsin e gjatë!', 'Preke lapsin e shkurtër!'], q: 'Si është lapsi?', a: { e: '✏️', w: 1.8, n: 'I gjatë' }, b: { e: '✏️', w: 0.7, n: 'I shkurtër' }, g: 'Trego diçka të gjatë në dhomë.' },
+    { k: 'gjate', l: 2, R: ['Preke lapsin e gjatë!', 'Preke lapsin e shkurtër!'], q: 'Si është lapsi?', a: { e: '✏️', w: 1.8, ph: 'laps-gjate', n: 'I gjatë' }, b: { e: '✏️', w: 0.7, ph: 'laps-shkurter', n: 'I shkurtër' }, g: 'Trego diçka të gjatë në dhomë.' },
     { k: 'nxehte', l: 2, R: ['Preke atë që është e nxehtë!', 'Preke atë që është e ftohtë!'], q: 'Si është kjo, e nxehtë apo e ftohtë?', a: { e: '☕', n: 'E nxehtë' }, b: { e: '🍦', n: 'E ftohtë' }, g: 'Çka është e nxehtë në kuzhinë?' },
     { k: 'vajza', l: 2, R: ['Preke vajzën!', 'Preke djalin!'], q: 'Kush është ky fëmijë, vajzë apo djalë?', a: { e: '👧', n: 'Vajzë' }, b: { e: '👦', n: 'Djalë' }, g: 'Ti je vajzë apo djalë?' },
     { k: 'dita', l: 2, R: ['Preke ditën!', 'Preke natën!'], q: 'Është ditë apo natë?', a: { e: '🌞', n: 'Ditë' }, b: { e: '🌙', n: 'Natë' }, g: 'Kur flemë, ditën apo natën?' },
-    { k: 'mbi', l: 2, R: ['Preke topin mbi karrige!', 'Preke topin nën karrige!'], q: 'Ku është topi?', a: { e: '🪑', o: '⚽', pos: 'up', n: 'Mbi karrige' }, b: { e: '🪑', o: '⚽', pos: 'down', n: 'Nën karrige' }, g: 'Vendose lodrën mbi tavolinë… tani nën tavolinë.' },
-    { k: 'brenda', l: 2, R: ['Preke topin brenda kutisë!', 'Preke topin jashtë kutisë!'], q: 'Ku është topi?', a: { e: '📦', o: '⚽', pos: 'in', n: 'Brenda kutisë' }, b: { e: '📦', o: '⚽', pos: 'out', n: 'Jashtë kutisë' }, g: 'Fute lodrën brenda kutisë.' },
-    { k: 'paster', l: 3, R: ['Preke maicën e pastër!', 'Preke maicën e ndotur!'], q: 'Si është maica?', a: { e: '👕', n: 'E pastër' }, b: { e: '👕', dirty: true, n: 'E ndotur' }, g: 'Çka bëjmë kur na ndotet maica?' },
+    { k: 'mbi', l: 2, R: ['Preke topin mbi karrige!', 'Preke topin nën karrige!'], q: 'Ku është topi?', a: { e: '🪑', o: '⚽', pos: 'up', ph: 'top-mbi', n: 'Mbi karrige' }, b: { e: '🪑', o: '⚽', pos: 'down', ph: 'top-nen', n: 'Nën karrige' }, g: 'Vendose lodrën mbi tavolinë… tani nën tavolinë.' },
+    { k: 'brenda', l: 2, R: ['Preke topin brenda kutisë!', 'Preke topin jashtë kutisë!'], q: 'Ku është topi?', a: { e: '📦', o: '⚽', pos: 'in', ph: 'top-brenda', n: 'Brenda kutisë' }, b: { e: '📦', o: '⚽', pos: 'out', ph: 'top-jashte', n: 'Jashtë kutisë' }, g: 'Fute lodrën brenda kutisë.' },
+    { k: 'paster', l: 3, R: ['Preke maicën e pastër!', 'Preke maicën e ndotur!'], q: 'Si është maica?', a: { e: '👕', n: 'E pastër' }, b: { e: '👕', dirty: true, ph: 'maice-ndotur', n: 'E ndotur' }, g: 'Çka bëjmë kur na ndotet maica?' },
     { k: 'shpejt', l: 3, R: ['Preke atë që ecën shpejt!', 'Preke atë që ecën ngadalë!'], q: 'Si ecën kjo kafshë, shpejt apo ngadalë?', a: { e: '🐇', n: 'Shpejt' }, b: { e: '🐢', n: 'Ngadalë' }, g: 'Ec ngadalë… tani ec shpejt.' }
   ];
 

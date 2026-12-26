@@ -52,6 +52,8 @@ TE_REJA = {
  'po-fryn': ('po fryn', '🧒🎈'), 'po-mban': ('po mban', '🧒📦'), 'po-nget': ('po e nget makinën', '🧑🚗'), 'po-vishet': ('po vishet', '🧒👕'), 'po-mbathet': ('po mbathet', '🧒👟'),
  'po-gropon': ('po gropon', '🧒⛏️'), 'po-fshin-hunden': ('po fshin hundën', '🤧'), 'po-puth': ('po puth', '😘'), 'po-rreshqet': ('po rrëshqet', '⛸️'), 'po-than': ('po than rrobat', '👕🧺'),
  'po-lekundet': ('po lëkundet', '🧒🎠'), 'po-pret-barin': ('po pret barin', '🌱✂️'), 'po-shtyn': ('po shtyn', '🧒🛒'), 'po-noton': ('po noton', '🏊'),
+ 'po-lahet': ('po lahet', '🛀'), 'ilace': ('ilaçe', '💊'), 'kulla': ('kulla me kube', '🏗️'), 'kulla-bie': ('kulla po bie', '🧱💥'), 'balon-plas': ('tullumbacja plas', '🎈💥'),
+ 'kreher': ('krehëri', 'kreher'), 'goma': ('goma', 'goma'), 'jastek': ('jastëku', 'jastek'), 'shami': ('shamia e letrës', 'shami'),
 }
 # Njerëzit në këmbë janë të gjatë e të hollë: mbahet pjesa e sipërme, që fytyra dhe veglat të shihen mirë në kartelë.
 AFRO = {'pune-mjeku', 'pune-polici', 'pune-kuzhinieri', 'pune-zjarrfikesi', 'pune-piloti', 'pune-postieri', 'pune-kamarieri', 'po-qan', 'po-qesh', 'po-pershendet',
@@ -81,6 +83,11 @@ for k, b in B.items():
     for key in b['keys']:
         if key not in SKIP or b.get('ri'): M[key] = k
 for k in set(B) - set(M.values()): os.remove(os.path.join(dst, k + '.webp')); del B[k]  # fotot që s'i përdor asnjë çelës
+sys.path.insert(0, os.path.join(here, 'tools', 'foto')); sys.dont_write_bytecode = True
+import kompozime  # pamjet e përbëra nga fotot tona (topi e kutia, lapsi, maica…)
+kompozime.ndertoj()
+for k, n in kompozime.EMRAT.items():
+    B[k] = {'n': n, 'keys': [k], 'author': 'Krijuar me AI (ChatGPT)', 'license': 'Krijuar me AI', 'page': ''}; M[k] = k
 open(os.path.join(dst, 'foto.js'), 'w', encoding='utf-8').write(
     '// Fotot reale: çelësi i figurës (emri i ikonës ose emoji) → skedari në foto/. Gjenerohet nga tools/foto/ndertoj.py.\n'
     'window.HPH_FOTO = ' + json.dumps(M, ensure_ascii=False, indent=0) + ';\n')

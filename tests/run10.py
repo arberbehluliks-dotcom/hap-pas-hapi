@@ -25,7 +25,7 @@ try:
         if k<1: page.screenshot(path=f'{OUT}/01-menyrat.png')
         for m in modes:
             page.click(f'[data-a=unitMode][data-v="{m}"]'); page.wait_for_timeout(250)
-            has=page.evaluate("!!document.querySelector('.opt, [data-a=score], [data-a=reveal]')")
+            has=page.evaluate("!!document.querySelector('.opt, .pcard, [data-a=score], [data-a=reveal]')")
             prompt=page.evaluate("(document.querySelector('.prompt, h1, .q')||{}).textContent||''")
             if not has: bad.append((mid,m))
             k+=1; page.screenshot(path=f'{OUT}/m{k:03d}-{mid}-{m}.png')
@@ -45,6 +45,19 @@ try:
         if not page.locator('[data-a=unit]').count():
             page.click('button.tile:has-text("Lojërat")'); page.wait_for_timeout(200)
         if page.locator('[data-a=kidAll]').count() and page.evaluate("!document.querySelector('[data-a=unit][data-v=\"l-vetekujdesi\"]')"): page.click('[data-a=kidAll]'); page.wait_for_timeout(150)
+    # kartat e kujtesës dhe X/O: luhen deri në fund
+    fund=[]
+    for m in ('me','xo'):
+        page.evaluate("(m)=>{__hph.S.pmode=m;__hph.S.kid={screen:'lojera'};__hph.startGame('l-lojerat')}", m); page.wait_for_timeout(200)
+        for _ in range(60):
+            if page.locator('.celebrate').count(): break
+            it=page.evaluate("(()=>{const g=__hph.S.game,it=g.items[g.idx];if(!it||g.lock)return null;if(it.type==='xo')return it.cells.findIndex(c=>!c);const o=it.cards.findIndex(c=>c.st==='open');return o>=0?it.cards.findIndex((c,j)=>j!==o&&c.e===it.cards[o].e):it.cards.findIndex(c=>!c.st)})()")
+            if it is not None and it>=0 and page.locator(f'.pcard >> nth={it}').is_enabled(): page.click(f'.pcard >> nth={it}')
+            page.wait_for_timeout(250)
+            if _==4: page.screenshot(path=f'{OUT}/loja-{m}.png')
+        fund.append((m, page.locator('.celebrate').count()))
+    print('radhë', fund)
+    if any(not x[1] for x in fund): bad.append(('radhë',fund))
     print('screens', k, 'bad', bad)
     page.wait_for_timeout(3000)
     print('TRIALS', page.evaluate("window.__db.trials.length"), page.evaluate("[...new Set(window.__db.trials.map(t=>t.mode))].join(',')"))

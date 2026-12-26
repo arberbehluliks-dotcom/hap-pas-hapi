@@ -94,5 +94,6 @@
     ['«Ia hodhi» do të thotë…', 'E mashtroi', ['Ia hodhi topin', 'Ia hodhi rrobat']]
   ];
 
+  D.MANY_PH = ['blocks', 'boots', 'sock', 'shoe', 'beads', 'glasses']; // fotot që vetë tregojnë disa copa: nuk hyjnë te «një apo shumë»
   Object.assign(D, { BANDS, GAME_BANDS, REVEAL, PLURAL, LAST, BLEND, LETTER, ALPHA, DEFS, STORIES, IDIOMS });
 })();
