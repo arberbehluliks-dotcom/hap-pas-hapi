@@ -1035,6 +1035,7 @@ window.HPH_I18N.add('en', {
 "Gjuha e lojërave": "Game language",
 "Kthimi i parave": "Refunds",
 "Çka është Hap pas Hapi dhe sa kushton": "What Hap pas Hapi is and what it costs",
+"Ndrysho moshën ose gjuhën": "Change age or language",
 "PSE? me figura": "WHY? with pictures",
 "KUR? me figura": "WHEN? with pictures",
 "Pse? Kur? me fjalë": "Why? When? in words",
@@ -2097,6 +2098,7 @@ window.HPH_I18N.add('de', {
 "Gjuha e lojërave": "Sprache der Spiele",
 "Kthimi i parave": "Rückerstattung",
 "Çka është Hap pas Hapi dhe sa kushton": "Was Hap pas Hapi ist und was es kostet",
+"Ndrysho moshën ose gjuhën": "Alter oder Sprache ändern",
 "PSE? me figura": "WARUM? mit Bildern",
 "KUR? me figura": "WANN? mit Bildern",
 "Pse? Kur? me fjalë": "Warum? Wann? mit Worten",
@@ -6499,7 +6501,8 @@ window.HPH_I18N.add('g-en', {
 "Çmimi për këtë shtet do të shpallet së shpejti.": "The price for this country will be announced soon.",
 "Gjuha e lojërave": "Game language",
 "Kthimi i parave": "Refunds",
-"Çka është Hap pas Hapi dhe sa kushton": "What Hap pas Hapi is and what it costs"
+"Çka është Hap pas Hapi dhe sa kushton": "What Hap pas Hapi is and what it costs",
+"Ndrysho moshën ose gjuhën": "Change age or language"
 });
 window.HPH_I18N.add('g-de', {
 "A e tha fëmija \"akullorja\"? Pranohet edhe fjala e tij për këtë send.": "Hat das Kind „Eis\" gesagt? Auch sein eigenes Wort dafür zählt.",
@@ -10876,5 +10879,6 @@ window.HPH_I18N.add('g-de', {
 "Çmimi për këtë shtet do të shpallet së shpejti.": "Der Preis für dieses Land wird bald bekannt gegeben.",
 "Gjuha e lojërave": "Sprache der Spiele",
 "Kthimi i parave": "Rückerstattung",
-"Çka është Hap pas Hapi dhe sa kushton": "Was Hap pas Hapi ist und was es kostet"
+"Çka është Hap pas Hapi dhe sa kushton": "Was Hap pas Hapi ist und was es kostet",
+"Ndrysho moshën ose gjuhën": "Alter oder Sprache ändern"
 });

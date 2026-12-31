@@ -34,7 +34,9 @@ try:
         g.evaluate("__hph.S.view='demo';__hph.render()"); g.click('[data-v=b2]'); g.wait_for_timeout(400)
         gl=[g.evaluate('__hph.S.child.game_lang')]; g.screenshot(path=f'{OUT}/prova{suf}.png', full_page=True)
         g.click('[data-v=me-trego]'); g.wait_for_timeout(500); gl.append(g.inner_text('#app').split('\n')[1])
-        g.evaluate("__hph.S.game=null;__hph.S.view='demo';__hph.render()"); g.click(f'[data-a=demoLang][data-v={"de" if L=="sq" else "sq"}]'); g.click('[data-a=demoTest]'); g.wait_for_timeout(400); gl.append(g.evaluate('__hph.S.game.items.length+" "+__hph.S.child.game_lang'))
+        g.evaluate("__hph.S.game=null;__hph.S.view='demo';__hph.render()"); 
+        if g.locator('.langchips').count(): errors.append(f'{L}: gjuha del edhe pas fillimit')
+        g.click('[data-a=demoBand]'); g.click(f'[data-a=demoLang][data-v={"de" if L=="sq" else "sq"}]'); g.screenshot(path=f'{OUT}/fillimi{suf}.png'); g.click('[data-v=b2]'); g.wait_for_timeout(300); g.click('[data-a=demoTest]'); g.wait_for_timeout(400); gl.append(g.evaluate('__hph.S.game.items.length+" "+__hph.S.child.game_lang'))
         # asnjë pyetje dy herë brenda një loje (përveç ushtrimeve ku përsëritja është vetë ushtrimi)
         rep=g.evaluate('''()=>{const H=__hph,out=[];const ok=['rendit-dy-here','prit-sinjalin','flluskat','ndiq-vijen','l-lojerat'];for(const id of Object.keys(H.GEN)){if(ok.includes(id))continue;const ms=(H.modesOf(id)||[]).map(m=>m[0]);for(const m of ms.length?ms:[null])for(const l of [1,2,3])for(let r=0;r<4;r++){H.S.pmode=m;const its=H.GEN[id](l);const k=its.map(i=>[i.prompt,i.ans??'',i.target??'',i.hint??'',i.story??'',JSON.stringify(i.show||i.obj||i.vis||'')].join('~'));if(new Set(k).size<k.length||its.length<2)out.push(id+'/'+m+' '+its.length)}}return [...new Set(out)]}''')
         if rep: errors.append(f'{L}: përsëritje {rep}')

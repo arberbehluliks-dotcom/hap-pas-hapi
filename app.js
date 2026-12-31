@@ -523,7 +523,10 @@ function adminStats(A) {
 function vDemo() {
   const top = `<div class="top"><button class="iconbtn" aria-label="Kthehu" data-a="demoExit">${icon('back')}</button><b class="spacer" style="font-size:19px">Provo pa llogari</b></div>`;
   if (!S.demo || !S.demo.band) {
-    return `${top}<div class="content stack"><p class="muted">Sa vjeç është fëmija? Lojërat dhe kontrolli përshtaten sipas moshës.</p>
+    const gl = (S.demo && S.demo.gl) || window.HPH_I18N.lang; // gjuha zgjidhet vetëm këtu, në fillim
+    return `${top}<div class="content stack">
+      <div class="card stack" style="gap:8px"><b>Gjuha e lojërave</b><div class="langchips" style="justify-content:flex-start" data-notr>${window.HPH_I18N.LANGS.map(([k, n2]) => `<button class="${gl === k ? 'on' : ''}" aria-pressed="${gl === k}" data-a="demoLang" data-v="${k}" lang="${k}">${n2}</button>`).join('')}</div></div>
+      <p class="muted">Sa vjeç është fëmija? Lojërat dhe kontrolli përshtaten sipas moshës.</p>
       ${D.BANDS.map((b) => `<button class="card demo-band" data-a="demoBand" data-v="${b.id}"><b>${esc(b.n)}</b><span class="muted small">${esc(b.note)}</span></button>`).join('')}
       <p class="muted small">Zgjidhni grupin që i përshtatet më shumë asaj që fëmija bën tani.</p></div>`;
   }
@@ -532,9 +535,7 @@ function vDemo() {
   const games = bandGames(S.demo.band).sort((a, c) => (a.parent_scored ? 1 : 0) - (c.parent_scored ? 1 : 0)).slice(0, 6);
   const tiles = games.map((g) => { const st = D.DOMAIN_STYLE[g.domain_id] || {}; return `<button class="tile" style="background:${st.t}" data-a="demoGame" data-v="${g.id}"><span class="circ" style="color:${st.c};border-radius:20px">${tilePic(g.id, icon(st.i))}</span><b>${esc(g.name)}</b>${g.parent_scored ? '<span class="muted small">me prindin</span>' : ''}</button>`; }).join('');
   return `${top}<div class="content stack">
-    <div class="card stack demo-note"><b>Grupi: ${esc(b.n)}</b> <span class="muted small">Asgjë nga kjo provë nuk ruhet. <button class="linkbtn" data-a="demoBand" data-v="">Ndrysho moshën</button></span>
-      <span class="small" style="font-weight:800">Gjuha e lojërave</span>
-      <div class="langchips" data-notr>${window.HPH_I18N.LANGS.map(([k, n2]) => `<button class="${gameLang() === k ? 'on' : ''}" aria-pressed="${gameLang() === k}" data-a="demoLang" data-v="${k}" lang="${k}">${n2}</button>`).join('')}</div></div>
+    <div class="card stack demo-note"><b>Grupi: ${esc(b.n)}</b> <span class="muted small">Asgjë nga kjo provë nuk ruhet. <button class="linkbtn" data-a="demoBand" data-v="">Ndrysho moshën ose gjuhën</button></span></div>
     <button class="cta" data-a="demoTest">${icon('test')}<span class="spacer"><b style="font-size:18px">Kontroll i shkurtër</b><br><span class="small" style="opacity:.9">${n} pyetje · rreth ${Math.max(3, Math.round(n * 0.5))} minuta · raport në fund</span></span>${icon('next')}</button>
     <button class="card demo-band" data-a="demoRoutine"><b>${icon('calendar')} Provo rutinën e ditës</b><span class="muted small">Fëmija sheh hapin TANI dhe atë që vjen PASTAJ, dhe e shënon vetë kur e kryen.</span></button>
     <h2>Disa lojëra</h2><div class="grid2">${tiles}</div>
@@ -1275,7 +1276,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; preloadNext(S.game); if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v51';
+const APP_VER = 'hph-v52';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1712,7 +1713,7 @@ const A = {
       S.domains = d.data; S.games = g.data; render();
     }
   },
-  demoLang(v) { S.demo.gl = v; S.child.game_lang = v; VOICE.setLang(v); render(); },
+  demoLang(v) { S.demo.gl = v; if (S.child) S.child.game_lang = v; render(); },
   demoGame(v) { S.kid = { screen: 'lojera' }; S.pmode = 'r'; startGame(v); },
   demoTest() { startGame(null, 'test'); },
   demoRoutine() { S.sched = D.DEFAULT_SCHEDULE.map(([label, ic], n) => ({ id: 'd' + n, label, icon: ic, sort: n })); S.schedDone = []; S.schedRewarded = new Set(); S.view = 'kid'; S.kid = { screen: 'orari' }; S.game = null; render(); speak(S.sched[0].label); },
