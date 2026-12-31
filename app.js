@@ -530,7 +530,7 @@ function vDemo() {
   if (!S.games.length) return `${top}<div class="content"><p class="muted">Po hapet…</p></div>`;
   const b = bandInfo(S.demo.band); const n = demoTestItems(S.demo.band, true).length;
   const games = bandGames(S.demo.band).sort((a, c) => (a.parent_scored ? 1 : 0) - (c.parent_scored ? 1 : 0)).slice(0, 6);
-  const tiles = games.map((g) => { const st = D.DOMAIN_STYLE[g.domain_id] || {}; return `<button class="tile" style="background:${st.t}" data-a="demoGame" data-v="${g.id}"><span class="circ" style="color:${st.c}">${icon(st.i)}</span><b>${esc(g.name)}</b>${g.parent_scored ? '<span class="muted small">me prindin</span>' : ''}</button>`; }).join('');
+  const tiles = games.map((g) => { const st = D.DOMAIN_STYLE[g.domain_id] || {}; return `<button class="tile" style="background:${st.t}" data-a="demoGame" data-v="${g.id}"><span class="circ" style="color:${st.c};border-radius:20px">${tilePic(g.id, icon(st.i))}</span><b>${esc(g.name)}</b>${g.parent_scored ? '<span class="muted small">me prindin</span>' : ''}</button>`; }).join('');
   return `${top}<div class="content stack">
     <div class="card stack demo-note"><b>Grupi: ${esc(b.n)}</b> <span class="muted small">Asgjë nga kjo provë nuk ruhet. <button class="linkbtn" data-a="demoBand" data-v="">Ndrysho moshën</button></span>
       <span class="small" style="font-weight:800">Gjuha e lojërave</span>
@@ -1010,12 +1010,12 @@ function vKid() {
     const inBand = (id) => (D.GAME_BANDS[id] || []).includes(bandOf()) || S.kid.all;
     const mods = [...P.UNITS.map((u) => ({ ...u, sec: USEC[u.id] })), ...L.M].filter((m) => inBand(m.id) && gameOk(m.id));
     const units = mods;
-    const tile = (m) => `<button class="tile" style="background:#fff;height:140px;font-size:17px;padding:8px" data-a="unit" data-v="${m.id}"><span class="circ" style="width:60px;height:60px;font-size:36px;background:var(--sun-l)"><span class="emo">${m.e}</span></span>${esc(m.n)}</button>`;
+    const tile = (m) => `<button class="tile" style="background:#fff;height:auto;min-height:146px;font-size:17px;padding:8px" data-a="unit" data-v="${m.id}"><span class="circ" style="width:72px;height:72px;border-radius:18px;font-size:36px;background:#fff">${tilePic(m.id, `<span class="emo">${m.e}</span>`)}</span>${esc(m.n)}</button>`;
     const utiles = L.SECS.map(([k, n]) => { const ms = mods.filter((m) => m.sec === k); return ms.length ? `<h3 class="kidh2">${esc(n)}</h3><div class="grid2">${ms.map(tile).join('')}</div>` : ''; }).join('')
       + `<button class="btn btn-g" style="margin-top:10px" data-a="kidAll">${S.kid.all ? 'Shfaq vetëm për moshën' : 'Shfaq të gjitha moshat'}</button>`;
     const artic = gameLang() !== 'sq' ? [] : S.games.filter((g) => g.domain_id === 'artikulimi' && GEN[g.id]);
     const list = (S.kid.all ? S.games.filter((g) => GEN[g.id] && gameOk(g.id)) : bandGames()).filter((g) => !/^[pl]-/.test(g.id) && g.domain_id !== 'artikulimi').sort((a, b) => S.domains.findIndex((d) => d.id === a.domain_id) - S.domains.findIndex((d) => d.id === b.domain_id));
-    return kidTop('Lojërat') + (units.length ? `<h2 class="kidh">Programi: preke · thuaje · përgjithëso</h2>${utiles}<h2 class="kidh">Lojëra të tjera</h2>` : '') + `<div class="grid2">${list.map((g) => { const st = D.DOMAIN_STYLE[g.domain_id]; return `<button class="tile" style="background:${st.t};height:170px;font-size:18px;padding:8px" data-a="play" data-v="${g.id}"><span class="circ" style="color:${st.c};width:68px;height:68px;font-size:40px">${icon(st.i)}</span>${esc(g.name)}${g.parent_scored ? '<span class="small muted">me prindin</span>' : ''}</button>`; }).join('')}</div>`
+    return kidTop('Lojërat') + (units.length ? `<h2 class="kidh">Programi: preke · thuaje · përgjithëso</h2>${utiles}<h2 class="kidh">Lojëra të tjera</h2>` : '') + `<div class="grid2">${list.map((g) => { const st = D.DOMAIN_STYLE[g.domain_id]; return `<button class="tile" style="background:${st.t};height:auto;min-height:170px;font-size:18px;padding:10px 8px" data-a="play" data-v="${g.id}"><span class="circ" style="color:${st.c};width:80px;height:80px;border-radius:20px;font-size:40px">${tilePic(g.id, icon(st.i))}</span>${esc(g.name)}${g.parent_scored ? '<span class="small muted">me prindin</span>' : ''}</button>`; }).join('')}</div>`
       + (artic.length ? `<h2 class="kidh">Artikulimi</h2><p class="muted small">Tingujt ushtrohen sipas nevojës, jo sipas moshës.</p><div class="grid2">${artic.map((g) => `<button class="tile" style="background:${D.DOMAIN_STYLE.artikulimi.t};height:150px;font-size:18px;padding:8px" data-a="play" data-v="${g.id}"><span class="circ" style="color:${D.DOMAIN_STYLE.artikulimi.c};width:64px;height:64px;font-size:40px">${icon(D.DOMAIN_STYLE.artikulimi.i)}</span>${esc(g.name)}</button>`).join('')}</div>` : '');
   }
   if (k.screen === 'aac') {
@@ -1254,9 +1254,9 @@ function startGame(gid, mode = 'loje', preset) {
   S.game = { gid, mode, items, idx: 0, sessionId, results: [], attempt: 0, fb: '', hint: null, lock: false, t0: Date.now(), lvl: mode === 'test' ? 2 : levelOf(gid) };
   S.view = 'kid'; render(); sayPrompt();
 }
-function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
+function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; preloadNext(S.game); if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v49';
+const APP_VER = 'hph-v50';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1388,6 +1388,9 @@ for (const m of L.M) GEN[m.id] = (lvl, n) => { const mk = m.modes[S.pmode] ? S.p
 // vizatimi i figurave të programit (emoji, ngjyra, skena)
 // foto reale kur e kemi, përndryshe ikona ose emoji
 const PH = window.HPH_FOTO || {};
+// menuja: një foto për çdo lojë; pa foto mbetet ikona
+const TILE_PH = {'p-objektet': 'molle', 'p-veprimet': 'po-vrapon', 'p-ngjyrat': 'ngjyra', 'p-konceptet': 'kuti', 'p-emocionet': 'emo-lumtur', 'p-kategorite': 'qen', 'p-dhomat': 'shtepi', 'p-profesionet': 'pune-mjeku', 'l-imitimi': 'ben-duartroket', 'l-imitimi-obj': 'luge', 'l-instruksionet': 'top-brenda', 'l-vemendja': 'sy', 'l-imitimi-verbal': 'goje', 'l-trupi': 'njeri-femije', 'l-funksioni': 'celes', 'l-bashke': 'corape', 'l-konceptet2': 'top-mbi', 'l-pojo': 'gisht-po', 'l-klasifiko': 'kosh', 'l-gabim': 'gabim-peshk-peme', 'l-lojerat': 'po-luan', 'l-nuk-shkon': 'emo-menduar', 'l-thuaj': 'llambe-tavani', 'l-vendet': 'shkolle', 'l-pyetjet': 'market', 'l-rreth-meje': 'njeri-djale', 'l-tregimet': 'liber-hapur', 'l-aktivitetet': 'sapun', 'l-pershkruaj': 'aparat-foto', 'l-peremrat': 'njeri-djem', 'l-kerkesat': 'zarf', 'l-vizuale': 'puzzle', 'l-motorika-fine': 'gersher', 'l-motorika-globale': 'po-kercen', 'l-vetekujdesi': 'po-lan-dhembet', 'me-trego': 'banane', 'pjeset-trupit': 'dore', 'madh-vogel': 'elefant', 'pak-shume': 'luleshtrydhe', 'loja-motit': 'diell', 'cka-nuk-shkon': 'peshk', 'zerat-kafsheve': 'lope', 'emerto': 'mikrofon', 'si-ndihet': 'emo-habitur', 'nje-shume': 'libra', 'radhit-hapat': 'po-mbathet', 'cfare-u-zhduk': 'kapele', 'ciftet-fjaleve': 'vesh', 'perserit': 'vesh', 'trego-historine': 'liber', 'tregoja-mamit': 'njeri-mami', 'kerko-me-figure': 'arush', 'ku-po-shikon': 'syze', 'prit-sinjalin': 'ore-alarm', 'bej-si-une': 'po-pershendet', 'bej-te-kunderten': 'ben-dore-lart', 'ndiq-vijen': 'laps', 'flluskat': 'duar-shkume', 'vendose-ne-kuti': 'kuti', 'rendit-dy-here': 'kube', 'cfare-eshte': 'dhurate', 'ploteso-fjaline': 'flete-shkrimi', 'kupto-tregimin': 'po-lexon', 'rimat': 'fizarmonike', 'rrokjet': 'po-kendon', 'shprehjet': 'po-telefonon', 'prek-e-shiko': 'top', 'imitim-objekte': 'gote', 'tingulli-pare': 'mi', 'tingulli-fundit': 'mace', 'shkronja-e-pare': 'libra', 'bashko-tingujt': 'puzzle'};
+const tilePic = (id, other) => TILE_PH[id] ? `<img class="ph" draggable="false" src="foto/${TILE_PH[id]}.webp" alt="" loading="lazy" decoding="async">` : other;
 const ph = (k, cls = '', st = '') => PH[k] && !PLAIN.on ? `<img class="ph ${cls}" draggable="false" src="foto/${PH[k]}.webp" alt="" decoding="async"${st ? ` style="${st}"` : ''}>` : '';
 // kur s'ka foto: figura me ngjyra në vend të vizatimit me vija
 const EMO_OF = { apple: '🍎', banana: '🍌', orange: '🍊', bread: '🍞', icecream: '🍦', spoon: '🥄', ball: '⚽', blocks: '🧱', book: '📕', car: '🚗', chair: '🪑', bed: '🛏️', box: '📦', shoe: '👟', shirt: '👕', pants: '👖', sock: '🧦', cap: '🧢', jacket: '🧥', glasses: '🕶️', boots: '👢', scarf: '🧣', umbrella: '☂️', soap: '🧼', brush: '🪥', toilet: '🚽', paper: '🧻', towel: '🧺', drop: '💧', hands: '🧼', coat: '🧥', tapOn: '🚰', ear: '👂', eye: '👁️', nose: '👃', mouth: '👄', hand: '🖐️', foot: '🦶', head: '🧒', sun: '☀️', rain: '🌧️', snow: '❄️', home: '🏠', music: '🎵', beads: '📿', happy: '😀', sad: '😢', angry: '😠', surprised: '😮', sleep: '😴', eat: '🍽️', clap: '👏', handUp: '🙋', wave: '👋', run: '🏃', moon: '🌙', sofa: '🛋️' };
@@ -1431,6 +1434,13 @@ function record(correct, prompt) {
   const g = S.game, it = g.items[g.idx];
   g.results.push({ dom: it.dom || (S.games.find((x) => x.id === it.game) || {}).domain_id, game: it.game, correct, prompt, mode: it.mode, item: it.target, voiced: it.voiced });
   enqueue('trials', { session_id: g.sessionId, child_id: S.childId, game_id: it.game, level: g.lvl, correct, prompt_level: prompt, response_ms: Date.now() - g.t0, item: it.target ? String(GT(it.target)).slice(0, 80) : null, mode: it.mode || null, ...(isVoiceItem(it) && VOICE.canListen() ? { voiced: !!it.voiced } : {}) });
+}
+// fotot e pyetjes tjetër merren përpara, që të jenë gati kur të dalë ajo
+const seenPh = new Set();
+function preloadNext(g) {
+  const it = g.items[g.idx + 1]; if (!it) return;
+  const keys = new Set(); const walk = (o, d) => { if (!o || d > 5) return; if (typeof o === 'string') { if (PH[o]) keys.add(PH[o]); } else if (typeof o === 'object') Object.values(o).forEach((x) => walk(x, d + 1)); }; walk(it, 0);
+  keys.forEach((k) => { if (!seenPh.has(k)) { seenPh.add(k); new Image().src = `foto/${k}.webp`; } });
 }
 function nextItem(delay) {
   const g = S.game; g.lock = true; render();
