@@ -1062,17 +1062,19 @@ const parentItem = (game, dom, prompt, i, hint) => ({ type: 'parent', game, dom,
 const GEN = {
   'me-trego': (lvl, n = 6) => pickN(D.OBJ, n).map((t) => pickItem('me-trego', 'kuptimi', `Më trego ${t.acc}`, [O(t), ...pickN(D.OBJ, ND(lvl), [t]).map(O)], t.id)),
   'pjeset-trupit': (lvl, n = 6) => Array.from({ length: n }, () => { const t = pickN(D.BODY, 1)[0]; return pickItem('pjeset-trupit', 'kuptimi', `Më trego ${t.acc}`, [O(t), ...pickN(D.BODY, ND(lvl), [t]).map(O)], t.id); }),
-  'madh-vogel': (lvl, n = 6) => Array.from({ length: n }, (_, k) => {
-    const v = k % 3, flip = Math.random() < 0.5;
-    if (v === 0) return pickItem('madh-vogel', 'konceptet', flip ? 'Cili top është i madh?' : 'Cili top është i vogël?', [{ key: 'big', i: 'ball', label: 'Top i madh' }, { key: 'mid', i: 'ball', label: 'Top i mesëm', md: true }, { key: 'small', i: 'ball', label: 'Top i vogël', sm: true }], flip ? 'big' : 'small');
-    if (v === 1) return pickItem('madh-vogel', 'konceptet', flip ? 'Ku është topi brenda kutisë?' : 'Ku është topi jashtë kutisë?', [{ key: 'in', i: 'top-brenda', label: 'Brenda' }, { key: 'out', i: 'top-jashte', label: 'Jashtë' }, { key: 'none', i: 'box', label: 'Kutia pa top' }], flip ? 'in' : 'out');
-    return pickItem('madh-vogel', 'konceptet', flip ? 'Cila gotë është plot?' : 'Cila gotë është bosh?', [{ key: 'full', i: 'cupFull', label: 'Plot' }, { key: 'half', i: 'cupHalf', label: 'Gjysmë' }, { key: 'empty', i: 'cupEmpty', label: 'Bosh' }], flip ? 'full' : 'empty');
-  }),
-  'pak-shume': (lvl, n = 6) => Array.from({ length: n }, () => {
+  'madh-vogel': (lvl, n = 6) => {
+    const size = ([i, big, small]) => (flip) => pickItem('madh-vogel', 'konceptet', flip ? big : small, [{ key: 'big', i, label: 'I madh' }, { key: 'mid', i, label: 'I mesëm', md: true }, { key: 'small', i, label: 'I vogël', sm: true }], flip ? 'big' : 'small');
+    const box = (flip) => pickItem('madh-vogel', 'konceptet', flip ? 'Ku është topi brenda kutisë?' : 'Ku është topi jashtë kutisë?', [{ key: 'in', i: 'top-brenda', label: 'Brenda' }, { key: 'out', i: 'top-jashte', label: 'Jashtë' }, { key: 'none', i: 'box', label: 'Kutia pa top' }], flip ? 'in' : 'out');
+    const cup = (flip) => pickItem('madh-vogel', 'konceptet', flip ? 'Cila gotë është plot?' : 'Cila gotë është bosh?', [{ key: 'full', i: 'cupFull', label: 'Plot' }, { key: 'half', i: 'cupHalf', label: 'Gjysmë' }, { key: 'empty', i: 'cupEmpty', label: 'Bosh' }], flip ? 'full' : 'empty');
+    const chair = (flip) => pickItem('madh-vogel', 'konceptet', flip ? 'Ku është topi mbi karrige?' : 'Ku është topi nën karrige?', [{ key: 'up', i: 'top-mbi', label: 'Mbi karrige' }, { key: 'down', i: 'top-nen', label: 'Nën karrige' }, { key: 'none', i: 'chair', label: 'Karrigia pa top' }], flip ? 'up' : 'down');
+    const [a, b, c] = pickN(D.SIZES, 3).map(size);
+    return [a, box, cup, b, chair, c].slice(0, n).map((f) => f(Math.random() < 0.5)); // çdo figurë vetëm një herë
+  },
+  'pak-shume': (lvl, n = 6) => pickN(D.COUNT, n).map(([i, w]) => {
     const c = pickN([1, 2, 3, 4, 5, 6], 3); const more = Math.random() < 0.5; const best = more ? Math.max(...c) : Math.min(...c);
-    return pickItem('pak-shume', 'konceptet', more ? 'Ku ka më shumë mollë?' : 'Ku ka më pak mollë?', c.map((x) => ({ key: 'c' + x, count: x, label: `${x} mollë` })), 'c' + best);
+    return pickItem('pak-shume', 'konceptet', more ? `Ku ka më shumë ${w}?` : `Ku ka më pak ${w}?`, c.map((x) => ({ key: 'c' + x, count: x, ci: i, label: w === 'mollë' ? `${x} mollë` : String(x) })), 'c' + best);
   }),
-  'loja-motit': (lvl, n = 6) => pickN(D.OBJ.filter((o) => o.weather), n).map((t) => pickItem('loja-motit', 'kategorite', `${t.n}: kur e përdorim?`, [{ key: 'sun', i: 'sun', label: 'Me diell' }, { key: 'rain', i: 'rain', label: 'Me shi' }, { key: 'snow', i: 'snow', label: 'Me borë' }], t.weather, { show: { i: t.i, label: t.n } })),
+  'loja-motit': (lvl, n = 6) => pickN(D.WEATHER, n).map((t) => pickItem('loja-motit', 'kategorite', t.pl ? `${t.n}: kur i përdorim?` : `${t.n}: kur e përdorim?`, [{ key: 'sun', i: 'sun', label: 'Me diell' }, { key: 'rain', i: 'rain', label: 'Me shi' }, { key: 'snow', i: 'snow', label: 'Me borë' }], t.weather, { show: { i: t.i, label: t.n } })),
   'cka-nuk-shkon': (lvl, n = 5) => Array.from({ length: n }, () => {
     const cats = ['ushqim', 'veshje', 'lodra']; const c = pickN(cats, 1)[0];
     const same = pickN(D.OBJ.filter((o) => o.cat === c), 3); const odd = pickN(D.OBJ.filter((o) => o.cat !== c && o.cat !== 'shtepia'), 1)[0];
@@ -1089,14 +1091,15 @@ const GEN = {
   'emerto': (lvl, n = 5) => pickN(D.OBJ, n).map((o) => ({ ...parentItem('emerto', 'folurit', 'Si quhet kjo?', o.i, `A e tha fëmija "${o.n.toLowerCase()}"? Pranohet edhe fjala e tij për këtë send.`), target: o.n })),
   'ploteso-fjaline': (lvl, n = 4) => pickN(D.STEMS, n).map((s) => parentItem('ploteso-fjaline', 'folurit', s.t, s.i, `Përgjigja: ${s.a}. A e plotësoi fëmija?`)),
   'ciftet-fjaleve': (lvl, n = 3) => pickN(D.PAIRS, n).map((p) => parentItem('ciftet-fjaleve', 'artikulimi', p.t, 'mouth', `Thoni të dy fjalët ngadalë (${p.note}). A i tha fëmija qartë dhe ndryshe nga njëra-tjetra?`)),
-  'kerko-me-figure': (lvl, n = 3) => Array.from({ length: n }, () => parentItem('kerko-me-figure', 'aac', 'Kërko me figurë', '🧸', 'Vendoseni lodrën e preferuar larg, por në sy. A e kërkoi fëmija me figurë, me gjest ose me fjalë?'))
+  'kerko-me-figure': (lvl, n = 3) => [['🧸', 'Vendoseni lodrën e preferuar larg, por në sy. A e kërkoi fëmija me figurë, me gjest ose me fjalë?'], ['🍎', 'Mbajeni ushqimin e preferuar në një enë të mbyllur që shihet. A e kërkoi fëmija me figurë, me gjest ose me fjalë?'], ['⚽', 'Luani me top, pastaj mbajeni në dorë dhe prisni. A e kërkoi fëmija me figurë, me gjest ose me fjalë?']].slice(0, n).map(([i, h]) => parentItem('kerko-me-figure', 'aac', 'Kërko me figurë', i, h))
 };
 /* lojërat e reja */
 Object.assign(GEN, {
   'rendit-dy-here': () => {
     const T = [{ key: 'A', i: 'star', color: '#C0392B', label: 'Yll i kuq' }, { key: 'B', i: 'ball', color: '#2E5FA8', label: 'Top i kaltër' }];
     const cards = [{ i: 'ball', color: '#C0392B', col: 'A', shp: 'B', label: 'Top i kuq' }, { i: 'star', color: '#2E5FA8', col: 'B', shp: 'A', label: 'Yll i kaltër' }];
-    const seq = (rule, n) => Array.from({ length: n }, () => { const c = pickN(cards, 1)[0]; return { type: 'pick', game: 'rendit-dy-here', dom: 'ekzekutive', prompt: rule === 'col' ? 'Sipas NGJYRËS: ku shkon kjo kartë?' : 'Tani sipas FORMËS: ku shkon kjo kartë?', opts: T, ans: c[rule], show: { i: c.i, color: c.color, label: c.label } }; });
+    const first = Math.random() < 0.5 ? 0 : 1; // kartat ndërrohen me radhë, kurrë dy herë rresht e njëjta
+    const seq = (rule, n) => Array.from({ length: n }, (_, k) => { const c = cards[(k + first) % 2]; return { type: 'pick', game: 'rendit-dy-here', dom: 'ekzekutive', prompt: rule === 'col' ? 'Sipas NGJYRËS: ku shkon kjo kartë?' : 'Tani sipas FORMËS: ku shkon kjo kartë?', opts: T, ans: c[rule], show: { i: c.i, color: c.color, label: c.label } }; });
     return [...seq('col', 4), ...seq('shp', 4)];
   },
   'bej-te-kunderten': () => D.OPPOSITE.map(([t, i]) => parentItem('bej-te-kunderten', 'ekzekutive', t, i, 'Jepni urdhrin pa e bërë vetë lëvizjen. A bëri fëmija të kundërtën?')),
@@ -1246,6 +1249,22 @@ async function showLocalPrices() {
     const set = (k, v) => { const el = document.querySelector(`[data-price=${k}]`); if (el && v) el.textContent = v.formattedTotals.total; };
     set('month', m); set('year', y); } catch (e) {}
 }
+/* pa përsëritje: asnjë pyetje nuk del dy herë brenda një loje dhe, kur ka mjaft të tjera, as në lojën tjetër me radhë */
+const REPEAT_OK = ['rendit-dy-here', 'prit-sinjalin', 'flluskat', 'ndiq-vijen', 'l-lojerat']; // aty përsëritja është vetë ushtrimi
+const itemKey = (it) => [it.prompt, it.ans ?? '', it.target ?? '', it.hint ?? '', it.story ?? '', JSON.stringify(it.show || it.obj || it.vis || '')].join('~');
+function noRepeats() {
+  const last = {};
+  Object.keys(GEN).filter((id) => !REPEAT_OK.includes(id)).forEach((id) => {
+    const make = GEN[id];
+    GEN[id] = (...a) => {
+      const base = make(...a); const want = base.length; const old = last[id] || new Set(); const seen = new Set(); const out = []; const spare = [];
+      const take = (its) => its.forEach((it) => { const k = itemKey(it); if (seen.has(k) || out.length >= want) return; if (old.has(k)) { spare.push([k, it]); return; } seen.add(k); out.push(it); });
+      take(base); for (let r = 0; r < 12 && out.length < want; r++) take(make(...a));
+      spare.forEach(([k, it]) => { if (out.length < want && !seen.has(k)) { seen.add(k); out.push(it); } });
+      last[id] = seen; return out;
+    };
+  });
+}
 function startGame(gid, mode = 'loje', preset) {
   if (paywall()) return;
   const items = preset || (mode === 'test' ? (S.demo ? demoTestItems(S.demo.band) : testItems()) : GEN[gid](bandOf() === 'b1' ? 1 : levelOf(gid)));
@@ -1256,7 +1275,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; preloadNext(S.game); if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v50';
+const APP_VER = 'hph-v51';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -2068,6 +2087,7 @@ document.addEventListener('submit', async (e) => {
   }
 });
 
+noRepeats();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
 if (location.hostname === 'localhost') window.__hph = { S, render, loadGoalTrials, startGame, GEN, modesOf }; // vetëm për provat lokale
 boot();

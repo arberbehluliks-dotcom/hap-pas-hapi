@@ -141,8 +141,17 @@
     { id: 'lumtur', n: 'I lumtur', q: 'Kush është i lumtur?', i: 'happy' },
     { id: 'merzitur', n: 'I mërzitur', q: 'Kush është i mërzitur?', i: 'sad' },
     { id: 'habitur', n: 'I habitur', q: 'Kush është i habitur?', i: 'surprised' },
-    { id: 'zemeruar', n: 'I zemëruar', q: 'Kush është i zemëruar?', i: 'angry' }
+    { id: 'zemeruar', n: 'I zemëruar', q: 'Kush është i zemëruar?', i: 'angry' },
+    { id: 'pergjumur', n: 'I përgjumur', q: 'Kush është i përgjumur?', i: '😴' },
+    { id: 'menduar', n: 'I menduar', q: 'Kush është i menduar?', i: '🤔' }
   ];
+  // madhësitë: [figura, pyetja për të madhin, pyetja për të voglin]
+  const SIZES = [['ball', 'Cili top është i madh?', 'Cili top është i vogël?'], ['car', 'Cila makinë është e madhe?', 'Cila makinë është e vogël?'], ['apple', 'Cila mollë është e madhe?', 'Cila mollë është e vogël?'],
+    ['🧸', 'Cili arush është i madh?', 'Cili arush është i vogël?'], ['🐟', 'Cili peshk është i madh?', 'Cili peshk është i vogël?'], ['cap', 'Cila kapelë është e madhe?', 'Cila kapelë është e vogël?']];
+  // pak / shumë: [figura, fjala në shumës]
+  const COUNT = [['apple', 'mollë'], ['ball', 'topa'], ['🐟', 'peshq'], ['🍓', 'luleshtrydhe'], ['car', 'makina'], ['banana', 'banane'], ['🧸', 'arushë']];
+  const WEATHER = [...OBJ.filter((o) => o.weather && o.cat !== 'ushqim').map((o) => ({ ...o, pl: ['syze', 'cizme'].includes(o.id) })), { id: 'doreza', n: 'Dorezat', i: '🧤', weather: 'snow', pl: true }, { id: 'shall', n: 'Shalli', i: '🧣', weather: 'snow' },
+    { id: 'cizmedimri', n: 'Çizmet e dimrit', i: '🥾', weather: 'snow', pl: true }, { id: 'xhakete', n: 'Xhaketa e ngrohtë', i: '🧥', weather: 'snow' }, { id: 'shkurta', n: 'Pantallonat e shkurta', i: '🩳', weather: 'sun', pl: true }];
   const ACTIONS = [
     { t: 'Duartrokit!', i: 'clap' },
     { t: 'Ngri dorën lart!', i: 'handUp' },
@@ -310,5 +319,5 @@
     'America/Toronto': 'Kanada', 'America/Vancouver': 'Kanada', 'America/Montreal': 'Kanada', 'America/Edmonton': 'Kanada', 'America/Winnipeg': 'Kanada', 'America/Halifax': 'Kanada',
     'Australia/Sydney': 'Australi', 'Australia/Melbourne': 'Australi', 'Australia/Perth': 'Australi', 'Australia/Brisbane': 'Australi', 'Asia/Dubai': 'Emiratet e Bashkuara Arabe', 'Asia/Qatar': 'Katar'
   };
-  window.HPH_DATA = { SEATS, TZ, RAJONET, VENDET, I, OBJ, BODY, FEEL, ACTIONS, OBJ_ACTIONS, ANIMALS, STEMS, PAIRS, SEQS, AAC, AAC_CATS, COACH, DEFAULT_SCHEDULE, DOMAIN_STYLE, PRACTICE_TIP, CONSENT, SYLL, RHYMES, FIRST, WORD_LISTS, OPPOSITE };
+  window.HPH_DATA = { SIZES, COUNT, WEATHER, SEATS, TZ, RAJONET, VENDET, I, OBJ, BODY, FEEL, ACTIONS, OBJ_ACTIONS, ANIMALS, STEMS, PAIRS, SEQS, AAC, AAC_CATS, COACH, DEFAULT_SCHEDULE, DOMAIN_STYLE, PRACTICE_TIP, CONSENT, SYLL, RHYMES, FIRST, WORD_LISTS, OPPOSITE };
 })();
