@@ -222,11 +222,11 @@ function afterRender() {
 function render() {
   const v = S.view;
   if (v !== lastView) { lastView = v; window.scrollTo(0, 0); }
-  const html = v === 'auth' ? vAuth() : v === 'demo' ? vDemo() : v === 'admin' ? vAdmin() : v === 'abonimi' ? vAbonimi() : v === 'goalForm' ? vGoalForm() : v === 'adminChild' ? vAdminChild() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
+  const html = v === 'auth' ? vAuth() : v === 'demo' ? vDemo() : v === 'katalogu' ? vKatalogu() : v === 'admin' ? vAdmin() : v === 'abonimi' ? vAbonimi() : v === 'goalForm' ? vGoalForm() : v === 'adminChild' ? vAdminChild() : v === 'newpass' ? vNewPass() : v === 'newchild' ? vChildForm(null) : v === 'consent' ? vConsent()
     : v === 'parent' ? vParent() : v === 'zeri' ? vZeri() : v === 'orariEdit' ? vOrariEdit() : v === 'pyetesori' ? vPyetesori() : v === 'pyetesoriR' ? vPyetesoriR() : v === 'logoform' ? vLogoForm() : v === 'kid' ? vKid() : v === 'report' ? vReport()
     : v === 'waiting' ? `<div class="auth stack"><div class="logo"><img src="icon.svg" alt="">Hap pas Hapi</div><div class="card stack"><h2>Ende asnjë fëmijë</h2><p class="muted">Si terapist, i shihni fëmijët kur prindi ju fton. Hapni lidhjen e ftesës që ju dërgoi prindi, pastaj hyni me këtë llogari.</p></div><button class="btn btn-g" data-a="signOut">Dil nga llogaria</button></div>`
     : `<div class="boot"><p>Po hapet…</p></div>`;
-  $app.innerHTML = (S.asParent && ['parent', 'newchild', 'consent'].includes(v) ? asParentBar() : '') + html;
+  $app.innerHTML = (S.asParent && ['parent', 'newchild', 'consent'].includes(v) ? asParentBar() : v === 'kid' && S.demo && S.demo.admin ? katBar() : '') + html;
   $app.className = v === 'kid' ? 'kid' : '';
   if (v !== 'kid') window.HPH_I18N.apply($app);
   else if (gameLang() !== 'sq') window.HPH_I18N.apply($app, 'g-' + gameLang());
@@ -283,7 +283,7 @@ async function loadAdmin() {
   S.admin = { o: o.data, users: (pp2 && Array.isArray(pp2.data) && pp2.data) || u.data || [], kids: k.data || [], st: st.data || {}, ins: ins.data || {}, rg: rg.data || {}, subs: (sbs && sbs.data) || {}, errs: (ers && ers.data) || {} }; render();
 }
 function vAdmin() {
-  const go = '<div class="noprint" style="flex:none;padding:4px 0 8px"><button class="btn btn-p btn-big" style="width:100%" data-a="enterParent">' + icon('face') + ' Hyr si prind: shiko lojërat</button></div>';
+  const go = `<div class="noprint stack" style="flex:none;padding:4px 0 8px;gap:8px"><button class="btn btn-p btn-big" style="width:100%" data-a="katalogu">${icon('cards')} Shiko të gjitha lojërat</button><button class="btn btn-s" style="width:100%" data-a="enterParent">${icon('face')} Hyr si prind</button></div>`;
   const top = `<div class="top"><div class="logo spacer"><img src="icon.svg" alt="">Admin</div><button class="btn btn-g" style="min-height:44px" data-a="adminReload">Rifresko</button><button class="btn btn-g" style="min-height:44px" data-a="signOut">Dil</button></div>`;
   const A = S.admin;
   if (!A) return top + '<div class="content"><p class="muted">Po hapet…</p></div>';
@@ -520,6 +520,30 @@ function adminStats(A) {
 }
 
 /* ---------- prova pa llogari ---------- */
+/* administratori: të gjitha lojërat, për çdo moshë, gjuhë dhe vështirësi. Punon si prova pa llogari, prandaj asgjë nuk ruhet. */
+const demoHome = () => (S.demo && S.demo.admin ? 'katalogu' : 'demo');
+function vKatalogu() {
+  const K = S.demo; const inAge = (id) => !K.age || (D.GAME_BANDS[id] || []).includes(K.age);
+  const chips = (act, cur, list) => `<div class="admf">${list.map(([k, n]) => `<button class="${cur === k ? 'on' : ''}" aria-pressed="${cur === k}" data-a="${act}" data-v="${k}">${esc(n)}</button>`).join('')}</div>`;
+  const un = K.unit && [...P.UNITS, ...L.M].find((x) => x.id === K.unit);
+  const top = `<div class="top"><button class="iconbtn" aria-label="Kthehu" data-a="${un ? 'katUnit' : 'katExit'}" data-v="">${icon('back')}</button><b class="spacer" style="font-size:19px">${un ? esc(un.n) : 'Të gjitha lojërat'}</b></div>`;
+  if (!S.games.length) return `${top}<div class="content"><p class="muted">Po hapet…</p></div>`;
+  if (un) return `${top}<div class="content stack">${modesOf(un.id).map(([m, md]) => `<button class="modebtn m-${'reg'.includes(m) && m.length === 1 ? m : 'x'}" data-a="katMode" data-v="${m}"><span class="mv">Hap</span><span class="spacer"><b>${esc(md.n)}</b><span class="small"><span>${esc(md.note || '')}</span>${md.items ? ` <span>${md.items.length} pyetje.</span>` : ''}${md.band ? ` <span>Nga ${esc(bandInfo(md.band).short)} vjeç.</span>` : ''}</span></span></button>`).join('')}</div>`;
+  const tile = (id, n, other, act) => `<button class="tile" style="background:#fff;height:auto;min-height:146px;font-size:17px;padding:8px" data-a="${act}" data-v="${id}"><span class="circ" style="width:72px;height:72px;border-radius:18px;font-size:36px;background:#fff">${tilePic(id, other)}</span>${esc(n)}</button>`;
+  let sum = 0; const sec = (n, list) => { sum += list.length; return list.length ? `<h2>${esc(n)}</h2><div class="grid2">${list.join('')}</div>` : ''; };
+  const SEC = { 'p-objektet': 'fjalori', 'p-veprimet': 'fjalori', 'p-emocionet': 'fjalori', 'p-dhomat': 'fjalori', 'p-profesionet': 'fjalori', 'p-ngjyrat': 'konceptet', 'p-konceptet': 'konceptet', 'p-kategorite': 'menduarit' };
+  const mods = [...P.UNITS.map((u) => ({ ...u, sec: SEC[u.id] })), ...L.M].filter((m) => inAge(m.id) && gameOk(m.id));
+  const rest = S.games.filter((g) => GEN[g.id] && !/^[pl]-/.test(g.id) && inAge(g.id) && gameOk(g.id));
+  const body = L.SECS.map(([k, n]) => sec(n, mods.filter((m) => m.sec === k).map((m) => tile(m.id, m.n, `<span class="emo">${m.e}</span>`, 'katUnit')))).join('')
+    + S.domains.map((d) => sec(d.name, rest.filter((g) => g.domain_id === d.id).map((g) => tile(g.id, g.name, icon((D.DOMAIN_STYLE[d.id] || {}).i || 'cards'), 'katGame')))).join('');
+  const LV = { 1: 'Lehtë', 2: 'Mesatare', 3: 'Vështirë' }; const lang = window.HPH_I18N.LANGS.find(([k]) => k === gameLang())[1];
+  return `${top}<div class="content stack"><div class="card stack" style="gap:10px"><div class="row"><span class="spacer"><b>${sum} lojëra</b><br><span class="muted small">${K.age ? esc(bandInfo(K.age).n) : 'Të gjitha moshat'} · ${LV[K.lvl]} · ${lang}</span></span><button class="btn btn-s" style="min-height:42px" data-a="katF" aria-expanded="${!!K.f}">${K.f ? 'Mbyll' : 'Ndrysho'}</button></div>
+    ${K.f ? `<b class="small">Mosha</b>${chips('katAge', K.age || '', [['', 'Të gjitha'], ...D.BANDS.map((b) => [b.id, b.n])])}<b class="small">Vështirësia</b>${chips('katLvl', String(K.lvl), Object.entries(LV))}<b class="small">Gjuha</b>${chips('demoLang', gameLang(), window.HPH_I18N.LANGS)}` : ''}
+    <p class="muted small">Asgjë që luani këtu nuk ruhet dhe nuk hyn në statistika.</p></div>
+    ${body}<h2>Pjesët e tjera të fëmijës</h2><div class="grid2"><button class="tile" style="background:#fff;min-height:120px;height:auto" data-a="demoRoutine"><span class="circ">${icon('calendar')}</span>Orari i ditës</button><button class="tile" style="background:#fff;min-height:120px;height:auto" data-a="katAac"><span class="circ">${icon('talkBoard')}</span>Fol me figura</button></div></div>`;
+}
+const katBar = () => S.game && !S.game.done ? `<div class="katbar"><button data-a="katNav" data-v="-1" ${S.game.idx ? '' : 'disabled'}>‹ Prapa</button><button data-a="katNew">Pyetje të tjera</button><button data-a="katNav" data-v="1">Kalo ›</button></div>` : '';
+function katHome() { S.game = null; S.view = 'katalogu'; render(); window.scrollTo(0, S.demo.y || 0); }
 function vDemo() {
   const top = `<div class="top"><button class="iconbtn" aria-label="Kthehu" data-a="demoExit">${icon('back')}</button><b class="spacer" style="font-size:19px">Provo pa llogari</b></div>`;
   if (!S.demo || !S.demo.band) {
@@ -1055,7 +1079,7 @@ function celebrate(text, back) {
 }
 
 /* ---------- lojërat ---------- */
-const levelOf = (gid) => { const p = S.sp.find((x) => x.game_id === gid); const v = p ? Number(p.recent_pct) : null; return v == null || v < 50 ? 1 : v < 80 ? 2 : 3; };
+const levelOf = (gid) => { if (S.demo && S.demo.lvl) return S.demo.lvl; const p = S.sp.find((x) => x.game_id === gid); const v = p ? Number(p.recent_pct) : null; return v == null || v < 50 ? 1 : v < 80 ? 2 : 3; };
 const O = (o) => ({ key: o.id || o.key, i: o.i, label: o.n || o.label });
 const ND = (lvl) => Math.max(2, lvl); // gjithmonë të paktën 3 zgjedhje: e sakta dhe dy të tjera
 const pickItem = (game, dom, prompt, opts, ans, extra = {}) => ({ type: 'pick', game, dom, prompt, opts: extra.noShuffle ? opts : shuffle(opts), ans, ...extra });
@@ -1268,7 +1292,7 @@ function noRepeats() {
 }
 function startGame(gid, mode = 'loje', preset) {
   if (paywall()) return;
-  const items = preset || (mode === 'test' ? (S.demo ? demoTestItems(S.demo.band) : testItems()) : GEN[gid](bandOf() === 'b1' ? 1 : levelOf(gid)));
+  const items = preset || (mode === 'test' ? (S.demo ? demoTestItems(S.demo.band) : testItems()) : GEN[gid](bandOf() === 'b1' && !(S.demo && S.demo.lvl) ? 1 : levelOf(gid)));
   const sessionId = uuid();
   enqueue('sessions', { id: sessionId, child_id: S.childId, kind: mode === 'test' ? 'test' : 'loje' });
   S.game = { gid, mode, items, idx: 0, sessionId, results: [], attempt: 0, fb: '', hint: null, lock: false, t0: Date.now(), lvl: mode === 'test' ? 2 : levelOf(gid) };
@@ -1276,7 +1300,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; preloadNext(S.game); if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v52';
+const APP_VER = 'hph-v53';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1615,7 +1639,7 @@ const A = {
   async signOut() { await sb.auth.signOut(); },
   tab(v) { S.tab = v; render(); if (v === 'profili') loadMembers(); window.scrollTo(0, 0); },
   kidMode() { if (paywall()) return; S.view = 'kid'; S.kid = { screen: 'home', all: S.asParent }; S.game = null; render(); window.scrollTo(0, 0); },
-  kid(v) { if (S.demo) { S.game = null; S.view = 'demo'; render(); return; } S.kid = { screen: v, all: S.asParent }; S.game = null; render(); window.scrollTo(0, 0); },
+  kid(v) { if (S.demo && S.demo.admin) { katHome(); return; } if (S.demo) { S.game = null; S.view = 'demo'; render(); return; } S.kid = { screen: v, all: S.asParent }; S.game = null; render(); window.scrollTo(0, 0); },
   async helpOn() {
     if (!await ask(`Ta lejoni administratorin të shohë të dhënat e ${S.child.name} (ecurinë, raportet, pyetësorët, regjistrimet zanore) për 7 ditë? Mund ta mbyllni qasjen në çdo kohë.`, 'Lejo')) return;
     const { error } = await sb.from('support_grants').insert({ child_id: S.childId }); if (error) { toast(errText(error)); return; }
@@ -1702,6 +1726,21 @@ const A = {
     window.open(data.url, '_blank', 'noopener');
   },
   async adminReload() { S.admin = null; render(); await loadAdmin(); },
+  async katalogu() {
+    if (!S.profile || S.profile.role !== 'admin') return;
+    S.demo = { admin: true, band: 'b2', lvl: 1, age: '' }; S.view = 'katalogu'; await A.demoBand('b2');
+  },
+  katExit() { S.demo = null; S.child = null; S.childId = null; S.game = null; S.view = 'admin'; render(); if (!S.admin) loadAdmin(); },
+  katUnit(v) { if (v) { S.demo.y = window.scrollY; S.demo.unit = v; render(); window.scrollTo(0, 0); } else { S.demo.unit = null; S.demo.y = S.demo.y0 || 0; render(); window.scrollTo(0, S.demo.y); } S.demo.y0 = v ? S.demo.y : 0; },
+  katGame(v) { S.demo.y = window.scrollY; S.kid = { screen: 'lojera' }; S.pmode = 'r'; startGame(v); },
+  katMode(v) { S.demo.y = window.scrollY; S.kid = { screen: 'lojera' }; S.pmode = v; startGame(S.demo.unit); },
+  katNav(v) {
+    const g = S.game; if (!g || g.done) return; const i = g.idx + Number(v); if (i < 0) return; if (i >= g.items.length) { A.katNew(); return; }
+    clearTimeout(g.tmo); VOICE.stopListen(); S.game = { ...g, tmo: null, idx: i, attempt: 0, fb: '', hint: null, lock: false, ear: null, t0: Date.now() }; render(); sayPrompt(); // kopje e re: kohëmatësit e pyetjes së vjetër nuk vlejnë më
+  },
+  katNew() { const g = S.game; if (!g) return; clearTimeout(g.tmo); VOICE.stopListen(); startGame(g.gid); },
+  katF() { S.demo.f = !S.demo.f; render(); }, katAge(v) { S.demo.age = v; render(); }, katLvl(v) { S.demo.lvl = Number(v); render(); },
+  katAac() { S.demo.y = window.scrollY; S.view = 'kid'; S.kid = { screen: 'aac' }; S.game = null; render(); },
   demo() { S.demo = { band: null }; S.view = 'demo'; render(); },
   async demoBand(v) {
     if (!v) { S.demo.band = null; render(); return; }
@@ -1738,7 +1777,7 @@ const A = {
   unit(v) { S.kid = { screen: 'njesia', unit: v, all: S.kid.all }; render(); window.scrollTo(0, 0); },
   kidAll() { S.kid.all = !S.kid.all; render(); },
   unitMode(v) { S.pmode = v; const all = S.kid.all; startGame(S.kid.unit, 'loje'); S.kid.all = all; },
-  quitGame() { VOICE.stopListen(); if (S.game && S.game.vrec) { VOICE.cancelVid(); S.game.vrec = false; } endSession(S.game); const test = S.game && S.game.mode === 'test'; if (S.game) clearTimeout(S.game.tmo); S.game = null; if (S.demo) { S.view = 'demo'; render(); return; } if (test) { S.view = 'parent'; } else S.kid = { screen: 'lojera' }; render(); },
+  quitGame() { VOICE.stopListen(); if (S.game && S.game.vrec) { VOICE.cancelVid(); S.game.vrec = false; } endSession(S.game); const test = S.game && S.game.mode === 'test'; if (S.game) clearTimeout(S.game.tmo); S.game = null; if (S.demo && S.demo.admin) { katHome(); return; } if (S.demo) { S.view = 'demo'; render(); return; } if (test) { S.view = 'parent'; } else S.kid = { screen: 'lojera' }; render(); },
   say() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; const t = it.type === 'memory' && it.phase === 'ask' ? it.ask : (it.say || it.prompt); if (!speak(t)) toast('Ende pa zë. Prindi mund ta regjistrojë zërin te Profili → Zëri në lojëra.'); },
   pick(v) { onPick(v); },
   pop(v) {

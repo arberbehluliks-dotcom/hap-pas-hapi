@@ -32,6 +32,32 @@ try:
     pg.click('[data-a=proveMosha][data-v=b1]'); pg.wait_for_timeout(200); pg.click('[data-a=kidMode]'); pg.wait_for_timeout(300); pg.click('[data-a=kid][data-v=lojera]'); pg.wait_for_timeout(400)
     nU=pg.locator('[data-a=unit]').count(); nG=len(set(pg.eval_on_selector_all('[data-a=play]','x=>x.map(e=>e.dataset.v)'))); print('lojëra:', nU>=30, nG>=15, nU, nG); pg.screenshot(path=f'{OUT}/lojera.png', full_page=True)
     pg.evaluate("__hph.S.view='parent';__hph.render()"); pg.click('[data-a=leaveParent]'); pg.wait_for_timeout(900); print('kthimi:', pg.evaluate("__hph.S.view"), pg.locator('.siprind').count())
+    # administratori: të gjitha lojërat, pa hyrë si prind
+    n0=pg.evaluate("[window.__db.sessions||[],window.__db.trials||[]].map(x=>x.length).join()")
+    pg.click('[data-a=katalogu]'); pg.wait_for_timeout(700); pg.screenshot(path=f'{OUT}/katalogu.png', full_page=True)
+    ids=pg.evaluate("[...document.querySelectorAll('[data-a=katUnit][data-v],[data-a=katGame]')].map(e=>[e.dataset.a,e.dataset.v]).filter(x=>x[1])"); want=pg.evaluate("__hph.S.games.filter(g=>__hph.GEN[g.id]).length")
+    keq=[]; loje=0
+    for a,i in ids:
+        pg.click(f'[data-a={a}][data-v="{i}"]')
+        ms=pg.eval_on_selector_all('[data-a=katMode]','x=>x.map(e=>e.dataset.v)') if a=='katUnit' else [None]
+        for m in ms:
+            if m is not None: pg.click(f'[data-a=katMode][data-v="{m}"]')
+            loje+=1
+            n=pg.evaluate("__hph.S.game?__hph.S.game.items.length:0")
+            if not n: keq.append((i,m,'bosh'))
+            elif n>1: pg.click('[data-a=katNav][data-v="1"]'); keq += [] if pg.evaluate("__hph.S.game.idx")==1 else [(i,m,'nuk kalon')]
+            pg.click('[data-a=quitGame]')
+            if pg.evaluate("__hph.S.view")!='katalogu': keq.append((i,m,'kthimi'))
+        if a=='katUnit': pg.click('[data-a=katUnit]')
+    print('katalogu:', len(ids)==want, len(ids), 'mënyra', loje, 'keq', keq)
+    if keq or len(ids)!=want: errors.append('katalogu')
+    pg.click('[data-a=katGame][data-v=me-trego]'); pg.wait_for_timeout(300); pg.screenshot(path=f'{OUT}/kat-loja.png'); q1=pg.inner_text('#app'); pg.click('[data-a=katNew]'); pg.wait_for_timeout(200)
+    if pg.inner_text('#app')==q1: errors.append('pyetje të tjera')
+    pg.click('[data-a=quitGame]'); pg.click('[data-a=katF]'); pg.click('[data-a=katAge][data-v=b1]'); pg.click('[data-a=demoLang][data-v=de]'); pg.wait_for_timeout(200); pg.screenshot(path=f'{OUT}/kat-filtra.png'); k1=pg.locator('[data-a=katUnit][data-v],[data-a=katGame]').count()
+    pg.click('[data-a=katAac]'); pg.wait_for_timeout(300); pg.click('.kid-top .iconbtn'); pg.wait_for_timeout(200)
+    n1=pg.evaluate("[window.__db.sessions||[],window.__db.trials||[]].map(x=>x.length).join()"); pg.click('[data-a=katExit]'); pg.wait_for_timeout(400)
+    print('filtri:', 0<k1<len(ids), 'asgjë e ruajtur', n0==n1, 'kthimi', pg.evaluate("__hph.S.view"))
+    if n0!=n1 or pg.evaluate("__hph.S.view")!='admin': errors.append('katalogu: ruajtja ose kthimi')
     # parent: grant
     pp=mk(b,False)
     pp.fill('input[name=name]','Ardi'); pp.fill('input[name=birth]','2020-06-10'); pp.check('input[name=consent]'); pp.click('button.btn-big'); pp.wait_for_timeout(800)
