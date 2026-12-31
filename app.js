@@ -1300,7 +1300,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; preloadNext(S.game); if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v53';
+const APP_VER = 'hph-v54';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1477,7 +1477,7 @@ function vis(v) {
 function record(correct, prompt) {
   const g = S.game, it = g.items[g.idx];
   g.results.push({ dom: it.dom || (S.games.find((x) => x.id === it.game) || {}).domain_id, game: it.game, correct, prompt, mode: it.mode, item: it.target, voiced: it.voiced });
-  enqueue('trials', { session_id: g.sessionId, child_id: S.childId, game_id: it.game, level: g.lvl, correct, prompt_level: prompt, response_ms: Date.now() - g.t0, item: it.target ? String(GT(it.target)).slice(0, 80) : null, mode: it.mode || null, ...(isVoiceItem(it) && VOICE.canListen() ? { voiced: !!it.voiced } : {}) });
+  enqueue('trials', { session_id: g.sessionId, child_id: S.childId, game_id: it.game, level: g.lvl, correct, prompt_level: prompt, response_ms: Date.now() - g.t0, item: it.target ? String(GT(it.target)).slice(0, 80) : null, mode: it.mode || null, ...(isVoiceItem(it) && it.voiced != null ? { voiced: it.voiced } : {}) });
 }
 // fotot e pyetjes tjetër merren përpara, që të jenë gati kur të dalë ajo
 const seenPh = new Set();
@@ -1809,7 +1809,7 @@ const A = {
     catch (e) { g.ear = null; render(); toast('Mikrofoni nuk u hap. Lejojeni mikrofonin te cilësimet e shfletuesit.'); return; }
     if (S.game !== g || g.items[g.idx] !== it || g.ear !== 'on') return;
     if (heard) { it.voiced = true; g.ear = 'ok'; fx('win'); render(); setTimeout(() => speak('Bravo!'), 500); }
-    else { g.ear = 'quiet'; render(); }
+    else { it.voiced = it.voiced || false; g.ear = 'quiet'; render(); } // numërohet vetëm kur mikrofoni u provua vërtet
   },
   earStop() { VOICE.stopListen(); const g = S.game; if (g) { g.ear = null; render(); } },
   vidPlay() { const g = S.game; if (g) mountVid(g.items[g.idx], true); },

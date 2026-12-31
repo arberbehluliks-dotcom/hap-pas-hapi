@@ -11,7 +11,7 @@ PROVAT = [
   ('Faqet publike, çmimi dhe prova në tri gjuhë', 'run_faqet.py', [r'^sq fshehur True njësoj me app-in True .*demo sq', r'^en fshehur True njësoj me app-in True .*/ Show me', r'^de fshehur True njësoj me app-in True .*/ Zeig mir', r'pa gabime\s*$']),
   ('Tabela e komunikimit dhe këshillat', 'run_aac.py', [r'^sq coach True', r'^sq strip Dua Top', r'pa gabime\s*$']),
   ('Motorika fine: tërhiq dhe plas flluskat', 'run_motorika.py', [r'^drag 3 \[true,true,true\]', r'^pop \d+ 1 \[true\]', r'pa gabime\s*$']),
-  ('Videoja e prindit dhe mikrofoni', 'run_vid.py', [r'^ear ok voiced True', r'^vids \[.v', r'pa gabime\s*$']),
+  ('Videoja e prindit dhe mikrofoni', 'run_vid.py', [r'^ear ok voiced True', r'^vids \[.v', r'^voiced \[true,"-"\]', r'pa gabime\s*$']),
 ]
 fail = 0
 for name, f, checks in PROVAT:

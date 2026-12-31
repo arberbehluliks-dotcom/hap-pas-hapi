@@ -26,6 +26,9 @@ try:
     page.wait_for_timeout(800); page.screenshot(path=f'{OUT}/5-video.png')
     page.click('[data-a=score][data-v="0"]'); page.wait_for_timeout(900)
     print('trial', page.evaluate("JSON.stringify((window.__db.trials||[]).slice(-1)) + ' q:' + JSON.stringify((JSON.parse(localStorage.getItem('hph-queue')||'[]')).slice(-1))"))
+    # pa e prekur mikrofonin nuk ruhet asgjë për zërin (raporti numëron vetëm provat e vërteta)
+    page.wait_for_function("__hph.S.game.idx===1 && !__hph.S.game.lock", timeout=8000); page.click('[data-a=score][data-v="0"]'); page.wait_for_timeout(900)
+    print('voiced', page.evaluate("(()=>{const q=[...(window.__db.trials||[]),...JSON.parse(localStorage.getItem('hph-queue')||'[]').map(x=>x.row||x.data||x)];return JSON.stringify(q.slice(-2).map(t=>t.voiced===undefined?'-':t.voiced))})()"))
     page.evaluate("__hph.S.view='parent';__hph.S.tab='profili';__hph.S.game=null;__hph.render()"); page.wait_for_timeout(400)
     page.locator('text=Videot tuaja').screenshot(path=f'{OUT}/6-profili.png')
 finally:
