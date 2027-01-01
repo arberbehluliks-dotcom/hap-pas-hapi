@@ -11,7 +11,7 @@
   const GAME_BANDS = {
     'prek-e-shiko': ['b1'],
     'bej-si-une': ['b1', 'b2'], 'imitim-objekte': ['b1', 'b2'], 'zerat-kafsheve': ['b1', 'b2'],
-    'me-trego': ['b1', 'b2'], 'pjeset-trupit': ['b1', 'b2'], 'emerto': ['b1', 'b2'],
+    'me-trego': ['b1', 'b2'], 'pjeset-trupit': ['b1', 'b2'], 'emerto': ['b1', 'b2'], 'fjalet-para': ['b1', 'b2'],
     'kerko-me-figure': ['b1', 'b2', 'b3', 'b4'], 'tregoja-mamit': ['b1', 'b2'], 'ku-po-shikon': ['b1', 'b2'],
     'madh-vogel': ['b2'], 'pak-shume': ['b2'], 'loja-motit': ['b2'], 'cka-nuk-shkon': ['b2', 'b3'], 'radhit-hapat': ['b2', 'b3'],
     'si-ndihet': ['b2', 'b3'], 'ploteso-fjaline': ['b2', 'b3'], 'ciftet-fjaleve': ['b2', 'b3', 'b4'],

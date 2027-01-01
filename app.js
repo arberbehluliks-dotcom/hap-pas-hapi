@@ -40,7 +40,7 @@ const VOICE = window.HPH_VOICE;
 /* ---------- gjuha e lojërave (veç nga gjuha e app-it) ---------- */
 // lojërat që nuk varen nga tingujt e shqipes: gati në anglisht dhe gjermanisht
 const GL_GAMES = ['me-trego', 'pjeset-trupit', 'madh-vogel', 'pak-shume', 'loja-motit', 'cka-nuk-shkon', 'radhit-hapat', 'si-ndihet', 'bej-si-une', 'imitim-objekte',
-  'zerat-kafsheve', 'emerto', 'kerko-me-figure', 'rendit-dy-here', 'bej-te-kunderten', 'prit-sinjalin', 'ku-po-shikon', 'tregoja-mamit', 'cfare-u-zhduk', 'ndiq-vijen', 'prek-e-shiko', 'trego-historine', 'ngjyros', 'degjo-ngjyros', 'dyqani', 'tregimi-im'];
+  'zerat-kafsheve', 'emerto', 'kerko-me-figure', 'rendit-dy-here', 'bej-te-kunderten', 'prit-sinjalin', 'ku-po-shikon', 'tregoja-mamit', 'cfare-u-zhduk', 'ndiq-vijen', 'prek-e-shiko', 'trego-historine', 'ngjyros', 'degjo-ngjyros', 'dyqani', 'tregimi-im', 'fjalet-para'];
 const gameLang = () => (S.child && S.child.game_lang) || 'sq';
 const gameOk = (id) => gameLang() === 'sq' || GL_GAMES.includes(id) || (window.HPH_GL_MODULES || []).includes(id);
 const GT = (t) => (gameLang() === 'sq' ? t : window.HPH_I18N.t(t, 'g-' + gameLang()));
@@ -904,13 +904,16 @@ async function buildLogo(from, to, notes, qs) {
   const byItem = {}; all.filter((t) => t.item).forEach((t) => { const k = t.game_id + '|' + (t.mode || '') + '|' + t.item; (byItem[k] = byItem[k] || []).push(t); });
   const hard = Object.entries(byItem).map(([k, l]) => { const [gid, md, item] = k.split('|'); return { game: gm[gid]?.name || gid, mode: md, modeN: md ? modeName(gid, md) : '', item, n: l.length, solo: pctOf(count(l)[0], l.length) }; })
     .filter((x) => x.n >= 2 && x.solo < 50).sort((a, b) => a.solo - b.solo || b.n - a.n).slice(0, 15);
+  // fjalët e para: shënimi i fundit për secilën fjalë
+  const fw = {}; all.filter((t) => t.game_id === 'fjalet-para' && t.item).sort((a, b) => (a.created_at < b.created_at ? -1 : 1)).forEach((t) => { fw[t.item] = t.prompt_level; });
+  const first = { yes: Object.keys(fw).filter((k) => fw[k] === 0), help: Object.keys(fw).filter((k) => fw[k] === 1 || fw[k] === 2), no: Object.keys(fw).filter((k) => fw[k] >= 3) };
   const q = (S.quests || []).find((x) => x.created_at < tTo);
   const quest = q ? { at: q.created_at, band: q.band, notes: q.notes, secs: questSummary(q).map((x) => ({ n: x.n, cnt: x.cnt, younger: x.younger.map((r) => [r.t, r.a]), now: x.now.map((r) => [r.t, r.a]) })) } : null;
   const goals = (S.goals || []).filter((g) => g.created_at < tTo).map((g) => { const x = goalStat(g, all);
     return { title: g.title, target: goalTarget(g), pct: g.target_pct, due: g.due_date, status: g.status, set: g.created_at, n: x.n, start: x.start, now: x.now }; });
   const ch = S.child;
   return {
-    kind: 'logoped', prog, hard, quest, goals, band: bandOf(), from, to, made_by: S.profile?.full_name || '', made_role: role(),
+    kind: 'logoped', prog, hard, first, quest, goals, band: bandOf(), from, to, made_by: S.profile?.full_name || '', made_role: role(),
     child: { name: ch.name, age: ageText(ch.birth_date), birth: ch.birth_date, comm: ch.communication || [], likes: ch.likes || [], motiv: ch.motivators || [] },
     total: { trials: all.length, sessions: ses.data.length, tests: testIds.size, days: days.size, solo: pctOf(c[0], all.length), help: pctOf(c[1], all.length), no: pctOf(c[2], all.length), h1, h2 },
     helpLv, voice: (() => { const v = all.filter((t) => t.voiced != null); return { n: v.length, y: v.filter((t) => t.voiced).length, sayY: v.filter((t) => t.voiced && t.prompt_level === 0 && t.correct).length }; })(), domains, games, weekly, testsList: tests, tasks: taskRows, schedDays: new Set(sched.data.map((x) => x.day)).size,
@@ -974,6 +977,7 @@ function vLogoReport(r) {
     <div class="card stack"><h2>Sipas fushave</h2><div class="tw"><table class="lt"><thead><tr><th>Fusha</th><th>Përgj.</th><th>Pa ndihmë</th><th>Me ndihmë</th><th>Ndryshimi</th></tr></thead><tbody>${doms}</tbody></table></div></div>
     <div class="card stack"><h2>Sipas lojërave</h2><div class="tw"><table class="lt"><thead><tr><th>Loja</th><th>Përgj.</th><th>Ditë</th><th>Pa ndihmë</th><th>Me ndihmë</th><th>Niveli</th><th>Ndryshimi</th><th>Gjendja</th></tr></thead><tbody>${games}</tbody></table></div></div>
     ${s.prog && s.prog.length ? `<div class="card stack"><h2>Programi i librit: sipas mënyrës</h2><p class="muted small">Kuptueshmëri (REC), verbale (EKS), gjeneralizim dhe mënyrat e tjera të librit. Përqindja pa ndihmë dhe numri i provave.</p><div class="tw"><table class="lt"><thead><tr><th>Moduli</th><th>Mënyra</th><th>Pa ndihmë</th><th>Prova</th></tr></thead><tbody>${s.prog.map((x) => (x.rows || (x.m ? Object.entries(x.m).filter(([, v]) => v).map(([k, v]) => ({ mode: ({ r: 'Kuptueshmëri', e: 'Verbale', g: 'Gjeneralizim' })[k], ...v })) : [])).map((r, i) => `<tr><td>${i ? '' : `<b>${esc(x.name)}</b>`}</td><td>${esc(r.mode)}</td><td><b>${r.solo}%</b></td><td>${r.n}</td></tr>`).join('')).join('')}</tbody></table></div></div>` : ''}
+    ${s.first && s.first.yes.length + s.first.help.length + s.first.no.length ? `<div class="card stack"><h2>Fjalët e para</h2><p class="muted small">Sipas shënimit të fundit të prindit për secilën fjalë në këtë periudhë.</p><table class="lt"><tbody>${[['I thotë vetë', s.first.yes], ['Me ndihmë', s.first.help], ['Ende jo', s.first.no]].map(([n, l]) => `<tr><td><b>${n}</b></td><td>${l.length}</td><td data-notr>${esc(l.join(', ') || '–')}</td></tr>`).join('')}</tbody></table></div>` : ''}
     ${s.hard && s.hard.length ? `<div class="card stack"><h2>Ende të vështira</h2><p class="muted small">Fjalë, sende ose koncepte me më pak se 50% pa ndihmë (të paktën 2 provë).</p><table class="lt"><thead><tr><th>Çka</th><th>Ku</th><th>Pa ndihmë</th></tr></thead><tbody>${s.hard.map((x) => `<tr><td data-notr><b>${esc(x.item)}</b></td><td>${esc(x.game)}${x.modeN ? ` · ${esc(x.modeN.toLowerCase())}` : ''}</td><td>${x.solo}% <span class="muted small">(${x.n})</span></td></tr>`).join('')}</tbody></table></div>` : ''}
     ${s.voice && s.voice.n ? `<div class="card stack"><h2>Përpjekjet për të folur</h2><p>Fëmija shtypi «Fol!» në ${s.voice.n} ushtrime të të folurit. Mikrofoni dëgjoi zë në ${pctOf(s.voice.y, s.voice.n)}% të tyre (${s.voice.y} herë). Prindi shënoi «vetë» në ${s.voice.sayY} prej tyre.</p><p class="muted small">Mikrofoni dallon vetëm nëse fëmija nxori zë; nuk e kupton fjalën dhe nuk e regjistron zërin.</p></div>` : ''}
     <div class="card stack"><h2>Sa ndihmë iu dha</h2><table class="lt"><thead><tr><th>Lloji i ndihmës</th><th>Herë</th><th>Pjesa</th></tr></thead><tbody>${help}</tbody></table></div>`
@@ -1170,6 +1174,9 @@ Object.assign(GEN, {
     while (pos.length < k) { const x = 8 + Math.random() * 74, y = 6 + Math.random() * 76; if (pos.every((p) => Math.hypot(p.x - x, (p.y - y) * 1.1) > 17)) pos.push({ x, y }); }
     return { type: 'pop', game: 'flluskat', dom: 'motorika', prompt: 'Plasi të gjitha flluskat!', bubbles: pos.map((p, j) => ({ ...p, c: ['#F2C21B', '#2F6FD0', '#D93A32', '#2E9E48', '#8E44AD'][j % 5] })), size, left: k, target: `${k} flluska` };
   }),
+  // Fjalët e para (1½–3): një foto e madhe; fëmija e prek dhe e dëgjon fjalën sa herë do, prindi shënon
+  'fjalet-para': (lvl, n = 6) => { const [a, b, c] = D.FIRST_W; const w = lvl >= 3 ? pickN([...a, ...b, ...c], n) : lvl === 2 ? [...pickN(b, 3), ...pickN(c, n - 3)] : [...pickN(a, 4), ...pickN(b, n - 4)];
+    return shuffle(w).map(([i, t]) => ({ ...parentItem('fjalet-para', 'folurit', t, i, 'Thuajeni ju së pari dhe prisni pak. Pranohet edhe një pjesë e fjalës, si «ba» për «babi».'), target: t, first: true })); },
   // Tregimi im: fëmija zgjedh kush, çka po bën dhe ku, pastaj e tregon vetë; prindi shënon
   'tregimi-im': (lvl, n = 3) => Array.from({ length: n }, () => { const who = pickN(D.TALE, 3); return { type: 'tale', game: 'tregimi-im', dom: 'tregimi', prompt: 'Kush është në tregim?', lvl, ch: [], opts: who.map((x) => ({ key: x[0], label: x[1] })), ans: who.map((x) => x[0]).join('') }; }),
   // Dyqani: fëmija dëgjon listën, e mban mend dhe i vë sendet në shportë
@@ -1325,7 +1332,7 @@ const shopVoice = (it) => it.list.every((x) => VOICE.source(GT(x[1])));
 function sayShop(it) { if (S.child && S.child.sound_on === false || !shopVoice(it)) return false; VOICE.sayAll([...(VOICE.source(GT(it.prompt)) ? [GT(it.prompt)] : []), ...it.list.map((x) => GT(x[1]))]); return true; }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; preloadNext(S.game); if (hasVid(it)) { playVid(); return; } if (it.type === 'shop' && it.phase === 'list') { sayShop(it); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v59';
+const APP_VER = 'hph-v60';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1458,7 +1465,7 @@ for (const m of L.M) GEN[m.id] = (lvl, n) => { const mk = m.modes[S.pmode] ? S.p
 // foto reale kur e kemi, përndryshe ikona ose emoji
 const PH = window.HPH_FOTO || {};
 // menuja: një foto për çdo lojë; pa foto mbetet ikona
-const TILE_PH = {'tregimi-im': 'njeri-femije', 'dyqani': 'market', 'p-objektet': 'molle', 'p-veprimet': 'po-vrapon', 'p-ngjyrat': 'ngjyra', 'p-konceptet': 'kuti', 'p-emocionet': 'emo-lumtur', 'p-kategorite': 'qen', 'p-dhomat': 'shtepi', 'p-profesionet': 'pune-mjeku', 'l-imitimi': 'ben-duartroket', 'l-imitimi-obj': 'luge', 'l-instruksionet': 'top-brenda', 'l-vemendja': 'sy', 'l-imitimi-verbal': 'goje', 'l-trupi': 'njeri-femije', 'l-funksioni': 'celes', 'l-bashke': 'corape', 'l-konceptet2': 'top-mbi', 'l-pojo': 'gisht-po', 'l-klasifiko': 'kosh', 'l-gabim': 'gabim-peshk-peme', 'l-lojerat': 'po-luan', 'l-nuk-shkon': 'emo-menduar', 'l-thuaj': 'llambe-tavani', 'l-vendet': 'shkolle', 'l-pyetjet': 'market', 'l-rreth-meje': 'njeri-djale', 'l-tregimet': 'liber-hapur', 'l-aktivitetet': 'sapun', 'l-pershkruaj': 'aparat-foto', 'l-peremrat': 'njeri-djem', 'l-kerkesat': 'zarf', 'l-vizuale': 'puzzle', 'l-motorika-fine': 'gersher', 'l-motorika-globale': 'po-kercen', 'l-vetekujdesi': 'po-lan-dhembet', 'me-trego': 'banane', 'pjeset-trupit': 'dore', 'madh-vogel': 'elefant', 'pak-shume': 'luleshtrydhe', 'loja-motit': 'diell', 'cka-nuk-shkon': 'peshk', 'zerat-kafsheve': 'lope', 'emerto': 'mikrofon', 'si-ndihet': 'emo-habitur', 'nje-shume': 'libra', 'radhit-hapat': 'po-mbathet', 'cfare-u-zhduk': 'kapele', 'ciftet-fjaleve': 'vesh', 'perserit': 'vesh', 'trego-historine': 'liber', 'tregoja-mamit': 'njeri-mami', 'kerko-me-figure': 'arush', 'ku-po-shikon': 'syze', 'prit-sinjalin': 'ore-alarm', 'bej-si-une': 'po-pershendet', 'bej-te-kunderten': 'ben-dore-lart', 'ndiq-vijen': 'laps', 'flluskat': 'duar-shkume', 'vendose-ne-kuti': 'kuti', 'rendit-dy-here': 'kube', 'cfare-eshte': 'dhurate', 'ploteso-fjaline': 'flete-shkrimi', 'kupto-tregimin': 'po-lexon', 'rimat': 'fizarmonike', 'rrokjet': 'po-kendon', 'shprehjet': 'po-telefonon', 'prek-e-shiko': 'top', 'imitim-objekte': 'gote', 'tingulli-pare': 'mi', 'tingulli-fundit': 'mace', 'shkronja-e-pare': 'libra', 'bashko-tingujt': 'puzzle'};
+const TILE_PH = {'fjalet-para': 'njeri-mami', 'tregimi-im': 'njeri-femije', 'dyqani': 'market', 'p-objektet': 'molle', 'p-veprimet': 'po-vrapon', 'p-ngjyrat': 'ngjyra', 'p-konceptet': 'kuti', 'p-emocionet': 'emo-lumtur', 'p-kategorite': 'qen', 'p-dhomat': 'shtepi', 'p-profesionet': 'pune-mjeku', 'l-imitimi': 'ben-duartroket', 'l-imitimi-obj': 'luge', 'l-instruksionet': 'top-brenda', 'l-vemendja': 'sy', 'l-imitimi-verbal': 'goje', 'l-trupi': 'njeri-femije', 'l-funksioni': 'celes', 'l-bashke': 'corape', 'l-konceptet2': 'top-mbi', 'l-pojo': 'gisht-po', 'l-klasifiko': 'kosh', 'l-gabim': 'gabim-peshk-peme', 'l-lojerat': 'po-luan', 'l-nuk-shkon': 'emo-menduar', 'l-thuaj': 'llambe-tavani', 'l-vendet': 'shkolle', 'l-pyetjet': 'market', 'l-rreth-meje': 'njeri-djale', 'l-tregimet': 'liber-hapur', 'l-aktivitetet': 'sapun', 'l-pershkruaj': 'aparat-foto', 'l-peremrat': 'njeri-djem', 'l-kerkesat': 'zarf', 'l-vizuale': 'puzzle', 'l-motorika-fine': 'gersher', 'l-motorika-globale': 'po-kercen', 'l-vetekujdesi': 'po-lan-dhembet', 'me-trego': 'banane', 'pjeset-trupit': 'dore', 'madh-vogel': 'elefant', 'pak-shume': 'luleshtrydhe', 'loja-motit': 'diell', 'cka-nuk-shkon': 'peshk', 'zerat-kafsheve': 'lope', 'emerto': 'mikrofon', 'si-ndihet': 'emo-habitur', 'nje-shume': 'libra', 'radhit-hapat': 'po-mbathet', 'cfare-u-zhduk': 'kapele', 'ciftet-fjaleve': 'vesh', 'perserit': 'vesh', 'trego-historine': 'liber', 'tregoja-mamit': 'njeri-mami', 'kerko-me-figure': 'arush', 'ku-po-shikon': 'syze', 'prit-sinjalin': 'ore-alarm', 'bej-si-une': 'po-pershendet', 'bej-te-kunderten': 'ben-dore-lart', 'ndiq-vijen': 'laps', 'flluskat': 'duar-shkume', 'vendose-ne-kuti': 'kuti', 'rendit-dy-here': 'kube', 'cfare-eshte': 'dhurate', 'ploteso-fjaline': 'flete-shkrimi', 'kupto-tregimin': 'po-lexon', 'rimat': 'fizarmonike', 'rrokjet': 'po-kendon', 'shprehjet': 'po-telefonon', 'prek-e-shiko': 'top', 'imitim-objekte': 'gote', 'tingulli-pare': 'mi', 'tingulli-fundit': 'mace', 'shkronja-e-pare': 'libra', 'bashko-tingujt': 'puzzle'};
 const tilePic = (id, other) => id === 'ngjyros' ? HPH_ART.svg('flutura', HPH_ART.ART.flutura.c) : id === 'degjo-ngjyros' ? HPH_ART.svg('topi', '#D93A32') : TILE_PH[id] ? `<img class="ph" draggable="false" src="foto/${TILE_PH[id]}.webp" alt="" loading="lazy" decoding="async">` : other;
 const ph = (k, cls = '', st = '') => PH[k] && !PLAIN.on ? `<img class="ph ${cls}" draggable="false" src="foto/${PH[k]}.webp" alt="" decoding="async"${st ? ` style="${st}"` : ''}>` : '';
 // kur s'ka foto: figura me ngjyra në vend të vizatimit me vija
@@ -1612,7 +1619,7 @@ function vGame() {
       <polyline class="trail" points="" fill="none" stroke="#1F7A80" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
       <circle class="startdot" r="16" fill="#2E7D4F"/></svg></div>`;
   } else {
-    const steps = hasVid(it) && !g.vrec ? `<div class="vidbox"><video id="pvid" playsinline preload="auto"></video><button class="vidplay" aria-label="Shiko përsëri" data-a="vidPlay">${icon('play', 'fill')}</button></div>` : g.vrec ? '' : filmOf(it) ? filmHtml(filmOf(it)) : it.vis ? `<div class="bigpic progpic">${vis(it.vis)}</div>` : it.vis === null ? '' : it.steps ? `<div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${it.steps.map((st) => `<div class="opt" style="height:110px"><span style="font-size:60px;color:var(--teal)">${pic(st[1])}</span></div>`).join('')}</div>` : `<div class="bigpic" style="width:min(220px,60vw)">${pic(it.i)}</div>`;
+    const steps = hasVid(it) && !g.vrec ? `<div class="vidbox"><video id="pvid" playsinline preload="auto"></video><button class="vidplay" aria-label="Shiko përsëri" data-a="vidPlay">${icon('play', 'fill')}</button></div>` : g.vrec ? '' : it.first ? `<button class="firstpic" data-a="firstSay" aria-label="${esc(it.prompt)}">${pic(it.i)}</button>` : filmOf(it) ? filmHtml(filmOf(it)) : it.vis ? `<div class="bigpic progpic">${vis(it.vis)}</div>` : it.vis === null ? '' : it.steps ? `<div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${it.steps.map((st) => `<div class="opt" style="height:110px"><span style="font-size:60px;color:var(--teal)">${pic(st[1])}</span></div>`).join('')}</div>` : `<div class="bigpic" style="width:min(220px,60vw)">${pic(it.i)}</div>`;
     body = `<span class="parentbar">PRINDI SHËNON</span>${steps}${vidPanel(g, it)}${g.vrec ? '' : earPanel(g, it)}<p class="muted" style="font-weight:800">${esc(!hasVid(it) && filmOf(it) ? filmHint(it.hint) : it.hint)}</p>
       <div class="scorerow"><button class="btn btn-p" data-a="score" data-v="0">Po, vetë</button><button class="btn btn-s" data-a="score" data-v="2">Me ndihmë</button><button class="btn btn-g" data-a="score" data-v="3">Ende jo</button></div>`;
   }
@@ -1839,6 +1846,7 @@ const A = {
     if (it.left > 0) { const el = $app.querySelector(`.bubble[data-v="${v}"]`); if (el) el.remove(); return; }
     if (g.attempt === 0) record(true, 0); g.fb = g.mode === 'test' ? 'n' : 'ok'; if (g.mode !== 'test') { fx('ok'); speak('Bravo!'); } nextItem(1100);
   },
+  firstSay() { const g = S.game; const it = g && g.items[g.idx]; if (!it) return; const el = document.querySelector('.firstpic'); if (el) { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); } if (!speak(it.prompt)) fx('pop'); },
   talePick(v) {
     const g = S.game; const it = g && !g.lock && g.items[g.idx]; if (!it || it.type !== 'tale') return; const o = it.opts.find((x) => x.key === v); if (!o) return;
     it.back = [...(it.back || []), [it.opts, it.prompt]]; it.ch.push(o); const who = D.TALE.find((x) => x[0] === it.ch[0].key); const say = [GT(o.label)];
@@ -2218,6 +2226,6 @@ document.addEventListener('submit', async (e) => {
 
 noRepeats();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-if (location.hostname === 'localhost') window.__hph = { S, render, loadGoalTrials, startGame, GEN, modesOf }; // vetëm për provat lokale
+if (location.hostname === 'localhost') window.__hph = { S, render, loadGoalTrials, startGame, GEN, modesOf, buildLogo }; // vetëm për provat lokale
 boot();
 }

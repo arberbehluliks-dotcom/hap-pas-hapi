@@ -324,6 +324,8 @@
   // «Dëgjo dhe ngjyros»: figura (ngjyros.js) në kallëzore dhe ngjyrat
   const ART_ASK = [['topi', 'topin'], ['molla', 'mollën'], ['shtepia', 'shtëpinë'], ['makina', 'makinën'], ['peshku', 'peshkun'], ['flutura', 'fluturën'], ['lulja', 'lulen'], ['varka', 'varkën']];
   const ART_COL = [['#D93A32', 'të kuqe'], ['#2F6FD0', 'të kaltër'], ['#F2C21B', 'të verdhë'], ['#2E9E48', 'të gjelbër'], ['#F08A24', 'të portokalltë'], ['#8E44AD', 'vjollcë']];
+  // «Fjalët e para»: grupi i parë janë fjalët më të shpeshta te fëmijët shqipfolës 1–3 vjeç (studimi CDI: ldr.lps.library.cmu.edu/article/id/703); dy grupet tjera i zgjodhëm ne
+  const FIRST_W = [[['👨', 'Babi'], ['👩', 'Mami'], ['📱', 'Alo'], ['👎', 'Jo'], ['🍞', 'Buka'], ['🐱', 'Macja'], ['⚽', 'Topi'], ['🐶', 'Qeni']], [['👵', 'Gjyshja'], ['cup', 'Ujë'], ['🍎', 'Mollë'], ['🍌', 'Banane'], ['🚗', 'Makina'], ['👟', 'Këpuca'], ['🥛', 'Qumësht'], ['👍', 'Po']], [['🖐️', 'Dora'], ['👃', 'Hunda'], ['👁️', 'Syri'], ['👄', 'Goja'], ['📕', 'Libri'], ['🐦', 'Zogu'], ['🐮', 'Lopa'], ['☀️', 'Dielli']]];
   // «Tregimi im»: kush → çka po bën → ku. Veprimet i përshtaten personit në foto, vendet veprimit.
   const TALE_PL = { shtepi: ['🏠', 'në shtëpi'], kuzhine: ['dhoma-kuzhina', 'në kuzhinë'], dhome: ['dhoma-salloni', 'në dhomë'], park: ['🏞️', 'në park'], plazh: ['🏖️', 'në plazh'], shkolle: ['🏫', 'në shkollë'], dyqan: ['🛒', 'në dyqan'], mal: ['🏔️', 'në mal'] };
   const TALE = [
@@ -334,5 +336,5 @@
   ];
   // «Dyqani»: sendet në rafte (foto dhe fjala)
   const SHOP = [['🍎', 'Mollë'], ['🍞', 'Bukë'], ['🥛', 'Qumësht'], ['🍌', 'Banane'], ['🥚', 'Vezë'], ['🧀', 'Djathë'], ['🍅', 'Domate'], ['🥕', 'Karotë'], ['🍋', 'Limon'], ['🍇', 'Rrush'], ['🍓', 'Luleshtrydhe'], ['🥩', 'Mish'], ['🍊', 'Portokall'], ['🥔', 'Patate'], ['🍦', 'Akullore'], ['🧼', 'Sapun'], ['🍪', 'Biskotë'], ['🥒', 'Kastravec']];
-  window.HPH_DATA = { TALE, TALE_PL, SHOP, ART_ASK, ART_COL, SIZES, COUNT, WEATHER, SEATS, TZ, RAJONET, VENDET, I, OBJ, BODY, FEEL, ACTIONS, OBJ_ACTIONS, ANIMALS, STEMS, PAIRS, SEQS, AAC, AAC_CATS, COACH, DEFAULT_SCHEDULE, DOMAIN_STYLE, PRACTICE_TIP, CONSENT, SYLL, RHYMES, FIRST, WORD_LISTS, OPPOSITE };
+  window.HPH_DATA = { FIRST_W, TALE, TALE_PL, SHOP, ART_ASK, ART_COL, SIZES, COUNT, WEATHER, SEATS, TZ, RAJONET, VENDET, I, OBJ, BODY, FEEL, ACTIONS, OBJ_ACTIONS, ANIMALS, STEMS, PAIRS, SEQS, AAC, AAC_CATS, COACH, DEFAULT_SCHEDULE, DOMAIN_STYLE, PRACTICE_TIP, CONSENT, SYLL, RHYMES, FIRST, WORD_LISTS, OPPOSITE };
 })();
