@@ -31,7 +31,7 @@ BANDS.forEach((band,b)=>{ const games=Object.keys(GEN).filter(g=>(D.GAME_BANDS[g
   for(const g of games){ const modes=ctx.window.HPH_MODES[g]||['r']; for(let r=0;r<R;r++){ const pm=modes[r%modes.length]; S.pmode=pm; for(const it of GEN[g](lvl)){
     if(it.type==='parent') continue; bump(it.say||it.prompt,b,1/R); if(it.ask) bump(it.ask,b,1/R); if(it.name) bump(it.name,b,0.5/R); for(const o of (it.opts||[])) if(o.label) bump(o.label,b,0.3/R); } } } });
 for(const o of D.OBJ) add(o.n,'fjale'); for(const o of D.BODY) add(o.n,'fjale'); for(const o of D.FEEL) add(o.n,'fjale');
-for(const a of D.AAC) add(a.t,'aac');
+for(const a of D.AAC) add(a.t,'aac'); for(const c of D.AAC_CATS) for(const a of c.items) add(a.t,'aac'); // e gjithë tabela «Fol me figura»
 const PRAISE=['Bravo!','Provo përsëri','Faleminderit!','E përfundove lojën dhe fitove një fytyrë','Provo përsëri, deri në fund!'];
 PRAISE.forEach(t=>add(t,'lavderime'));
 for(const [l] of (D.DEFAULT_SCHEDULE||[])) add(l,'orari');

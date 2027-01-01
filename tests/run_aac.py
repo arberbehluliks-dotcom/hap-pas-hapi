@@ -19,9 +19,15 @@ try:
       t1=page.inner_text('.coach h2'); page.click('[data-a=coachNext]'); page.wait_for_timeout(200); t2=page.inner_text('.coach h2')
       print(lang, 'coach', t1 != t2)
       page.evaluate("__hph.S.view='kid'; __hph.S.kid={screen:'aac'}; __hph.render()"); page.wait_for_timeout(300)
-      page.click('[data-a=aac][data-v=c0]'); page.click('[data-a=aacCat][data-v="1"]'); page.wait_for_timeout(200); page.click('[data-a=aac][data-v="k1-1"]'); page.wait_for_timeout(200)
+      page.screenshot(path=f'{OUT}/fjali-{lang}.png', full_page=True); page.click('[data-a=aac][data-v=c0]'); page.click('[data-a=aac][data-v="k0-2"]'); page.wait_for_timeout(150); print(lang, 'fjali', page.inner_text('.strip')); page.click('[data-a=aacClear]')
+      page.click('[data-a=aac][data-v=c0]'); page.click('[data-a=aacCat][data-v="2"]'); page.wait_for_timeout(200); page.click('[data-a=aac][data-v="k2-1"]'); page.wait_for_timeout(200)
       print(lang, 'strip', page.inner_text('.strip').replace('\n',' '))
       page.screenshot(path=f'{OUT}/aac-{lang}.png', full_page=True)
+      # prindi mund ta regjistrojë çdo fjalë dhe fjali të tabelës
+      page.evaluate("__hph.S.view='parent'; __hph.S.child.game_lang='%s'; __hph.render()" % lang); page.wait_for_timeout(200)
+      page.evaluate("const b=document.createElement('button'); b.dataset.a='zeri'; document.getElementById('app').append(b); b.click()"); page.wait_for_timeout(900)
+      page.click('[data-a=zeriTab][data-v=aac]'); page.wait_for_timeout(200); print(lang, 'zëri', page.locator('.zrow').count(), page.locator('.zrow').first.inner_text().split('\n')[0])
+      page.screenshot(path=f'{OUT}/zeri-{lang}.png')
       ctx.close()
 finally:
   srv.terminate()

@@ -199,6 +199,8 @@
     { t: 'Ndihmë', i: 'help', k: 'v' }, { t: 'Po', i: 'yes', k: 's' }, { t: 'Jo', i: 'no', k: 's' }
   ];
   const AAC_CATS = [
+    // f: fjali e gatshme, thuhet e plotë me një prekje
+    { n: 'Fjali', i: 'talk', items: [{ t: 'Dua ujë', i: 'cup', f: 1 }, { t: 'Kam uri', i: 'eat', k: 'v', f: 1 }, { t: 'Dua të shkoj në tualet', i: 'toilet', f: 1 }, { t: 'Më dhemb këtu', i: 'hand', k: 'f', f: 1 }, { t: 'Më ndihmo, të lutem', i: 'help', k: 'v', f: 1 }, { t: 'Nuk dua', i: 'no', k: 's', f: 1 }, { t: 'Ndal, të lutem', i: 'stop', k: 's', f: 1 }, { t: 'Dua të pushoj', i: 'bed', f: 1 }, { t: 'Dua të luaj', i: 'ball', f: 1 }] },
     { n: 'Ushqimi', i: 'eat', items: [{ t: 'Ha', i: 'eat', k: 'v' }, { t: 'Pi', i: 'cupFull', k: 'v' }, { t: 'Ujë', i: 'cup' }, { t: 'Bukë', i: 'bread' }, { t: 'Mollë', i: 'apple' }, { t: 'Banane', i: 'banana' }, { t: 'Portokall', i: 'orange' }, { t: 'Akullore', i: 'icecream' }, { t: 'Lugë', i: 'spoon' }] },
     { n: 'Loja', i: 'ball', items: [{ t: 'Luaj', i: 'blocks', k: 'v' }, { t: 'Top', i: 'ball' }, { t: 'Kube', i: 'blocks' }, { t: 'Libër', i: 'book' }, { t: 'Makinë', i: 'car' }, { t: 'Muzikë', i: 'music' }, { t: 'Rruaza', i: 'beads' }, { t: 'Vizato', i: 'trace', k: 'v' }, { t: 'Përsëri', i: 'next', k: 'v' }] },
     { n: 'Ndjenjat', i: 'happy', items: [{ t: 'I gëzuar', i: 'happy', k: 'f' }, { t: 'I mërzitur', i: 'sad', k: 'f' }, { t: 'I zemëruar', i: 'angry', k: 'f' }, { t: 'I habitur', i: 'surprised', k: 'f' }, { t: 'I lodhur', i: 'sleep', k: 'f' }, { t: 'Më dhemb', i: 'hand', k: 'f' }] },

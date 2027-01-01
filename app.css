@@ -482,3 +482,4 @@ body:has(.tabbar) #toast{bottom:104px} /* mesazhi del mbi butonat e poshtëm, jo
 /* administratori: shiriti sipër lojës */
 .katbar{display:flex;gap:6px;flex:none;margin-bottom:6px}.katbar button{flex:1;border:0;border-radius:12px;min-height:42px;font:inherit;font-weight:800;font-size:14px;background:#2B3547;color:#fff;padding:4px 8px}.katbar button:disabled{opacity:.35}
 .kid:has(.katbar) .play{--lart:245px}.kid:has(.katbar) .play.has-show{--lart:470px}
+.aac button.fj{font-size:16px;padding:6px;gap:4px}.aac button.fj .ic{font-size:44px}.aac button.fj img.ph{max-height:54px}

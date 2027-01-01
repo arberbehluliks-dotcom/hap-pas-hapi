@@ -1045,7 +1045,7 @@ function vKid() {
   }
   if (k.screen === 'aac') {
     const ci = Math.min(Number(S.aacCat) || 0, D.AAC_CATS.length - 1); const cat = D.AAC_CATS[ci];
-    const card = (x, v) => `<button class="aac-${x.k || 'n'}" data-a="aac" data-v="${v}">${!x.k && !['sun', 'drop'].includes(x.i) ? pic(x.i) : icon(x.i)}<span>${esc(x.t)}</span></button>`;
+    const card = (x, v) => `<button class="aac-${x.k || 'n'}${x.f ? ' fj' : ''}" data-a="aac" data-v="${v}">${!x.k && !['sun', 'drop'].includes(x.i) ? pic(x.i) : icon(x.i)}<span>${esc(x.t)}</span></button>`;
     return kidTop('Fol me figura') + `<div class="stack"><div class="strip" aria-live="polite">${S.aac.map((w) => `<span>${esc(w)}</span>`).join(' ') || '<span class="muted small">Prek figurat</span>'}</div>
       <div class="row"><button class="btn btn-p" style="flex:2" data-a="aacSay">${icon('speaker')} Fol</button><button class="btn btn-g" style="flex:1" data-a="aacClear">Fshi</button></div>
       <div class="aac core">${D.AAC.map((x, n) => card(x, 'c' + n)).join('')}</div>
@@ -1300,7 +1300,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; preloadNext(S.game); if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v54';
+const APP_VER = 'hph-v55';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1831,7 +1831,7 @@ const A = {
     try { for (const k of [...VOICE.vids]) await VOICE.delVid(k); toast('Videot u fshinë.'); } catch (e) { toast(errText(e)); } render();
   },
   score(v) { const g = S.game; if (!g || g.lock) return; VOICE.stopListen(); if (g.vrec) return; const p = Number(v); record(p < 3, p); g.fb = g.mode === 'test' ? 'n' : (p === 0 ? 'ok' : ''); if (p === 0 && g.mode !== 'test') fx('ok'); nextItem(500); },
-  aac(v) { const m = /^k(\d+)-(\d+)$/.exec(v); const x = m ? D.AAC_CATS[Number(m[1])].items[Number(m[2])] : D.AAC[Number(String(v).replace('c', ''))]; if (!x) return; S.aac = [...S.aac, x.t].slice(-6); render(); if (!speak(x.t)) fx('tap'); },
+  aac(v) { const m = /^k(\d+)-(\d+)$/.exec(v); const x = m ? D.AAC_CATS[Number(m[1])].items[Number(m[2])] : D.AAC[Number(String(v).replace('c', ''))]; if (!x) return; S.aac = x.f ? [x.t] : [...S.aac, x.t].slice(-6); render(); if (!speak(x.t)) fx('tap'); },
   coachNext(v) { S.coachN = Number(v) || 0; render(); },
   aacCat(v) { S.aacCat = Number(v) || 0; render(); },
   async aacSay() { if (!S.aac.length) return; if ((S.child && S.child.sound_on === false) || !VOICE.hasVoice()) { toast('Ende pa zë. Prindi mund ta regjistrojë te Profili → Zëri në lojëra.'); return; } for (const w of S.aac) { await VOICE.say(GT(w)); await new Promise((r) => setTimeout(r, 150)); } },
@@ -1939,6 +1939,7 @@ const ZTOP = 50;
 function zeriTop() { const bi = Math.max(0, ['b1', 'b2', 'b3', 'b4'].indexOf(bandOf()));
   return (S.frazat || []).filter((x) => x.p && x.p[bi] > 0).sort((a, b) => b.p[bi] - a.p[bi]).slice(0, ZTOP); }
 function zeriList() { const t = S.zeriTab || 'kryesoret'; if (t === 'kryesoret') return zeriTop();
+  if (t === 'aac') { const by = new Map((S.frazat || []).map((x) => [x.t, x])); return [...new Set([...D.AAC_CATS[0].items, ...D.AAC, ...D.AAC_CATS.slice(1).flatMap((c) => c.items)].map((x) => GT(x.t)))].map((x) => by.get(x)).filter(Boolean); } // e gjithë tabela, me radhën e saj
   return (S.frazat || []).filter((x) => x.g === t || (t === 'lavderime' && x.g === 'orari')); }
 function vZeri() {
   const all = S.frazat || []; const recN = all.filter((x) => VOICE.recorded.has(VOICE.key(x.t))).length;

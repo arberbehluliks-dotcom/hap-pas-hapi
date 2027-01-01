@@ -1,5 +1,8 @@
 # Tabela e komunikimit (v2) dhe këshillat e ditës për prindin
 T = {
+'Fjali': ('Sentences', 'Sätze'), 'Dua ujë': ('I want water', 'Ich möchte Wasser'), 'Kam uri': ('I am hungry', 'Ich habe Hunger'), 'Dua të shkoj në tualet': ('I need the toilet', 'Ich muss auf die Toilette'),
+'Më dhemb këtu': ('It hurts here', 'Es tut hier weh'), 'Më ndihmo, të lutem': ('Help me, please', 'Hilf mir bitte'), 'Nuk dua': ('I don’t want to', 'Ich will nicht'), 'Ndal, të lutem': ('Stop, please', 'Hör bitte auf'),
+'Dua të pushoj': ('I want to rest', 'Ich möchte mich ausruhen'), 'Dua të luaj': ('I want to play', 'Ich möchte spielen'),
 'Më shumë': ('More', 'Mehr'), 'Mbaro': ('Finished', 'Fertig'), 'Ndihmë': ('Help', 'Hilfe'), 'Po': ('Yes', 'Ja'), 'Jo': ('No', 'Nein'), 'Dua': ('I want', 'Ich will'),
 'Ushqimi': ('Food', 'Essen'), 'Loja': ('Play', 'Spielen'), 'Ndjenjat': ('Feelings', 'Gefühle'), 'Njerëzit': ('People', 'Menschen'), 'Vendet': ('Places', 'Orte'),
 'Ha': ('Eat', 'Essen'), 'Pi': ('Drink', 'Trinken'), 'Ujë': ('Water', 'Wasser'), 'Bukë': ('Bread', 'Brot'), 'Mollë': ('Apple', 'Apfel'), 'Banane': ('Banana', 'Banane'), 'Portokall': ('Orange', 'Orange'), 'Akullore': ('Ice cream', 'Eis'), 'Lugë': ('Spoon', 'Löffel'),

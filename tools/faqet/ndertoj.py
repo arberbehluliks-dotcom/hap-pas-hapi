@@ -78,6 +78,17 @@ W = {
      ('Kündigen ohne Rückerstattung', 'Sie können das Abo jederzeit kündigen. Es läuft bis zum Ende des bezahlten Monats und verlängert sich nicht mehr.'),
      ('Ihre gesetzlichen Rechte', 'Diese Regelung schränkt Ihre Rechte nach dem Recht Ihres Wohnlandes nicht ein. Außerdem gilt die <a href="https://www.paddle.com/legal/refund-policy" rel="noopener">Rückerstattungsrichtlinie von Paddle</a>.')]),
 }
+# Burimet: vetëm pohime të kontrolluara në faqen e burimit (1 janar 2027)
+BL = [('Roberts, Kaiser, 2011', 'https://doi.org/10.1044/1058-0360(2011/10-0055)'), ('IES, What Works Clearinghouse, 2022', 'https://ies.ed.gov/ncee/wwc/PracticeGuide/30'),
+      ('IES, What Works Clearinghouse, 2016', 'https://ies.ed.gov/ncee/wwc/PracticeGuide/21'), ('Millar, Light, Schlosser, 2006', 'https://pubmed.ncbi.nlm.nih.gov/16671842/')]
+BT = {
+ 'sq': ('Ku mbështeten ushtrimet', [["Ushtrimi me prindin", "Një përmbledhje e 18 studimeve gjeti se ushtrimet e gjuhës që i bën prindi i ndihmojnë fëmijët 1½–5 vjeç të kuptojnë dhe të flasin më mirë."], ["Fjalori dhe vëmendja", "Udhëzuesi amerikan për parashkollorët i rekomandon ushtrimet e fjalorit dhe lojërat për vëmendjen."], ["Tingujt e fjalëve", "Udhëzuesi amerikan për klasat e para i rekomandon ushtrimet me tingujt e fjalëve dhe shkronjat."], ["Komunikimi me figura", "Në 27 raste të studiuara, figurat dhe shenjat nuk e pakësuan të folurit te askush. Te shumica u shtua pak."]],
+  'Këto burime flasin për llojin e ushtrimeve, jo për app-in tonë. Autorët e tyre nuk e kanë kontrolluar app-in, dhe ndikimi i tij ende nuk është matur.'),
+ 'en': ('What the exercises are based on', [["Practice with a parent", "A review of 18 studies found that language practice led by parents helps children aged 1½ to 5 understand and speak better."], ["Vocabulary and attention", "The US guide for preschool recommends vocabulary activities and games that train attention."], ["Sounds in words", "The US guide for the first school years recommends practising the sounds in words and their letters."], ["Communicating with pictures", "Across 27 cases studied, pictures and signs did not reduce anyone’s speech. Most spoke a little more."]],
+  'These sources are about the type of exercise, not about our app. Their authors have not reviewed the app, and its effect has not been measured yet.'),
+ 'de': ('Worauf die Übungen beruhen', [["Üben mit den Eltern", "Eine Auswertung von 18 Studien ergab: Sprachübungen mit den Eltern helfen Kindern von 1½ bis 5 Jahren, besser zu verstehen und zu sprechen."], ["Wortschatz und Aufmerksamkeit", "Der US-Leitfaden für das Vorschulalter empfiehlt Wortschatzübungen und Spiele für die Aufmerksamkeit."], ["Laute in Wörtern", "Der US-Leitfaden für die ersten Schuljahre empfiehlt Übungen zu den Lauten in Wörtern und den Buchstaben."], ["Kommunikation mit Bildern", "In 27 untersuchten Fällen haben Bilder und Gebärden bei niemandem das Sprechen verringert. Die meisten sprachen etwas mehr."]],
+  'Diese Quellen betreffen die Art der Übungen, nicht unsere App. Ihre Autoren haben die App nicht geprüft, und ihre Wirkung wurde noch nicht gemessen.'),
+}
 def faqja(L, name, title, desc, body):
     w = W[L]; s = SUF[L]
     lg = ' '.join(f'<a href="{name}{SUF[k]}.html" lang="{k}">{n}</a>' for k, n in (('sq', 'Shqip'), ('en', 'English'), ('de', 'Deutsch')) if k != L)
@@ -120,6 +131,7 @@ for L, w in W.items():
     <label>{w['other']}<select id="sel"><option value="">{w['pick']}</option>{opt}</select></label>
     <div id="cm" aria-live="polite"></div></div>
   <div class="card"><h2>{w['ph']}</h2><p style="margin:0">{w['p']} <a href="kthimi{SUF[L]}.html">{w['kth']}</a></p><p id="hapur" style="margin:8px 0 0" hidden><b>{w['open_']}</b></p></div>
+  <div class="card" id="burimet"><h2>{BT[L][0]}</h2><ul>{li(f'<b>{t}.</b> {x} <a href="{u}" rel="noopener">{b}</a>' for (t, x), (b, u) in zip(BT[L][1], BL))}</ul><p class="muted" style="margin:10px 0 0">{BT[L][2]}</p></div>
   <div class="key"><h2>{w['nh']}</h2><p style="margin:0">{w['n']}</p></div>
   <script src="config.js"></script>
   <script>
