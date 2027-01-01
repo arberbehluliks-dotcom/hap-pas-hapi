@@ -324,5 +324,7 @@
   // «Dëgjo dhe ngjyros»: figura (ngjyros.js) në kallëzore dhe ngjyrat
   const ART_ASK = [['topi', 'topin'], ['molla', 'mollën'], ['shtepia', 'shtëpinë'], ['makina', 'makinën'], ['peshku', 'peshkun'], ['flutura', 'fluturën'], ['lulja', 'lulen'], ['varka', 'varkën']];
   const ART_COL = [['#D93A32', 'të kuqe'], ['#2F6FD0', 'të kaltër'], ['#F2C21B', 'të verdhë'], ['#2E9E48', 'të gjelbër'], ['#F08A24', 'të portokalltë'], ['#8E44AD', 'vjollcë']];
-  window.HPH_DATA = { ART_ASK, ART_COL, SIZES, COUNT, WEATHER, SEATS, TZ, RAJONET, VENDET, I, OBJ, BODY, FEEL, ACTIONS, OBJ_ACTIONS, ANIMALS, STEMS, PAIRS, SEQS, AAC, AAC_CATS, COACH, DEFAULT_SCHEDULE, DOMAIN_STYLE, PRACTICE_TIP, CONSENT, SYLL, RHYMES, FIRST, WORD_LISTS, OPPOSITE };
+  // «Dyqani»: sendet në rafte (foto dhe fjala)
+  const SHOP = [['🍎', 'Mollë'], ['🍞', 'Bukë'], ['🥛', 'Qumësht'], ['🍌', 'Banane'], ['🥚', 'Vezë'], ['🧀', 'Djathë'], ['🍅', 'Domate'], ['🥕', 'Karotë'], ['🍋', 'Limon'], ['🍇', 'Rrush'], ['🍓', 'Luleshtrydhe'], ['🥩', 'Mish'], ['🍊', 'Portokall'], ['🥔', 'Patate'], ['🍦', 'Akullore'], ['🧼', 'Sapun'], ['🍪', 'Biskotë'], ['🥒', 'Kastravec']];
+  window.HPH_DATA = { SHOP, ART_ASK, ART_COL, SIZES, COUNT, WEATHER, SEATS, TZ, RAJONET, VENDET, I, OBJ, BODY, FEEL, ACTIONS, OBJ_ACTIONS, ANIMALS, STEMS, PAIRS, SEQS, AAC, AAC_CATS, COACH, DEFAULT_SCHEDULE, DOMAIN_STYLE, PRACTICE_TIP, CONSENT, SYLL, RHYMES, FIRST, WORD_LISTS, OPPOSITE };
 })();

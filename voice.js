@@ -95,7 +95,14 @@
   V.hasVoice = () => V.recorded.size > 0 || V.ready.size > 0 || !!V.deviceVoice;
 
   // Thotë tekstin. Kthen true nëse u dëgjua diçka.
-  V.say = async (t) => {
+  let turn = 0;
+  V.say = (t) => { turn++; return say1(t); };
+  // disa fjalë radhazi (lista e blerjeve); ndalet kur kërkohet tekst tjetër
+  V.sayAll = async (list) => {
+    const my = ++turn; const wait = (ms) => new Promise((ok) => setTimeout(ok, ms));
+    for (const t of list) { if (my !== turn) return; await say1(t); for (let n = 0; n < 60 && 'speechSynthesis' in window && speechSynthesis.speaking; n++) await wait(100); await wait(250); }
+  };
+  const say1 = async (t) => {
     if (!V.enabled || !norm(t)) return false;
     const k = key(t);
     if (V.recorded.has(k)) { const b = await fetchClip(k); if (b) return playUrl(URL.createObjectURL(b), true); }
@@ -106,7 +113,7 @@
     }
     return false;
   };
-  V.stop = stop;
+  V.stop = () => { turn++; stop(); };
 
   /* ---- regjistrimi nga prindi ---- */
   let rec = null;
