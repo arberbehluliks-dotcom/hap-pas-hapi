@@ -10,6 +10,7 @@ PROVAT = [
   ('Abonimi: prova dhe skadimi', 'run_pay.py', [r'^provë kid', r'^skaduar abonimi fshehur True kosovë 20 € tjetër Suedi 1 Gjermani 30 € \| Austri 30 € \| Shqipëri 20 € \| Zvicër 40 €', r'pa gabime\s*$']),
   ('Faqet publike, çmimi dhe prova në tri gjuhë', 'run_faqet.py', [r'^sq fshehur True njësoj me app-in True .*demo sq', r'^en fshehur True njësoj me app-in True .*/ Show me', r'^de fshehur True njësoj me app-in True .*/ Zeig mir', r'pa gabime\s*$']),
   ('Tabela e komunikimit dhe këshillat', 'run_aac.py', [r'^sq coach True', r'^sq fjali Dua të shkoj në tualet$', r'^sq strip Dua Top', r'^sq zëri 51 Dua ujë', r'^en zëri 51 I want water', r'pa gabime\s*$']),
+  ('Ngjyrosja me gisht dhe sipas udhëzimit', 'run_ngjyros.py', [r'^figura 12$', r'^gishti #D93A32 jashtë - ekrani nuk lëviz True', r'^mbushja #2E9E48 #2E9E48 pjesa tjetër -', r'^pas rivizatimit #2E9E48', r'^kthe -$', r'^goma -$', r'^fundi True pa vlerësim True', r'^gabim \[\[false,2\]\] 2', r'^udhëzimi \[2,false,true\] gjerësia True', r'^de Male ', r'pa gabime\s*$']),
   ('Motorika fine: tërhiq dhe plas flluskat', 'run_motorika.py', [r'^drag 3 \[true,true,true\]', r'^pop \d+ 1 \[true\]', r'pa gabime\s*$']),
   ('Videoja e prindit dhe mikrofoni', 'run_vid.py', [r'^ear ok voiced True', r'^vids \[.v', r'^voiced \[true,"-"\]', r'pa gabime\s*$']),
 ]

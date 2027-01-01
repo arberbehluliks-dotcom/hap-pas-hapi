@@ -7,7 +7,10 @@ T = {
 'Rrobat për të ftohtë – për të nxehtë – për shi': ('Clothes for cold – for heat – for rain', 'Kleidung für Kälte – für Hitze – für Regen'),
 }
 T.update({
-'Vendose në kuti': ('Put it in the box', 'Ab in die Kiste'), 'Plas flluskat': ('Pop the bubbles', 'Blasen platzen lassen'),
+'Vendose në kuti': ('Put it in the box', 'Ab in die Kiste'), 'Ngjyros': ('Colouring', 'Ausmalen'), 'Dëgjo dhe ngjyros': ('Listen and colour', 'Hören und ausmalen'),
+'Fëmija zgjedh një figurë dhe e ngjyros me gisht. Nuk ka të saktë e të gabuar, prandaj nuk vlerësohet.': ('The child chooses a picture and colours it with a finger. There is no right or wrong, so it is not scored.', 'Das Kind wählt ein Bild und malt es mit dem Finger aus. Es gibt kein Richtig oder Falsch, deshalb wird nichts bewertet.'),
+'Fëmija dëgjon cilën figurë dhe me çfarë ngjyre. Prek ngjyrën, pastaj figurën.': ('The child hears which picture and which colour, then taps the colour and the picture.', 'Das Kind hört, welches Bild und welche Farbe. Es tippt auf die Farbe und dann auf das Bild.'),
+ 'Plas flluskat': ('Pop the bubbles', 'Blasen platzen lassen'),
 'Tërhiq figurën me gisht në kutinë e duhur: sipas ngjyrës ose sipas grupit.': ('Drag the picture with your finger into the right box: by colour or by group.', 'Ziehe das Bild mit dem Finger in die richtige Kiste: nach Farbe oder nach Gruppe.'),
 'Prek çdo flluskë me gisht. Në nivelet e larta flluskat janë më të vogla dhe më shumë.': ('Touch every bubble with your finger. At higher levels the bubbles are smaller and there are more.', 'Tippe jede Blase an. Auf höheren Stufen sind die Blasen kleiner und zahlreicher.'),
 'Motorika fine në ekran, ngjyrat dhe grupet': ('On-screen fine motor skills, colours and groups', 'Feinmotorik am Bildschirm, Farben und Gruppen'),

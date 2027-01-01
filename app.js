@@ -40,7 +40,7 @@ const VOICE = window.HPH_VOICE;
 /* ---------- gjuha e lojërave (veç nga gjuha e app-it) ---------- */
 // lojërat që nuk varen nga tingujt e shqipes: gati në anglisht dhe gjermanisht
 const GL_GAMES = ['me-trego', 'pjeset-trupit', 'madh-vogel', 'pak-shume', 'loja-motit', 'cka-nuk-shkon', 'radhit-hapat', 'si-ndihet', 'bej-si-une', 'imitim-objekte',
-  'zerat-kafsheve', 'emerto', 'kerko-me-figure', 'rendit-dy-here', 'bej-te-kunderten', 'prit-sinjalin', 'ku-po-shikon', 'tregoja-mamit', 'cfare-u-zhduk', 'ndiq-vijen', 'prek-e-shiko', 'trego-historine'];
+  'zerat-kafsheve', 'emerto', 'kerko-me-figure', 'rendit-dy-here', 'bej-te-kunderten', 'prit-sinjalin', 'ku-po-shikon', 'tregoja-mamit', 'cfare-u-zhduk', 'ndiq-vijen', 'prek-e-shiko', 'trego-historine', 'ngjyros', 'degjo-ngjyros'];
 const gameLang = () => (S.child && S.child.game_lang) || 'sq';
 const gameOk = (id) => gameLang() === 'sq' || GL_GAMES.includes(id) || (window.HPH_GL_MODULES || []).includes(id);
 const GT = (t) => (gameLang() === 'sq' ? t : window.HPH_I18N.t(t, 'g-' + gameLang()));
@@ -212,6 +212,7 @@ async function loadChild() {
 let lastView = '';
 function afterRender() {
   const g = S.game; if (!g || g.done || S.view !== 'kid') return;
+  if (g.items[g.idx] && g.items[g.idx].type === 'paint' && g.items[g.idx].art) mountPaint(g, g.items[g.idx]);
   const it = g.items[g.idx]; if (!it || g.lock) return;
   if (it.type === 'gonogo' && !g.tmo) g.tmo = setTimeout(() => onGoNoGo(false), it.ms);
   if (it.type === 'memory' && it.phase === 'show' && !g.tmo) g.tmo = setTimeout(() => { g.tmo = null; it.phase = 'ask'; render(); speak(it.ask); }, it.ms);
@@ -1169,6 +1170,13 @@ Object.assign(GEN, {
     while (pos.length < k) { const x = 8 + Math.random() * 74, y = 6 + Math.random() * 76; if (pos.every((p) => Math.hypot(p.x - x, (p.y - y) * 1.1) > 17)) pos.push({ x, y }); }
     return { type: 'pop', game: 'flluskat', dom: 'motorika', prompt: 'Plasi të gjitha flluskat!', bubbles: pos.map((p, j) => ({ ...p, c: ['#F2C21B', '#2F6FD0', '#D93A32', '#2E9E48', '#8E44AD'][j % 5] })), size, left: k, target: `${k} flluska` };
   }),
+  // Ngjyrosja: e lirë (pa të saktë e të gabuar, prandaj nuk vlerësohet) dhe sipas udhëzimit (figurat te ngjyros.js)
+  'ngjyros': () => [{ type: 'paint', game: 'ngjyros', dom: 'motorika', prompt: 'Zgjidh një figurë për ta ngjyrosur!', art: null }],
+  'degjo-ngjyros': (lvl, n = 6) => {
+    const cols = D.ART_COL.slice(0, lvl >= 3 ? 6 : lvl === 2 ? 4 : 3);
+    return Array.from({ length: n }, () => { const objs = pickN(D.ART_ASK, lvl >= 3 ? 4 : 3); const o = pickN(objs, 1)[0]; const c = pickN(cols, 1)[0]; const prompt = `Ngjyrose ${o[1]} me ngjyrë ${c[1]}!`;
+      return { type: 'artask', game: 'degjo-ngjyros', dom: 'kuptimi', prompt, target: prompt, objs: objs.map((x) => x[0]), cols: cols.map((x) => x[0]), ans: o[0] + '|' + c[0], sel: null }; });
+  },
   'ndiq-vijen': (lvl) => [
     'M40 150 L260 150', 'M40 230 C100 60 200 60 260 230', 'M30 200 L90 100 L150 200 L210 100 L270 200', 'M150 60 a90 90 0 1 1 -0.1 0'
   ].slice(0, lvl >= 2 ? 4 : 3).map((d) => ({ type: 'trace', game: 'ndiq-vijen', dom: 'motorika', prompt: 'Ndiq vijën me gisht, nga pika e gjelbër!', d })),
@@ -1275,7 +1283,7 @@ async function showLocalPrices() {
     set('month', m); set('year', y); } catch (e) {}
 }
 /* pa përsëritje: asnjë pyetje nuk del dy herë brenda një loje dhe, kur ka mjaft të tjera, as në lojën tjetër me radhë */
-const REPEAT_OK = ['rendit-dy-here', 'prit-sinjalin', 'flluskat', 'ndiq-vijen', 'l-lojerat']; // aty përsëritja është vetë ushtrimi
+const REPEAT_OK = ['ngjyros', 'rendit-dy-here', 'prit-sinjalin', 'flluskat', 'ndiq-vijen', 'l-lojerat']; // aty përsëritja është vetë ushtrimi
 const itemKey = (it) => [it.prompt, it.ans ?? '', it.target ?? '', it.hint ?? '', it.story ?? '', JSON.stringify(it.show || it.obj || it.vis || '')].join('~');
 function noRepeats() {
   const last = {};
@@ -1300,7 +1308,7 @@ function startGame(gid, mode = 'loje', preset) {
 }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; preloadNext(S.game); if (hasVid(it)) { playVid(); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v55';
+const APP_VER = 'hph-v56';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1434,7 +1442,7 @@ for (const m of L.M) GEN[m.id] = (lvl, n) => { const mk = m.modes[S.pmode] ? S.p
 const PH = window.HPH_FOTO || {};
 // menuja: një foto për çdo lojë; pa foto mbetet ikona
 const TILE_PH = {'p-objektet': 'molle', 'p-veprimet': 'po-vrapon', 'p-ngjyrat': 'ngjyra', 'p-konceptet': 'kuti', 'p-emocionet': 'emo-lumtur', 'p-kategorite': 'qen', 'p-dhomat': 'shtepi', 'p-profesionet': 'pune-mjeku', 'l-imitimi': 'ben-duartroket', 'l-imitimi-obj': 'luge', 'l-instruksionet': 'top-brenda', 'l-vemendja': 'sy', 'l-imitimi-verbal': 'goje', 'l-trupi': 'njeri-femije', 'l-funksioni': 'celes', 'l-bashke': 'corape', 'l-konceptet2': 'top-mbi', 'l-pojo': 'gisht-po', 'l-klasifiko': 'kosh', 'l-gabim': 'gabim-peshk-peme', 'l-lojerat': 'po-luan', 'l-nuk-shkon': 'emo-menduar', 'l-thuaj': 'llambe-tavani', 'l-vendet': 'shkolle', 'l-pyetjet': 'market', 'l-rreth-meje': 'njeri-djale', 'l-tregimet': 'liber-hapur', 'l-aktivitetet': 'sapun', 'l-pershkruaj': 'aparat-foto', 'l-peremrat': 'njeri-djem', 'l-kerkesat': 'zarf', 'l-vizuale': 'puzzle', 'l-motorika-fine': 'gersher', 'l-motorika-globale': 'po-kercen', 'l-vetekujdesi': 'po-lan-dhembet', 'me-trego': 'banane', 'pjeset-trupit': 'dore', 'madh-vogel': 'elefant', 'pak-shume': 'luleshtrydhe', 'loja-motit': 'diell', 'cka-nuk-shkon': 'peshk', 'zerat-kafsheve': 'lope', 'emerto': 'mikrofon', 'si-ndihet': 'emo-habitur', 'nje-shume': 'libra', 'radhit-hapat': 'po-mbathet', 'cfare-u-zhduk': 'kapele', 'ciftet-fjaleve': 'vesh', 'perserit': 'vesh', 'trego-historine': 'liber', 'tregoja-mamit': 'njeri-mami', 'kerko-me-figure': 'arush', 'ku-po-shikon': 'syze', 'prit-sinjalin': 'ore-alarm', 'bej-si-une': 'po-pershendet', 'bej-te-kunderten': 'ben-dore-lart', 'ndiq-vijen': 'laps', 'flluskat': 'duar-shkume', 'vendose-ne-kuti': 'kuti', 'rendit-dy-here': 'kube', 'cfare-eshte': 'dhurate', 'ploteso-fjaline': 'flete-shkrimi', 'kupto-tregimin': 'po-lexon', 'rimat': 'fizarmonike', 'rrokjet': 'po-kendon', 'shprehjet': 'po-telefonon', 'prek-e-shiko': 'top', 'imitim-objekte': 'gote', 'tingulli-pare': 'mi', 'tingulli-fundit': 'mace', 'shkronja-e-pare': 'libra', 'bashko-tingujt': 'puzzle'};
-const tilePic = (id, other) => TILE_PH[id] ? `<img class="ph" draggable="false" src="foto/${TILE_PH[id]}.webp" alt="" loading="lazy" decoding="async">` : other;
+const tilePic = (id, other) => id === 'ngjyros' ? HPH_ART.svg('flutura', HPH_ART.ART.flutura.c) : id === 'degjo-ngjyros' ? HPH_ART.svg('topi', '#D93A32') : TILE_PH[id] ? `<img class="ph" draggable="false" src="foto/${TILE_PH[id]}.webp" alt="" loading="lazy" decoding="async">` : other;
 const ph = (k, cls = '', st = '') => PH[k] && !PLAIN.on ? `<img class="ph ${cls}" draggable="false" src="foto/${PH[k]}.webp" alt="" decoding="async"${st ? ` style="${st}"` : ''}>` : '';
 // kur s'ka foto: figura me ngjyra në vend të vizatimit me vija
 const EMO_OF = { apple: '🍎', banana: '🍌', orange: '🍊', bread: '🍞', icecream: '🍦', spoon: '🥄', ball: '⚽', blocks: '🧱', book: '📕', car: '🚗', chair: '🪑', bed: '🛏️', box: '📦', shoe: '👟', shirt: '👕', pants: '👖', sock: '🧦', cap: '🧢', jacket: '🧥', glasses: '🕶️', boots: '👢', scarf: '🧣', umbrella: '☂️', soap: '🧼', brush: '🪥', toilet: '🚽', paper: '🧻', towel: '🧺', drop: '💧', hands: '🧼', coat: '🧥', tapOn: '🚰', ear: '👂', eye: '👁️', nose: '👃', mouth: '👄', hand: '🖐️', foot: '🦶', head: '🧒', sun: '☀️', rain: '🌧️', snow: '❄️', home: '🏠', music: '🎵', beads: '📿', happy: '😀', sad: '😢', angry: '😠', surprised: '😮', sleep: '😴', eat: '🍽️', clap: '👏', handUp: '🙋', wave: '👋', run: '🏃', moon: '🌙', sofa: '🛋️' };
@@ -1557,6 +1565,14 @@ function vGame() {
       <div class="xo">${it.cells.map((c, j) => `<button class="pcard ${w && w.includes(j) ? 'ok' : ''}" data-a="xoCell" data-v="${j}" aria-label="${c ? (c === 'a' ? 'Mollë' : 'Banane') : 'Vend i lirë'}" ${c || w ? 'disabled' : ''}>${c ? pic(c === 'a' ? 'apple' : 'banana') : ''}</button>`).join('')}</div>`;
   } else if (it.type === 'pop') {
     body = `<div class="poparea">${it.bubbles.map((b, j) => b.gone ? '' : `<button class="bubble" style="left:${b.x}%;top:${b.y}%;width:${it.size}px;height:${it.size}px;background:radial-gradient(circle at 35% 30%,#fff 0 12%,${b.c} 13% 100%)" data-a="pop" data-v="${j}" aria-label="Flluskë"></button>`).join('')}</div>`;
+  } else if (it.type === 'paint') {
+    body = it.art ? `<div class="paint" id="paint"></div><p class="muted small" style="text-align:center">Për prindin: pyeteni «Çka po ngjyros? Çfarë ngjyre është?»</p>`
+      : `<div class="artgrid">${HPH_ART.ids.map((id) => `<button class="opt" data-a="artPick" data-v="${id}" aria-label="${esc(HPH_ART.ART[id].n)}">${HPH_ART.svg(id)}</button>`).join('')}</div>`;
+  } else if (it.type === 'artask') {
+    const [ao, ac] = it.ans.split('|'); const cn = (c) => HPH_ART.COLORS.find((x) => x[1] === c)[0];
+    body = `<div class="artpal big ${g.hint === 'col' ? 'nudge' : ''}">${it.cols.map((c) => `<button data-a="artCol" data-v="${c}" class="${g.hint === 'ans' && c === ac ? 'hint' : ''}" aria-label="${esc(cn(c))}" aria-pressed="${it.sel === c}" style="background:${c}"></button>`).join('')}</div>
+      <div class="opts n${it.objs.length}">${it.objs.map((id) => `<button class="opt ${g.hint === 'ans' && id === ao ? 'hint' : ''}" data-a="artObj" data-v="${id}" aria-label="${esc(HPH_ART.ART[id].n)}">${HPH_ART.svg(id, it.done && id === ao ? ac : null)}</button>`).join('')}</div>
+      <p class="muted small" style="text-align:center">Prek ngjyrën, pastaj figurën.</p>`;
   } else if (it.type === 'trace') {
     body = `<div class="card" style="padding:8px"><svg class="trace" viewBox="0 0 300 300" style="width:100%;touch-action:none;display:block" aria-label="Vija për ta ndjekur">
       <path d="${it.d}" fill="none" stroke="#D9D4C8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
@@ -1594,6 +1610,11 @@ function setupDrag(it) {
     el.style.transform = ''; $app.querySelectorAll('.drop.over').forEach((x) => x.classList.remove('over'));
     if (t) onPick(t.dataset.drop); };
   el.addEventListener('pointerup', end); el.addEventListener('pointercancel', end);
+}
+function mountPaint(g, it) {
+  const young = S.demo && S.demo.admin ? S.demo.lvl === 1 : ['b1', 'b2'].includes(bandOf()); it.clip = young; // të vegjlit: ngjyra mbetet brenda vijave
+  HPH_ART.mount(document.getElementById('paint'), it, { t: (x) => esc(GT(x)), say: (x) => { if (!speak(x)) fx('tap'); }, tap: () => fx('tap'), locked: () => g.lock || S.game !== g,
+    done: () => { if (g.lock) return; g.fb = 'ok'; fx('ok'); speak('Bravo!'); nextItem(1600); } });
 }
 function setupTrace(it) {
   const svg = $app.querySelector('svg.trace'); if (!svg || svg.dataset.ready) return; svg.dataset.ready = '1';
@@ -1785,6 +1806,15 @@ const A = {
     b.gone = true; it.left--; fx('tap');
     if (it.left > 0) { const el = $app.querySelector(`.bubble[data-v="${v}"]`); if (el) el.remove(); return; }
     if (g.attempt === 0) record(true, 0); g.fb = g.mode === 'test' ? 'n' : 'ok'; if (g.mode !== 'test') { fx('ok'); speak('Bravo!'); } nextItem(1100);
+  },
+  artPick(v) { const g = S.game; const it = g && g.items[g.idx]; if (!it || it.type !== 'paint' || !HPH_ART.ART[v]) return; it.art = v; it.prompt = 'Ngjyrose me gisht!'; render(); window.scrollTo(0, 0); sayPrompt(); },
+  artCol(v) { const g = S.game; if (!g || g.lock) return; g.items[g.idx].sel = v; if (g.hint === 'col') g.hint = null; fx('tap'); render(); },
+  artObj(v) {
+    const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx];
+    if (!it.sel) { g.hint = 'col'; fx('tap'); speak('Së pari zgjidh një ngjyrë'); render(); return; }
+    if (v + '|' + it.sel === it.ans) { if (g.attempt === 0) record(true, 0); it.done = true; g.hint = null; g.fb = 'ok'; fx('ok'); speak('Bravo!'); nextItem(1500); return; }
+    if (g.attempt === 0) record(false, 2);
+    g.attempt++; g.fb = 'try'; g.hint = 'ans'; it.sel = null; fx('try'); speak('Provo përsëri'); render();
   },
   pairCard(v) {
     const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx]; const c = it.cards[Number(v)]; if (it.type !== 'pairs' || !c || c.st) return;
