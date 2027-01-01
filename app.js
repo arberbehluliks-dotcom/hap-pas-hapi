@@ -1133,12 +1133,12 @@ Object.assign(GEN, {
   'rimat': (lvl, n = 5) => pickN(D.RHYMES, n).map(([w, r, no]) => pickItem('rimat', 'fonologjia', `Cila tingëllon si «${w}» në fund?`, [{ key: r, txt: r, label: r }, ...no.slice(0, 2).map((x) => ({ key: x, txt: x, label: x }))], r, { show: { txt: w, label: w } })),
   'tingulli-pare': (lvl, n = 6) => {
     const ids = Object.keys(D.FIRST); const obj = (id) => D.OBJ.find((o) => o.id === id);
-    return Array.from({ length: n }, () => {
-      const ref = obj(pickN(ids, 1)[0]); const s = D.FIRST[ref.id];
-      const same = ids.filter((x) => x !== ref.id && D.FIRST[x] === s); if (!same.length) return null;
+    const mate = (id) => ids.filter((x) => x !== id && D.FIRST[x] === D.FIRST[id]);
+    return pickN(ids.filter((id) => mate(id).length), n).map((id) => { // vetëm fjalët që kanë çift, që loja të ketë gjithmonë 6 pyetje
+      const ref = obj(id); const s = D.FIRST[id]; const same = mate(id);
       const t = obj(pickN(same, 1)[0]); const other = pickN(ids.filter((x) => D.FIRST[x] !== s), ND(lvl)).map(obj);
       return pickItem('tingulli-pare', 'fonologjia', `Cila fillon si «${ref.n.toLowerCase()}»?`, [O(t), ...other.map(O)], t.id, { show: { i: ref.i, label: ref.n } });
-    }).filter(Boolean);
+    });
   },
   'ku-po-shikon': (lvl, n = 6) => Array.from({ length: n }, () => {
     const k = lvl >= 2 ? 4 : 3; const opts = pickN(D.OBJ, k).map(O); const a = Math.floor(Math.random() * k);
