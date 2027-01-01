@@ -64,9 +64,10 @@ for sq, en, de in [('A i bëri të dyja hapat, me radhën e duhur?','Did they do
 BP = [('barkun','barku','tummy','Bauch','deinen Bauch'), ('dhëmbët','dhëmbët','teeth','Zähne','deine Zähne'), ('duart','duart','hands','Hände','deine Hände'), ('fytin','fyti','throat','Hals','deinen Hals'),
  ('gishtat','gishtat','fingers','Finger','deine Finger'), ('gojën','goja','mouth','Mund','deinen Mund'), ('hundën','hunda','nose','Nase','deine Nase'), ('kokën','koka','head','Kopf','deinen Kopf'),
  ('këmbët','këmbët','legs','Beine','deine Beine'), ('shpinën','shpina','back','Rücken','deinen Rücken'), ('syrin','syri','eye','Auge','dein Auge'), ('veshët','veshët','ears','Ohren','deine Ohren')]
+TY = {'kokën': ('tënde', 'tuaj'), 'shpinën': ('tënde', 'tuaj'), 'gojën': ('tënde', 'tuaj'), 'hundën': ('tënde', 'tuaj'), 'barkun': ('tënd', 'tuaj'), 'syrin': ('tënd', 'tuaj'), 'fytin': ('tënd', 'tuaj'), 'duart': ('e tua', 'tuaja'), 'këmbët': ('e tua', 'tuaja'), 'gishtat': ('e tu', 'tuaj'), 'veshët': ('e tu', 'tuaj'), 'dhëmbët': ('e tu', 'tuaj')}
 for acc, nom, en, de, deacc in BP:
-    put(f'Preke {acc} tënd!', f'Touch your {en}!', f'Fass {deacc} an!'); put(f'Preke {acc}!', f'Touch the {en}!', f'Tippe auf {"die" if de in ("Zähne","Hände","Finger","Nase","Beine","Ohren") else "das" if de=="Auge" else "den"} {de}!')
-    put(f'Tregoni {acc} tuaj. A tha «{nom}»?', f'Point to your own {en}. Did they say "{en}"?', f'Zeigen Sie auf {"Ihre" if de in ("Zähne","Hände","Finger","Nase","Beine","Ohren") else "Ihr" if de=="Auge" else "Ihren"} {de}. Hat es „{de}" gesagt?')
+    put(f"{'Preki' if acc in ('duart','këmbët','gishtat','veshët','dhëmbët') else 'Preke'} {acc} {TY[acc][0]}!", f'Touch your {en}!', f'Fass {deacc} an!'); put(f'Preke {acc}!', f'Touch the {en}!', f'Tippe auf {"die" if de in ("Zähne","Hände","Finger","Nase","Beine","Ohren") else "das" if de=="Auge" else "den"} {de}!')
+    put(f'Tregoni {acc} {TY[acc][1]}. A tha «{nom}»?', f'Point to your own {en}. Did they say "{en}"?', f'Zeigen Sie auf {"Ihre" if de in ("Zähne","Hände","Finger","Nase","Beine","Ohren") else "Ihr" if de=="Auge" else "Ihren"} {de}. Hat es „{de}" gesagt?')
     put(nom, en, de)
 PAIN = [('barku','barkun','tummy','Bauch'), ('fyti','fytin','throat','Hals'), ('koka','kokën','head','Kopf'), ('këmba','këmbën','leg','Bein'), ('shpina','shpinën','back','Rücken'), ('syri','syrin','eye','Auge'), ('veshi','veshin','ear','Ohr')]
 TE = {'barku':'te barku','fyti':'te fyti','koka':'te koka','këmba':'te këmba','shpina':'te shpina','syri':'te syri','veshi':'te veshi'}

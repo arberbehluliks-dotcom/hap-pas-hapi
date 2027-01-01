@@ -1333,7 +1333,7 @@ const shopVoice = (it) => it.list.every((x) => VOICE.source(GT(x[1])));
 function sayShop(it) { if (S.child && S.child.sound_on === false || !shopVoice(it)) return false; VOICE.sayAll([...(VOICE.source(GT(it.prompt)) ? [GT(it.prompt)] : []), ...it.list.map((x) => GT(x[1]))]); return true; }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; preloadNext(S.game); if (hasVid(it)) { playVid(); return; } if (it.type === 'shop' && it.phase === 'list') { sayShop(it); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v61';
+const APP_VER = 'hph-v62';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1439,7 +1439,8 @@ function progGen(u, mode, lvl, n = 6) {
 /* ---------- programi i plotë i librit: gjenerator i përgjithshëm ---------- */
 const L = D.LIBRI;
 function libItems(gid, mk, md, lvl, n = 6) {
-  const old = (x) => !x.from || BI.indexOf(bandOf()) >= BI.indexOf(x.from); // p.sh. majtas/djathtas vetëm nga 5 vjeç (MASHT)
+  const now = BI.indexOf(bandOf()); const real = BI.indexOf(bandByAge(S.child) || bandOf()); // siguria ndjek moshën e vërtetë, edhe kur grupi është ndryshuar me dorë
+  const old = (x) => !x.from || (x.warn ? Math.min(now, real) : now) >= BI.indexOf(x.from);
   let list = md.make ? md.make(lvl, n) : md.items.filter((x) => (!x.l || x.l <= Math.max(lvl, 1)) && old(x));
   if (!list.length && md.items) { const lo = Math.min(...md.items.map((x) => x.l || 1)); list = md.items.filter((x) => (x.l || 1) <= lo); }
   if (!md.make || list.length > n) list = pickN(list, Math.min(n, list.length));
@@ -1451,7 +1452,7 @@ function libItems(gid, mk, md, lvl, n = 6) {
     if (x.kind === 'order') { const steps = x.steps.map((st, j) => ({ key: 'k' + j, vis: st.vis, label: st.label })); return { type: 'order', game: gid, prompt: x.p, steps, opts: shuffle(steps), chosen: [], mode: mk, target: x.t }; }
     if (x.kind === 'pairs') return { type: 'pairs', game: gid, prompt: x.p, cards: shuffle([...x.o, ...x.o]).map((e) => ({ e, st: '' })), miss: 0, mode: mk, target: x.t };
     if (x.kind === 'xo') return { type: 'xo', game: gid, prompt: x.p, cells: Array(9).fill(''), turn: 'a', mode: mk, target: x.t };
-    return { type: 'parent', game: gid, prompt: x.p, vis: x.vis || null, hint: x.hint, mode: mk, target: x.t };
+    return { type: 'parent', game: gid, prompt: x.p, vis: x.vis || null, warn: x.warn, hint: x.hint, mode: mk, target: x.t };
   });
 }
 // mënyrat e një moduli (njësitë r/e/g + shtesat, ose modulet e librit)
@@ -1622,7 +1623,7 @@ function vGame() {
       <circle class="startdot" r="16" fill="#2E7D4F"/></svg></div>`;
   } else {
     const steps = hasVid(it) && !g.vrec ? `<div class="vidbox"><video id="pvid" playsinline preload="auto"></video><button class="vidplay" aria-label="Shiko përsëri" data-a="vidPlay">${icon('play', 'fill')}</button></div>` : g.vrec ? '' : it.first ? `<button class="firstpic" data-a="firstSay" aria-label="${esc(it.prompt)}">${pic(it.i)}</button>` : filmOf(it) ? filmHtml(filmOf(it)) : it.vis ? `<div class="bigpic progpic">${vis(it.vis)}</div>` : it.vis === null ? '' : it.steps ? `<div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${it.steps.map((st) => `<div class="opt" style="height:110px"><span style="font-size:60px;color:var(--teal)">${pic(st[1])}</span></div>`).join('')}</div>` : `<div class="bigpic" style="width:min(220px,60vw)">${pic(it.i)}</div>`;
-    body = `<span class="parentbar">PRINDI SHËNON</span>${steps}${vidPanel(g, it)}${g.vrec ? '' : earPanel(g, it)}<p class="muted" style="font-weight:800">${esc(!hasVid(it) && filmOf(it) ? filmHint(it.hint) : it.hint)}</p>
+    body = `<span class="parentbar">PRINDI SHËNON</span>${it.warn ? `<p class="safe" role="note"><span aria-hidden="true">⚠️</span><span>${esc(it.warn)}</span></p>` : ''}${steps}${vidPanel(g, it)}${g.vrec ? '' : earPanel(g, it)}<p class="muted" style="font-weight:800">${esc(!hasVid(it) && filmOf(it) ? filmHint(it.hint) : it.hint)}</p>
       <div class="scorerow"><button class="btn btn-p" data-a="score" data-v="0">Po, vetë</button><button class="btn btn-s" data-a="score" data-v="2">Me ndihmë</button><button class="btn btn-g" data-a="score" data-v="3">Ende jo</button></div>`;
   }
   return `${head}<div class="stack play ${it.show || it.story || it.arrow != null || it.type === 'drag' || (it.type === 'memory' && it.phase === 'ask') ? 'has-show' : ''}" style="flex:1">${prompt}${body}<div class="feedback">${fb}</div></div>`;

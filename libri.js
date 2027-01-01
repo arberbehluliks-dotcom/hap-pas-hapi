@@ -41,6 +41,7 @@
     fj: ['mama', 'baba', 'top', 'ujë', 'bukë', 'hajde', 'po', 'jo', 'mace', 'qen'] };
 
   /* ================= PJESËT E TRUPIT DHE DHIMBJA ================= */
+  const TY = { 'kokën': ['tënde', 'tuaj'], 'shpinën': ['tënde', 'tuaj'], 'gojën': ['tënde', 'tuaj'], 'hundën': ['tënde', 'tuaj'], 'barkun': ['tënd', 'tuaj'], 'syrin': ['tënd', 'tuaj'], 'fytin': ['tënd', 'tuaj'], 'duart': ['e tua', 'tuaja'], 'këmbët': ['e tua', 'tuaja'], 'gishtat': ['e tu', 'tuaj'], 'veshët': ['e tu', 'tuaj'], 'dhëmbët': ['e tu', 'tuaj'] }; // i yti / juaji sipas gjinisë dhe numrit
   const BODYP = [['koka', 'kokën', '🙂'], ['duart', 'duart', '🙌'], ['këmbët', 'këmbët', '🦵'], ['barku', 'barkun', null], ['shpina', 'shpinën', null], ['gishtat', 'gishtat', '🖐️'],
     ['syri', 'syrin', '👁️'], ['goja', 'gojën', '👄'], ['hunda', 'hundën', '👃'], ['veshët', 'veshët', '👂'], ['dhëmbët', 'dhëmbët', '🦷'], ['fyti', 'fytin', null]];
   const PAIN = [['këmba', 'Më dhemb këmba'], ['barku', 'Më dhemb barku'], ['veshi', 'Më dhemb veshi'], ['syri', 'Më dhemb syri'], ['fyti', 'Më dhemb fyti'], ['koka', 'Më dhemb koka'], ['shpina', 'Më dhemb shpina']];
@@ -253,6 +254,17 @@
   const SHAPES = [['rrethi', '⚪', 'rrethin'], ['katrori', '🟦', 'katrorin'], ['trekëndëshi', '🔺', 'trekëndëshin'], ['ylli', '⭐', 'yllin'], ['zemra', '❤️', 'zemrën']];
   const MATCH_E = ['🍎', '🐶', '🚗', '⚽', '🧸', '🌞', '🐟', '🍌', '👟', '📕', '🎈', '🐱', '🍓', '🚲', '🦋', '🍦'];
 
+  /* ---------- siguria: nën 3 vjeç pa sende të vogla, magnete, llastikë e gërshërë ---------- */
+  const W_SMALL = 'Kujdes: sendet e vogla mund ta mbysin fëmijën. Rrini gjithmonë pranë tij dhe ruajini larg fëmijëve nën 3 vjeç.';
+  const W_BIG = 'Kujdes: përdorni vetëm sende të mëdha, që nuk hyjnë në rolin e letrës së tualetit. Rrini gjithmonë pranë fëmijës.';
+  const W_MAG = 'Kujdes: magneti i gëlltitur rrezikon jetën. Përdorni vetëm lodër të padëmtuar. Nëse dyshoni se fëmija e gëlltiti, shkoni menjëherë në emergjencë.';
+  const W_CUT = 'Kujdes: përdorni gërshërë për fëmijë, me majë të rrumbullakët, dhe rrini pranë fëmijës.';
+  const SAFE = { 'Zhetoni i madh në kuti': ['b1', W_BIG], 'Hapja e shishes': ['b1', W_BIG], 'Puzzle': ['b1', W_BIG], 'Kulla e Hanoit': ['b2', W_SMALL], 'Zhetoni i vogël në kuti': ['b2', W_SMALL], 'Boçe e vogël': ['b2', W_SMALL], 'Kapëset e rrobave': ['b2', W_SMALL], 'Perla e madhe në pe': ['b2', W_SMALL],
+    'Perla e vogël në pe': ['b3', W_SMALL], 'Rruazat në pe': ['b2', W_SMALL], 'Llastikët në gotë': ['b2', W_SMALL], 'Shkopinjtë në shishe': ['b2', W_SMALL], 'Topat me kapëse': ['b2', W_SMALL], 'Klasifiko objekte të vogla': ['b2', W_SMALL], 'Loja me peshq (me magnet)': ['b2', W_MAG], 'Prerja me gërshërë': ['b2', W_CUT] };
+  const FROM = { 'Bashko pikat': 'b3', 'Peizazh (imitim)': 'b3', 'Kërce me njërën këmbë': 'b3', 'Kërce mbi pengesë': 'b3', 'Ec zig-zag': 'b2', 'Balanca në top (5 s, 10 s)': 'b2', 'Mbyllja e zinxhirit': 'b2', 'Krehja e flokëve': 'b2', 'Lidhja e lidhëseve': 'b3', 'Kapja e flokëve': 'b3', 'Palosja e maicës': 'b3', 'Palosja e duksit': 'b3', 'Palosja e pantallonave': 'b3', 'Përgatitja e çantës': 'b3', 'Deodoranti': 'b4' };
+  const mosh = (a) => (SAFE[a] ? { from: SAFE[a][0], warn: SAFE[a][1] } : FROM[a] ? { from: FROM[a] } : {});
+  const ADULT = ['Prerja e thonjve (pa protestë)', 'Prerja e flokëve (pa protestë)'];
+
   /* ========================= MODULET ========================= */
   const pp = (p, hint, x) => par(p, hint, x);
   const M = [];
@@ -277,8 +289,8 @@
 
   add({ id: 'l-trupi', n: 'Pjesët e trupit', e: '🧍', sec: 'fjalori', dom: 'kuptimi', modes: {
     r: { n: 'Kuptueshmëri', note: 'Prek në ekran pjesën që thoni.', band: 'b1', items: BODYP.filter((b) => b[2]).map(([n, acc, e]) => pick(`Preke ${acc}!`, V(e), take(BODYP.filter((b) => b[2] && b[0] !== n), 2).map((b) => V(b[2])), { t: n })) },
-    ins: { n: 'Te trupi i vet', note: 'Fëmija e prek pjesën në trupin e vet.', band: 'b1', items: BODYP.map(([n, acc]) => pp(`Preke ${acc} tënd!`, 'A e preku pjesën e duhur në trupin e vet?', { vis: null, t: n })) },
-    e: { n: 'Verbale', note: 'Ju tregoni pjesën te vetja; fëmija e thotë.', band: 'b1', items: BODYP.map(([n, acc, e]) => pp('Çka është kjo?', `Tregoni ${acc} tuaj. A tha «${n}»?`, { vis: e ? { e } : null, t: n })) },
+    ins: { n: 'Te trupi i vet', note: 'Fëmija e prek pjesën në trupin e vet.', band: 'b1', items: BODYP.map(([n, acc]) => pp(`${/^(duart|këmbët|gishtat|veshët|dhëmbët)$/.test(acc) ? 'Preki' : 'Preke'} ${acc} ${TY[acc][0]}!`, 'A e preku pjesën e duhur në trupin e vet?', { vis: null, t: n })) },
+    e: { n: 'Verbale', note: 'Ju tregoni pjesën te vetja; fëmija e thotë.', band: 'b1', items: BODYP.map(([n, acc, e]) => pp('Çka është kjo?', `Tregoni ${acc} ${TY[acc][1]}. A tha «${n}»?`, { vis: e ? { e } : null, t: n })) },
     dh: { n: 'Dhimbja', note: 'Bëni sikur ju dhemb (dora te pjesa) dhe pyesni «Çka më dhemb?». Pastaj pyeteni: «Po ty, çka të dhemb?»', band: 'b2', items: PAIN.map(([n, s]) => pp('Çka më dhemb mua?', `Mbajeni dorën te ${n}. Pritet: «Të dhemb ${n}». Pastaj ai/ajo e thotë për vete: «${s}».`, { vis: { e: '🤕' }, t: n })) } } });
   add({ id: 'l-funksioni', n: 'Të menduarit logjik', e: '🤔', sec: 'menduarit', dom: 'kategorite', modes: {
     r: { n: 'Me çka…? (me figurë)', note: 'Prek sendin e duhur.', band: 'b2', items: LOGIC.filter((x) => kaFoto(x[2])).map(([n, acc, e, q]) => pick(q, V(e), take(LOGIC.filter((x) => x[0] !== n && kaFoto(x[2]) && !AFER.some((g) => g.includes(n) && g.includes(x[0]))), 2).map((x) => V(x[2])), { t: n })) },
@@ -384,13 +396,13 @@
   add({ id: 'l-vizuale', n: 'Aftësitë vizuale', e: '🔷', sec: 'imitimi', dom: 'kategorite', gen: true, modes: {
     r: { n: 'Gjej të njëjtën', note: 'Foto me foto.', band: 'b1', make: (lvl, n) => take(MATCH_E, n).map((e) => pick('Gjej të njëjtën!', V(e), take(MATCH_E.filter((x) => x !== e), lvl >= 2 ? 3 : 2).map((x) => V(x)), { show: V(e), t: e })) },
     f: { n: 'Bashko format', note: '5 format.', band: 'b1', make: (lvl, n) => Array.from({ length: n }, () => { const s = take(SHAPES, 1)[0]; return pick(`Gjej ${s[2]}!`, V(s[1]), take(SHAPES.filter((x) => x !== s), 2).map((x) => V(x[1])), { show: V(s[1]), t: s[0] }); }) },
-    p: { n: 'Me prindin', note: 'Ushtrimet vizuale të librit me materiale të vërteta.', band: 'b1', make: () => VISUAL.map((a) => pp(a, 'A e kreu vetë?', { vis: null, t: a })) } } });
+    p: { n: 'Me prindin', note: 'Ushtrimet vizuale të librit me materiale të vërteta.', band: 'b1', items: VISUAL.map((a) => pp(a, 'A e kreu vetë?', { vis: null, t: a, ...mosh(a) })) } } });
   add({ id: 'l-motorika-fine', n: 'Motorika fine (seanca)', e: '✂️', sec: 'fizike', dom: 'motorika', modes: {
-    e: { n: 'Me prindin', note: 'Ushtrimet e librit me materiale. Shënoni sa ndihmë iu desh.', band: 'b1', items: FINE.map((a) => pp(a, 'Kërkojini fëmijës ta bëjë vetë. Pastaj shënoni si e bëri.', { vis: null, t: a })) } } });
+    e: { n: 'Me prindin', note: 'Ushtrimet e librit me materiale. Shënoni sa ndihmë iu desh.', band: 'b1', items: FINE.map((a) => pp(a, 'Kërkojini fëmijës ta bëjë vetë. Pastaj shënoni si e bëri.', { vis: null, t: a, ...mosh(a) })) } } });
   add({ id: 'l-motorika-globale', n: 'Motorika globale (seanca)', e: '🤸', sec: 'fizike', dom: 'motorika', modes: {
-    e: { n: 'Me prindin', note: 'Ushtrimet e librit me top, rrathë, pengesa.', band: 'b1', items: GROSS.map((a) => pp(a, 'Kërkojini fëmijës ta bëjë vetë. Pastaj shënoni si e bëri.', { vis: null, t: a })) } } });
+    e: { n: 'Me prindin', note: 'Ushtrimet e librit me top, rrathë, pengesa.', band: 'b1', items: GROSS.map((a) => pp(a, 'Kërkojini fëmijës ta bëjë vetë. Pastaj shënoni si e bëri.', { vis: null, t: a, ...mosh(a) })) } } });
   add({ id: 'l-vetekujdesi', n: 'Vetëkujdesi (seanca)', e: '🪥', sec: 'fizike', dom: 'vetekujdesi', modes: {
-    e: { n: 'Me prindin', note: 'Aftësitë e vetëkujdesit nga libri.', band: 'b1', items: SELF.map((a) => pp(a, 'Kërkojini fëmijës ta bëjë vetë. Pastaj shënoni si e bëri.', { vis: null, t: a })) } } });
+    e: { n: 'Me prindin', note: 'Aftësitë e vetëkujdesit nga libri.', band: 'b1', items: SELF.map((a) => pp(a, ADULT.includes(a) ? 'Këtë e bën i rrituri, jo fëmija. Shënoni a e pranoi fëmija qetë.' : 'Kërkojini fëmijës ta bëjë vetë. Pastaj shënoni si e bëri.', { vis: null, t: a, ...mosh(a) })) } } });
 
   // shtesat për njësitë ekzistuese
   const U = Object.fromEntries(P.UNITS.map((u) => [u.id, u]));
