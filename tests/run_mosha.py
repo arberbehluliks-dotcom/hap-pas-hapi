@@ -28,6 +28,7 @@ try:
     print('siguria b1', *pg.evaluate(siguria,['b1','2025-01-10'])); print('siguria 2 vjeç te b2', *pg.evaluate(siguria,['b2','2025-01-10'])); print('siguria 4 vjeç', *pg.evaluate(siguria,['b2','2022-06-01']))
     pg.evaluate("()=>{const s=__hph.S;s.child.track='b2';s.child.birth_date='2022-06-01';const md=[...Object.values(HPH_DATA.LIBRI.M)].find(q=>q.id==='l-motorika-fine').modes.e;let it;for(let i=0;i<200&&!it;i++)it=__hph.libItems('l-motorika-fine','e',md,3).find(x=>/magnet/.test(x.prompt));__hph.startGame('l-motorika-fine','loje',[it]);}"); pg.wait_for_timeout(500)
     print('paralajmërimi', pg.locator('.safe').count(), 'gjerësia', pg.evaluate('document.documentElement.scrollWidth<=innerWidth')); pg.screenshot(path='/tmp/safe.png')
+    print('kërkesat', pg.evaluate("[...Object.values(HPH_DATA.LIBRI.M)].find(q=>q.id==='l-funksioni').modes.k.items.filter(x=>/thik|gërshër|sholj|shtrat|duhet ngjyrat/.test(x.p+x.hint)).length"))
     print('trupi', pg.evaluate("[...Object.values(HPH_DATA.LIBRI.M)].find(q=>q.id==='l-trupi').modes.ins.items.map(x=>x.p).join(' ')"))
     print('përkthimi', pg.evaluate("[...Object.values(HPH_DATA.LIBRI.M)].flatMap(q=>/motorika|vetekujdesi|vizuale|trupi/.test(q.id)?Object.values(q.modes).flatMap(m=>m.items||[]):[]).flatMap(x=>[x.p,x.hint,x.warn]).filter(x=>x&&['g-en','g-de'].some(g=>HPH_I18N.t(x,g)===x)).filter((x,i,l)=>l.indexOf(x)===i).join(' | ')"))
 finally:

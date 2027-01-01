@@ -19,5 +19,9 @@ T = {
  "Këtë e bën i rrituri, jo fëmija. Shënoni a e pranoi fëmija qetë.": [
   "An adult does this, not the child. Mark whether your child accepted it calmly.",
   "Das macht ein Erwachsener, nicht das Kind. Notieren Sie, ob das Kind es ruhig zugelassen hat."
+ ],
+ "Krijoni situatën: i duhen ngjyrat.": [
+  "Create the situation: the child needs the crayons.",
+  "Schaffen Sie die Situation: Das Kind braucht die Buntstifte."
  ]
 }
