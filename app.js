@@ -1097,7 +1097,8 @@ const GEN = {
     const box = (flip) => pickItem('madh-vogel', 'konceptet', flip ? 'Ku është topi brenda kutisë?' : 'Ku është topi jashtë kutisë?', [{ key: 'in', i: 'top-brenda', label: 'Brenda' }, { key: 'out', i: 'top-jashte', label: 'Jashtë' }, { key: 'none', i: 'box', label: 'Kutia pa top' }], flip ? 'in' : 'out');
     const cup = (flip) => pickItem('madh-vogel', 'konceptet', flip ? 'Cila gotë është plot?' : 'Cila gotë është bosh?', [{ key: 'full', i: 'cupFull', label: 'Plot' }, { key: 'half', i: 'cupHalf', label: 'Gjysmë' }, { key: 'empty', i: 'cupEmpty', label: 'Bosh' }], flip ? 'full' : 'empty');
     const chair = (flip) => pickItem('madh-vogel', 'konceptet', flip ? 'Ku është topi mbi karrige?' : 'Ku është topi nën karrige?', [{ key: 'up', i: 'top-mbi', label: 'Mbi karrige' }, { key: 'down', i: 'top-nen', label: 'Nën karrige' }, { key: 'none', i: 'chair', label: 'Karrigia pa top' }], flip ? 'up' : 'down');
-    const [a, b, c] = pickN(D.SIZES, 3).map(size);
+    const [a, b, c, d] = pickN(D.SIZES, 4).map(size);
+    if (bandOf() === 'b1') return [a, b, box, c, chair, d].filter(Boolean).slice(0, n).map((f) => f(Math.random() < 0.5)); // 1½–3: madhësia dhe vendi, pa plot/bosh
     return [a, box, cup, b, chair, c].slice(0, n).map((f) => f(Math.random() < 0.5)); // çdo figurë vetëm një herë
   },
   'pak-shume': (lvl, n = 6) => pickN(D.COUNT, n).map(([i, w]) => {
@@ -1332,7 +1333,7 @@ const shopVoice = (it) => it.list.every((x) => VOICE.source(GT(x[1])));
 function sayShop(it) { if (S.child && S.child.sound_on === false || !shopVoice(it)) return false; VOICE.sayAll([...(VOICE.source(GT(it.prompt)) ? [GT(it.prompt)] : []), ...it.list.map((x) => GT(x[1]))]); return true; }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; preloadNext(S.game); if (hasVid(it)) { playVid(); return; } if (it.type === 'shop' && it.phase === 'list') { sayShop(it); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v60';
+const APP_VER = 'hph-v61';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1438,7 +1439,8 @@ function progGen(u, mode, lvl, n = 6) {
 /* ---------- programi i plotë i librit: gjenerator i përgjithshëm ---------- */
 const L = D.LIBRI;
 function libItems(gid, mk, md, lvl, n = 6) {
-  let list = md.make ? md.make(lvl, n) : md.items.filter((x) => !x.l || x.l <= Math.max(lvl, 1));
+  const old = (x) => !x.from || BI.indexOf(bandOf()) >= BI.indexOf(x.from); // p.sh. majtas/djathtas vetëm nga 5 vjeç (MASHT)
+  let list = md.make ? md.make(lvl, n) : md.items.filter((x) => (!x.l || x.l <= Math.max(lvl, 1)) && old(x));
   if (!list.length && md.items) { const lo = Math.min(...md.items.map((x) => x.l || 1)); list = md.items.filter((x) => (x.l || 1) <= lo); }
   if (!md.make || list.length > n) list = pickN(list, Math.min(n, list.length));
   return list.map((x) => {
@@ -2226,6 +2228,6 @@ document.addEventListener('submit', async (e) => {
 
 noRepeats();
 if ('serviceWorker' in navigator && location.protocol === 'https:') navigator.serviceWorker.register('sw.js').catch(() => {});
-if (location.hostname === 'localhost') window.__hph = { S, render, loadGoalTrials, startGame, GEN, modesOf, buildLogo }; // vetëm për provat lokale
+if (location.hostname === 'localhost') window.__hph = { S, render, loadGoalTrials, startGame, GEN, modesOf, buildLogo, libItems }; // vetëm për provat lokale
 boot();
 }

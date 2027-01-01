@@ -13,7 +13,7 @@
     'bej-si-une': ['b1', 'b2'], 'imitim-objekte': ['b1', 'b2'], 'zerat-kafsheve': ['b1', 'b2'],
     'me-trego': ['b1', 'b2'], 'pjeset-trupit': ['b1', 'b2'], 'emerto': ['b1', 'b2'], 'fjalet-para': ['b1', 'b2'],
     'kerko-me-figure': ['b1', 'b2', 'b3', 'b4'], 'tregoja-mamit': ['b1', 'b2'], 'ku-po-shikon': ['b1', 'b2'],
-    'madh-vogel': ['b2'], 'pak-shume': ['b2'], 'loja-motit': ['b2'], 'cka-nuk-shkon': ['b2', 'b3'], 'radhit-hapat': ['b2', 'b3'],
+    'madh-vogel': ['b1', 'b2'], 'pak-shume': ['b2'], 'loja-motit': ['b2'], 'cka-nuk-shkon': ['b2', 'b3'], 'radhit-hapat': ['b2', 'b3'],
     'si-ndihet': ['b2', 'b3'], 'ploteso-fjaline': ['b2', 'b3'], 'ciftet-fjaleve': ['b2', 'b3', 'b4'],
     'rrokjet': ['b2', 'b3'], 'rimat': ['b2', 'b3', 'b4'], 'cfare-u-zhduk': ['b2', 'b3'], 'perserit': ['b2', 'b3', 'b4'],
     'prit-sinjalin': ['b2', 'b3'], 'ndiq-vijen': ['b2', 'b3'], 'vendose-ne-kuti': ['b1', 'b2', 'b3'], 'flluskat': ['b1', 'b2', 'b3'], 'ngjyros': ['b1', 'b2', 'b3', 'b4'], 'degjo-ngjyros': ['b2', 'b3'], 'dyqani': ['b2', 'b3', 'b4'], 'tregimi-im': ['b2', 'b3', 'b4'], 'trego-historine': ['b2', 'b3', 'b4'],
