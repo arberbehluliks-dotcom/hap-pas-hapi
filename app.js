@@ -40,7 +40,7 @@ const VOICE = window.HPH_VOICE;
 /* ---------- gjuha e lojërave (veç nga gjuha e app-it) ---------- */
 // lojërat që nuk varen nga tingujt e shqipes: gati në anglisht dhe gjermanisht
 const GL_GAMES = ['me-trego', 'pjeset-trupit', 'madh-vogel', 'pak-shume', 'loja-motit', 'cka-nuk-shkon', 'radhit-hapat', 'si-ndihet', 'bej-si-une', 'imitim-objekte',
-  'zerat-kafsheve', 'emerto', 'kerko-me-figure', 'rendit-dy-here', 'bej-te-kunderten', 'prit-sinjalin', 'ku-po-shikon', 'tregoja-mamit', 'cfare-u-zhduk', 'ndiq-vijen', 'prek-e-shiko', 'trego-historine', 'ngjyros', 'degjo-ngjyros', 'dyqani'];
+  'zerat-kafsheve', 'emerto', 'kerko-me-figure', 'rendit-dy-here', 'bej-te-kunderten', 'prit-sinjalin', 'ku-po-shikon', 'tregoja-mamit', 'cfare-u-zhduk', 'ndiq-vijen', 'prek-e-shiko', 'trego-historine', 'ngjyros', 'degjo-ngjyros', 'dyqani', 'tregimi-im'];
 const gameLang = () => (S.child && S.child.game_lang) || 'sq';
 const gameOk = (id) => gameLang() === 'sq' || GL_GAMES.includes(id) || (window.HPH_GL_MODULES || []).includes(id);
 const GT = (t) => (gameLang() === 'sq' ? t : window.HPH_I18N.t(t, 'g-' + gameLang()));
@@ -1170,6 +1170,8 @@ Object.assign(GEN, {
     while (pos.length < k) { const x = 8 + Math.random() * 74, y = 6 + Math.random() * 76; if (pos.every((p) => Math.hypot(p.x - x, (p.y - y) * 1.1) > 17)) pos.push({ x, y }); }
     return { type: 'pop', game: 'flluskat', dom: 'motorika', prompt: 'Plasi të gjitha flluskat!', bubbles: pos.map((p, j) => ({ ...p, c: ['#F2C21B', '#2F6FD0', '#D93A32', '#2E9E48', '#8E44AD'][j % 5] })), size, left: k, target: `${k} flluska` };
   }),
+  // Tregimi im: fëmija zgjedh kush, çka po bën dhe ku, pastaj e tregon vetë; prindi shënon
+  'tregimi-im': (lvl, n = 3) => Array.from({ length: n }, () => { const who = pickN(D.TALE, 3); return { type: 'tale', game: 'tregimi-im', dom: 'tregimi', prompt: 'Kush është në tregim?', lvl, ch: [], opts: who.map((x) => ({ key: x[0], label: x[1] })), ans: who.map((x) => x[0]).join('') }; }),
   // Dyqani: fëmija dëgjon listën, e mban mend dhe i vë sendet në shportë
   'dyqani': (lvl, n = 5) => Array.from({ length: n }, () => {
     const k = Math.min(lvl, 3) + 1; const shelf = pickN(D.SHOP, [4, 6, 9][k - 2]); const list = pickN(shelf, k);
@@ -1311,12 +1313,19 @@ function startGame(gid, mode = 'loje', preset) {
   S.game = { gid, mode, items, idx: 0, sessionId, results: [], attempt: 0, fb: '', hint: null, lock: false, t0: Date.now(), lvl: mode === 'test' ? 2 : levelOf(gid) };
   S.view = 'kid'; render(); sayPrompt();
 }
+// fjalia e tregimit: dy pjesë për fillestarët, tri më vonë; në nivelin 3 fëmija e tregon pa e dëgjuar më parë
+const taleLen = (it) => (it.lvl >= 2 || !(S.demo && S.demo.admin) && ['b3', 'b4'].includes(bandOf()) ? 3 : 2);
+const taleText = (it) => it.ch.map((c, j) => GT(c.label) + (!j && gameLang() === 'en' ? ' is' : '')).join(' ') + '.';
+function sayTale(it) {
+  if (S.child && S.child.sound_on === false) return false; const p = it.ch.map((c) => GT(c.label)); const src = p.map((t) => VOICE.source(t)); if (!src.every(Boolean)) return false;
+  if (src.every((x) => x === 'pajisja')) VOICE.say(taleText(it)); else VOICE.sayAll(p); return true;
+}
 // lista lexohet me zë vetëm kur secila fjalë ka zë; një listë e përgjysmuar do ta ngatërronte fëmijën
 const shopVoice = (it) => it.list.every((x) => VOICE.source(GT(x[1])));
 function sayShop(it) { if (S.child && S.child.sound_on === false || !shopVoice(it)) return false; VOICE.sayAll([...(VOICE.source(GT(it.prompt)) ? [GT(it.prompt)] : []), ...it.list.map((x) => GT(x[1]))]); return true; }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; preloadNext(S.game); if (hasVid(it)) { playVid(); return; } if (it.type === 'shop' && it.phase === 'list') { sayShop(it); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v57';
+const APP_VER = 'hph-v58';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1333,7 +1342,7 @@ function watchErrors() {
 const VERBAL = ['folurit', 'artikulimi', 'kujtesa', 'tregimi', 'gramatika', 'fjalori'];
 // detyrat me lëvizje ose me gisht nuk kërkojnë fjalë: atje s'ka mikrofon
 const NO_VOICE = /motorika|vetekujdesi|^l-vemendja|^l-lojerat|^l-klasifiko|^p-veprimet\/g|^l-peremrat\/p/;
-const isVoiceItem = (it) => it && it.type === 'parent' && !NO_VOICE.test(`${it.game}/${it.mode || ''}`) && (it.mode === 'e' || VERBAL.includes(it.dom) || it.game === 'zerat-kafsheve' || /imitimi-verbal|peremrat|tingu|rrokj|rim/.test(it.game || ''));
+const isVoiceItem = (it) => it && it.type === 'tale' || it && it.type === 'parent' && !NO_VOICE.test(`${it.game}/${it.mode || ''}`) && (it.mode === 'e' || VERBAL.includes(it.dom) || it.game === 'zerat-kafsheve' || /imitimi-verbal|peremrat|tingu|rrokj|rim/.test(it.game || ''));
 const vidKeyOf = (it) => VOICE.vidKey(gameLang() + '|' + (it.target || it.prompt));
 const hasVid = (it) => !S.demo && it && it.type === 'parent' && VOICE.vids && VOICE.vids.has(vidKeyOf(it));
 let vidUrl = null;
@@ -1449,7 +1458,7 @@ for (const m of L.M) GEN[m.id] = (lvl, n) => { const mk = m.modes[S.pmode] ? S.p
 // foto reale kur e kemi, përndryshe ikona ose emoji
 const PH = window.HPH_FOTO || {};
 // menuja: një foto për çdo lojë; pa foto mbetet ikona
-const TILE_PH = {'dyqani': 'market', 'p-objektet': 'molle', 'p-veprimet': 'po-vrapon', 'p-ngjyrat': 'ngjyra', 'p-konceptet': 'kuti', 'p-emocionet': 'emo-lumtur', 'p-kategorite': 'qen', 'p-dhomat': 'shtepi', 'p-profesionet': 'pune-mjeku', 'l-imitimi': 'ben-duartroket', 'l-imitimi-obj': 'luge', 'l-instruksionet': 'top-brenda', 'l-vemendja': 'sy', 'l-imitimi-verbal': 'goje', 'l-trupi': 'njeri-femije', 'l-funksioni': 'celes', 'l-bashke': 'corape', 'l-konceptet2': 'top-mbi', 'l-pojo': 'gisht-po', 'l-klasifiko': 'kosh', 'l-gabim': 'gabim-peshk-peme', 'l-lojerat': 'po-luan', 'l-nuk-shkon': 'emo-menduar', 'l-thuaj': 'llambe-tavani', 'l-vendet': 'shkolle', 'l-pyetjet': 'market', 'l-rreth-meje': 'njeri-djale', 'l-tregimet': 'liber-hapur', 'l-aktivitetet': 'sapun', 'l-pershkruaj': 'aparat-foto', 'l-peremrat': 'njeri-djem', 'l-kerkesat': 'zarf', 'l-vizuale': 'puzzle', 'l-motorika-fine': 'gersher', 'l-motorika-globale': 'po-kercen', 'l-vetekujdesi': 'po-lan-dhembet', 'me-trego': 'banane', 'pjeset-trupit': 'dore', 'madh-vogel': 'elefant', 'pak-shume': 'luleshtrydhe', 'loja-motit': 'diell', 'cka-nuk-shkon': 'peshk', 'zerat-kafsheve': 'lope', 'emerto': 'mikrofon', 'si-ndihet': 'emo-habitur', 'nje-shume': 'libra', 'radhit-hapat': 'po-mbathet', 'cfare-u-zhduk': 'kapele', 'ciftet-fjaleve': 'vesh', 'perserit': 'vesh', 'trego-historine': 'liber', 'tregoja-mamit': 'njeri-mami', 'kerko-me-figure': 'arush', 'ku-po-shikon': 'syze', 'prit-sinjalin': 'ore-alarm', 'bej-si-une': 'po-pershendet', 'bej-te-kunderten': 'ben-dore-lart', 'ndiq-vijen': 'laps', 'flluskat': 'duar-shkume', 'vendose-ne-kuti': 'kuti', 'rendit-dy-here': 'kube', 'cfare-eshte': 'dhurate', 'ploteso-fjaline': 'flete-shkrimi', 'kupto-tregimin': 'po-lexon', 'rimat': 'fizarmonike', 'rrokjet': 'po-kendon', 'shprehjet': 'po-telefonon', 'prek-e-shiko': 'top', 'imitim-objekte': 'gote', 'tingulli-pare': 'mi', 'tingulli-fundit': 'mace', 'shkronja-e-pare': 'libra', 'bashko-tingujt': 'puzzle'};
+const TILE_PH = {'tregimi-im': 'njeri-femije', 'dyqani': 'market', 'p-objektet': 'molle', 'p-veprimet': 'po-vrapon', 'p-ngjyrat': 'ngjyra', 'p-konceptet': 'kuti', 'p-emocionet': 'emo-lumtur', 'p-kategorite': 'qen', 'p-dhomat': 'shtepi', 'p-profesionet': 'pune-mjeku', 'l-imitimi': 'ben-duartroket', 'l-imitimi-obj': 'luge', 'l-instruksionet': 'top-brenda', 'l-vemendja': 'sy', 'l-imitimi-verbal': 'goje', 'l-trupi': 'njeri-femije', 'l-funksioni': 'celes', 'l-bashke': 'corape', 'l-konceptet2': 'top-mbi', 'l-pojo': 'gisht-po', 'l-klasifiko': 'kosh', 'l-gabim': 'gabim-peshk-peme', 'l-lojerat': 'po-luan', 'l-nuk-shkon': 'emo-menduar', 'l-thuaj': 'llambe-tavani', 'l-vendet': 'shkolle', 'l-pyetjet': 'market', 'l-rreth-meje': 'njeri-djale', 'l-tregimet': 'liber-hapur', 'l-aktivitetet': 'sapun', 'l-pershkruaj': 'aparat-foto', 'l-peremrat': 'njeri-djem', 'l-kerkesat': 'zarf', 'l-vizuale': 'puzzle', 'l-motorika-fine': 'gersher', 'l-motorika-globale': 'po-kercen', 'l-vetekujdesi': 'po-lan-dhembet', 'me-trego': 'banane', 'pjeset-trupit': 'dore', 'madh-vogel': 'elefant', 'pak-shume': 'luleshtrydhe', 'loja-motit': 'diell', 'cka-nuk-shkon': 'peshk', 'zerat-kafsheve': 'lope', 'emerto': 'mikrofon', 'si-ndihet': 'emo-habitur', 'nje-shume': 'libra', 'radhit-hapat': 'po-mbathet', 'cfare-u-zhduk': 'kapele', 'ciftet-fjaleve': 'vesh', 'perserit': 'vesh', 'trego-historine': 'liber', 'tregoja-mamit': 'njeri-mami', 'kerko-me-figure': 'arush', 'ku-po-shikon': 'syze', 'prit-sinjalin': 'ore-alarm', 'bej-si-une': 'po-pershendet', 'bej-te-kunderten': 'ben-dore-lart', 'ndiq-vijen': 'laps', 'flluskat': 'duar-shkume', 'vendose-ne-kuti': 'kuti', 'rendit-dy-here': 'kube', 'cfare-eshte': 'dhurate', 'ploteso-fjaline': 'flete-shkrimi', 'kupto-tregimin': 'po-lexon', 'rimat': 'fizarmonike', 'rrokjet': 'po-kendon', 'shprehjet': 'po-telefonon', 'prek-e-shiko': 'top', 'imitim-objekte': 'gote', 'tingulli-pare': 'mi', 'tingulli-fundit': 'mace', 'shkronja-e-pare': 'libra', 'bashko-tingujt': 'puzzle'};
 const tilePic = (id, other) => id === 'ngjyros' ? HPH_ART.svg('flutura', HPH_ART.ART.flutura.c) : id === 'degjo-ngjyros' ? HPH_ART.svg('topi', '#D93A32') : TILE_PH[id] ? `<img class="ph" draggable="false" src="foto/${TILE_PH[id]}.webp" alt="" loading="lazy" decoding="async">` : other;
 const ph = (k, cls = '', st = '') => PH[k] && !PLAIN.on ? `<img class="ph ${cls}" draggable="false" src="foto/${PH[k]}.webp" alt="" decoding="async"${st ? ` style="${st}"` : ''}>` : '';
 // kur s'ka foto: figura me ngjyra në vend të vizatimit me vija
@@ -1576,6 +1585,13 @@ function vGame() {
   } else if (it.type === 'paint') {
     body = it.art ? `<div class="paint" id="paint"></div><p class="muted small" style="text-align:center">Për prindin: pyeteni «Çka po ngjyros? Çfarë ngjyre është?»</p>`
       : `<div class="artgrid">${HPH_ART.ids.map((id) => `<button class="opt" data-a="artPick" data-v="${id}" aria-label="${esc(HPH_ART.ART[id].n)}">${HPH_ART.svg(id)}</button>`).join('')}</div>`;
+  } else if (it.type === 'tale') {
+    const strip = (big) => `<div class="tale${big ? ' big' : ''}">${Array.from({ length: taleLen(it) }, (_, j) => it.ch[j] ? `<span class="tslot full">${pic(it.ch[j].key)}</span>` : '<span class="tslot"></span>').join('')}</div>`;
+    body = it.ch.length < taleLen(it)
+      ? `${strip()}<div class="opts n3 taleopts">${it.opts.map((o) => `<button class="opt" data-a="talePick" data-v="${esc(o.key)}" aria-label="${esc(o.label)}">${pic(o.key)}</button>`).join('')}</div>${it.ch.length ? '<button class="btn btn-g" data-a="taleBack">Ndrysho</button>' : ''}`
+      : `${strip(true)}${it.open ? `<button class="card talesent" data-a="say" data-notr>${esc(taleText(it))}</button>` : '<button class="btn btn-s" data-a="taleOpen">Shfaq fjalinë</button>'}
+        <span class="parentbar">PRINDI SHËNON</span>${earPanel(g, it)}<p class="muted" style="font-weight:800">A e tregoi fëmija me fjalët e veta? Pyeteni edhe: «Çka ndodh pastaj?»</p>
+        <div class="scorerow"><button class="btn btn-p" data-a="score" data-v="0">Po, vetë</button><button class="btn btn-s" data-a="score" data-v="2">Me ndihmë</button><button class="btn btn-g" data-a="score" data-v="3">Ende jo</button></div>`;
   } else if (it.type === 'shop') {
     body = it.phase === 'list'
       ? `<div class="card shoplist">${it.list.map(([e, w]) => `<button data-a="shopWord" data-v="${esc(w)}">${esc(w)}</button>`).join('')}</div>
@@ -1815,7 +1831,7 @@ const A = {
   kidAll() { S.kid.all = !S.kid.all; render(); },
   unitMode(v) { S.pmode = v; const all = S.kid.all; startGame(S.kid.unit, 'loje'); S.kid.all = all; },
   quitGame() { VOICE.stopListen(); if (S.game && S.game.vrec) { VOICE.cancelVid(); S.game.vrec = false; } endSession(S.game); const test = S.game && S.game.mode === 'test'; if (S.game) clearTimeout(S.game.tmo); S.game = null; if (S.demo && S.demo.admin) { katHome(); return; } if (S.demo) { S.view = 'demo'; render(); return; } if (test) { S.view = 'parent'; } else S.kid = { screen: 'lojera' }; render(); },
-  say() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (it.type === 'shop' && it.phase === 'list' && sayShop(it)) return; const t = it.type === 'memory' && it.phase === 'ask' ? it.ask : (it.say || it.prompt); if (!speak(t)) toast('Ende pa zë. Prindi mund ta regjistrojë zërin te Profili → Zëri në lojëra.'); },
+  say() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; if (it.type === 'shop' && it.phase === 'list' && sayShop(it) || it.type === 'tale' && it.ch.length === taleLen(it) && sayTale(it)) return; const t = it.type === 'memory' && it.phase === 'ask' ? it.ask : (it.say || it.prompt); if (!speak(t)) toast('Ende pa zë. Prindi mund ta regjistrojë zërin te Profili → Zëri në lojëra.'); },
   pick(v) { onPick(v); },
   pop(v) {
     const g = S.game; if (!g || g.lock) return; const it = g.items[g.idx]; const b = it.bubbles[Number(v)]; if (!b || b.gone) return;
@@ -1823,6 +1839,17 @@ const A = {
     if (it.left > 0) { const el = $app.querySelector(`.bubble[data-v="${v}"]`); if (el) el.remove(); return; }
     if (g.attempt === 0) record(true, 0); g.fb = g.mode === 'test' ? 'n' : 'ok'; if (g.mode !== 'test') { fx('ok'); speak('Bravo!'); } nextItem(1100);
   },
+  talePick(v) {
+    const g = S.game; const it = g && !g.lock && g.items[g.idx]; if (!it || it.type !== 'tale') return; const o = it.opts.find((x) => x.key === v); if (!o) return;
+    it.back = [...(it.back || []), [it.opts, it.prompt]]; it.ch.push(o); const who = D.TALE.find((x) => x[0] === it.ch[0].key); const say = [GT(o.label)];
+    if (it.ch.length === taleLen(it)) { it.prompt = 'Tani tregoje ti!'; it.open = it.lvl < 3; it.target = taleText(it); (g.used = g.used || []).push(it.ch[1].key); }
+    else if (it.ch.length === 1) { const fresh = who[2].filter((x) => !(g.used || []).includes(x[0])); it.opts = pickN(fresh.length >= 3 ? fresh : who[2], 3).map((x) => ({ key: x[0], label: x[1] })); it.prompt = 'Çka po bën?'; }
+    else { it.opts = shuffle(who[2].find((x) => x[0] === v)[2].split(' ')).map((k) => ({ key: D.TALE_PL[k][0], label: D.TALE_PL[k][1] })); it.prompt = 'Ku?'; }
+    fx('tap'); render();
+    if (it.ch.length === taleLen(it)) { if (it.open) sayTale(it); else speak(it.prompt); } else if (!(S.child && S.child.sound_on === false)) VOICE.sayAll([...say, GT(it.prompt)].filter((t) => VOICE.source(t)));
+  },
+  taleBack() { const g = S.game; const it = g && !g.lock && g.items[g.idx]; if (!it || !it.back || !it.back.length) return; [it.opts, it.prompt] = it.back.pop(); it.ch.pop(); render(); sayPrompt(); },
+  taleOpen() { const g = S.game; const it = g && g.items[g.idx]; if (!it) return; it.open = true; render(); if (!sayTale(it)) fx('tap'); },
   shopWord(v) { if (!speak(v)) fx('tap'); },
   shopGo() { const g = S.game; const it = g && !g.lock && g.items[g.idx]; if (!it) return; it.phase = 'shop'; it.prompt = 'Vëri në shportë gjërat nga lista!'; render(); speak(it.prompt); },
   shopList() { const g = S.game; const it = g && !g.lock && g.items[g.idx]; if (!it) return; it.phase = 'list'; it.heard = true; it.prompt = 'Dëgjo çka duhet të blesh!'; g.fb = ''; render(); sayShop(it); }, // kthimi te lista llogaritet ndihmë

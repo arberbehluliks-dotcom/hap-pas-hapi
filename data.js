@@ -324,7 +324,15 @@
   // «Dëgjo dhe ngjyros»: figura (ngjyros.js) në kallëzore dhe ngjyrat
   const ART_ASK = [['topi', 'topin'], ['molla', 'mollën'], ['shtepia', 'shtëpinë'], ['makina', 'makinën'], ['peshku', 'peshkun'], ['flutura', 'fluturën'], ['lulja', 'lulen'], ['varka', 'varkën']];
   const ART_COL = [['#D93A32', 'të kuqe'], ['#2F6FD0', 'të kaltër'], ['#F2C21B', 'të verdhë'], ['#2E9E48', 'të gjelbër'], ['#F08A24', 'të portokalltë'], ['#8E44AD', 'vjollcë']];
+  // «Tregimi im»: kush → çka po bën → ku. Veprimet i përshtaten personit në foto, vendet veprimit.
+  const TALE_PL = { shtepi: ['🏠', 'në shtëpi'], kuzhine: ['dhoma-kuzhina', 'në kuzhinë'], dhome: ['dhoma-salloni', 'në dhomë'], park: ['🏞️', 'në park'], plazh: ['🏖️', 'në plazh'], shkolle: ['🏫', 'në shkollë'], dyqan: ['🛒', 'në dyqan'], mal: ['🏔️', 'në mal'] };
+  const TALE = [
+    ['👦', 'Djali', [['🛌', 'po fle', 'dhome shtepi plazh'], ['🏃', 'po vrapon', 'park plazh shkolle'], ['🤸', 'po kërcen', 'park dhome plazh'], ['🧒🥛', 'po pi ujë', 'kuzhine shkolle park'], ['🧒🧸', 'po luan', 'dhome park shkolle'], ['✍️', 'po shkruan', 'shkolle dhome kuzhine'], ['🧒🧱', 'po ndërton', 'dhome shkolle shtepi'], ['😂', 'po qesh', 'shkolle park shtepi']]],
+    ['👧', 'Vajza', [['🧒🍽️', 'po ha mollë', 'kuzhine shkolle park'], ['🧒📖', 'po lexon', 'shkolle dhome park'], ['🧒🎤', 'po këndon', 'shkolle dhome mal'], ['💃', 'po vallëzon', 'dhome shkolle park'], ['🚴', 'po vozit biçikletën', 'park plazh mal'], ['🙋', 'po përshëndet', 'shkolle park dyqan']]],
+    ['👩', 'Mami', [['👩🍲', 'po gatuan', 'kuzhine shtepi mal'], ['🔪🍞', 'po pret bukën', 'kuzhine shtepi park'], ['🤗', 'po përqafon vajzën', 'shtepi park shkolle']]],
+    ['👨', 'Babi', [['🧹', 'po pastron', 'kuzhine dhome shtepi'], ['🧒📦', 'po mban kutinë', 'shtepi dyqan shkolle'], ['🧑🚗', 'po ngas makinën', 'mal plazh park']]]
+  ];
   // «Dyqani»: sendet në rafte (foto dhe fjala)
   const SHOP = [['🍎', 'Mollë'], ['🍞', 'Bukë'], ['🥛', 'Qumësht'], ['🍌', 'Banane'], ['🥚', 'Vezë'], ['🧀', 'Djathë'], ['🍅', 'Domate'], ['🥕', 'Karotë'], ['🍋', 'Limon'], ['🍇', 'Rrush'], ['🍓', 'Luleshtrydhe'], ['🥩', 'Mish'], ['🍊', 'Portokall'], ['🥔', 'Patate'], ['🍦', 'Akullore'], ['🧼', 'Sapun'], ['🍪', 'Biskotë'], ['🥒', 'Kastravec']];
-  window.HPH_DATA = { SHOP, ART_ASK, ART_COL, SIZES, COUNT, WEATHER, SEATS, TZ, RAJONET, VENDET, I, OBJ, BODY, FEEL, ACTIONS, OBJ_ACTIONS, ANIMALS, STEMS, PAIRS, SEQS, AAC, AAC_CATS, COACH, DEFAULT_SCHEDULE, DOMAIN_STYLE, PRACTICE_TIP, CONSENT, SYLL, RHYMES, FIRST, WORD_LISTS, OPPOSITE };
+  window.HPH_DATA = { TALE, TALE_PL, SHOP, ART_ASK, ART_COL, SIZES, COUNT, WEATHER, SEATS, TZ, RAJONET, VENDET, I, OBJ, BODY, FEEL, ACTIONS, OBJ_ACTIONS, ANIMALS, STEMS, PAIRS, SEQS, AAC, AAC_CATS, COACH, DEFAULT_SCHEDULE, DOMAIN_STYLE, PRACTICE_TIP, CONSENT, SYLL, RHYMES, FIRST, WORD_LISTS, OPPOSITE };
 })();
