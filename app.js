@@ -685,7 +685,7 @@ function tEcuria() {
     const row = S.dp.find((x) => x.domain_id === d.id);
     const pct = row ? Number(row.avg_pct) : null;
     const [lab, cls] = statusOf(pct);
-    const total = S.games.filter((g) => g.domain_id === d.id).length;
+    const total = S.games.filter((g) => GEN[g.id] && g.domain_id === d.id).length; // vetëm lojërat që hapen vërtet
     return `<div class="card dom"><div class="row"><div class="dom-ic" style="background:${st.t};color:${st.c}">${icon(st.i)}</div>
       <div class="spacer"><b>${esc(d.name)}</b><div class="muted small">${row ? `${row.games_mastered} nga ${total} lojëra të përvetësuara` : 'Ende pa lojëra'}</div></div>
       <span class="badge ${cls}">${lab}</span></div>
@@ -1325,7 +1325,7 @@ const shopVoice = (it) => it.list.every((x) => VOICE.source(GT(x[1])));
 function sayShop(it) { if (S.child && S.child.sound_on === false || !shopVoice(it)) return false; VOICE.sayAll([...(VOICE.source(GT(it.prompt)) ? [GT(it.prompt)] : []), ...it.list.map((x) => GT(x[1]))]); return true; }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; preloadNext(S.game); if (hasVid(it)) { playVid(); return; } if (it.type === 'shop' && it.phase === 'list') { sayShop(it); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v58';
+const APP_VER = 'hph-v59';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
