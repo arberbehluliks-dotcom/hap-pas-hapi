@@ -213,16 +213,16 @@
     ['ushqime jo të shëndetshme', '🍭 🍟 🍩'], ['rroba të dimrit', '🧥 🧣 🧤'], ['rroba të verës', '🩳 👕 🩴'], ['gjëra që i mbathim', '👟 🧦 🥾'], ['gjëra që i veshin djemtë dhe vajzat', '👕 👖 🧥'], ['gjëra që i pimë', '🥛 💧 🥤'],
     ['gjëra që i hamë', '🍞 🍎 🧀'], ['qytete', 'Prishtina, Prizreni, Peja'], ['shtete', 'Kosova, Shqipëria, Gjermania'], ['gjëra me ngjyrë të kuqe', '🍎 🍓 🍅'], ['gjëra që i kanë njerëzit dhe kafshët', 'sy, veshë, gojë'],
     ['gjëra që të kujtojnë Vitin e Ri', '🎄 🎆 🎁'], ['anëtarë të familjes', 'mami, babi, vëllai'], ['fruta', '🍎 🍌 🍇']];
-  const SAME = [['limoni', '🍋', 'banania', '🍌', 'Janë të verdhë, janë fruta'], ['makina', '🚗', 'biçikleta', '🚲', 'Kanë rrota, i ngasim'], ['zogu', '🐦', 'aeroplani', '✈️', 'Fluturojnë, kanë krahë'],
+  const SAME = [['limoni', '🍋', 'bananja', '🍌', 'Janë të verdhë, janë fruta'], ['makina', '🚗', 'biçikleta', '🚲', 'Kanë rrota, i ngasim'], ['zogu', '🐦', 'aeroplani', '✈️', 'Fluturojnë, kanë krahë'],
     ['çorapet', '🧦', 'maica', '👕', 'I veshim, janë rroba'], ['goma', '📝', 'lapsi', '✏️', 'I përdorim për të shkruar, në shkollë']];
-  const DIFF = [['qeni', '🐶', 'ujku', '🐺'], ['peshku', '🐟', 'balena', '🐋'], ['banania', '🍌', 'limoni', '🍋'], ['tavolina', '🪑', 'karrigia', '🪑'], ['maica', '👕', 'jakna', '🧥'],
+  const DIFF = [['qeni', '🐶', 'ujku', '🐺'], ['peshku', '🐟', 'balena', '🐋'], ['bananja', '🍌', 'limoni', '🍋'], ['tavolina', '🪑', 'karrigia', '🪑'], ['maica', '👕', 'jakna', '🧥'],
     ['piruni', '🍴', 'luga', '🥄'], ['ujku', '🐺', 'ariu', '🐻'], ['ngjyra', '🖍️', 'lapsi', '✏️'], ['qershia', '🍒', 'molla', '🍎'], ['thika', '🔪', 'gërshërët', '✂️'],
     ['çorapet', '🧦', 'patikat', '👟'], ['mandarina', '🍊', 'domatja', '🍅'], ['gota', '🥛', 'shishja', '🍼'], ['mami', '👩', 'babi', '👨'], ['biçikleta', '🚲', 'makina', '🚗'],
     ['peshku', '🐟', 'elefanti', '🐘'], ['telefoni', '📱', 'aparati fotografik', '📷'], ['dita', '🌞', 'nata', '🌙'], ['lëngu', '🥤', 'uji', '💧'], ['qumështi', '🥛', 'molla', '🍎'],
     ['dhia', '🐐', 'bleta', '🐝'], ['torta', '🎂', 'akullorja', '🍦'], ['shamia e letrës', 'shami', 'peshqiri', 'towel']];
   const PAMJET = [['kuzhina', 'dhoma-kuzhina', '🍳', 'dollapi, shporeti, lavamani'], ['salloni', 'dhoma-salloni', '🛋️', 'divani, tavolina, dritarja'], ['banjoja', 'dhoma-banjo', '🛁', 'lavamani, pasqyra, peshqiri'], ['parku', 'park', '🏞️', 'pemët, bari, rruga'],
     ['marketi', 'market', '🛒', 'raftet, ushqimet, rruga në mes'], ['plazhi', 'plazh', '🏖️', 'deti, rëra, qielli'], ['stadiumi', 'stadium', '🏟️', 'bari, porta, vendet për njerëz'], ['dita me borë', 'bore', '🌨️', 'pemët, bora, qielli']];
-  const DESCRIBE = [['molla', '🍎', 'mollën'], ['topi', '⚽', 'topin'], ['qeni', '🐶', 'qenin'], ['makina', '🚗', 'makinën'], ['luga', '🥄', 'lugën'], ['libri', '📕', 'librin'], ['kapela', '🧢', 'kapelën'], ['banania', '🍌', 'bananen'], ['macja', '🐱', 'macen'], ['ombrella', '☂️', 'ombrellën'], ['akullorja', '🍦', 'akulloren'], ['shtrati', '🛏️', 'shtratin']];
+  const DESCRIBE = [['molla', '🍎', 'mollën'], ['topi', '⚽', 'topin'], ['qeni', '🐶', 'qenin'], ['makina', '🚗', 'makinën'], ['luga', '🥄', 'lugën'], ['libri', '📕', 'librin'], ['kapela', '🧢', 'kapelën'], ['bananja', '🍌', 'bananen'], ['macja', '🐱', 'macen'], ['ombrella', '☂️', 'ombrellën'], ['akullorja', '🍦', 'akulloren'], ['shtrati', '🛏️', 'shtratin']];
   const FAMILY = ['mamin', 'babin', 'vëllain ose motrën', 'gjyshen', 'gjyshin', 'shokun ose shoqen'];
 
   /* ================= PËREMRAT ================= */

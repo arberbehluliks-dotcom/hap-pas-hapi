@@ -16,9 +16,9 @@ CSS = open(os.path.join(ROOT, 'kushtet.html'), encoding='utf-8').read().split('<
 .logo{display:flex;align-items:center;gap:12px;font-size:24px;font-weight:900;margin-top:14px}.logo img{width:48px;height:48px;border-radius:14px}
 h1{line-height:1.2}
 .lead{font-size:18px}
-.btn{display:block;text-align:center;text-decoration:none;background:var(--teal);color:#fff;border-radius:16px;padding:15px 18px;font-weight:800;margin:14px 0}
-.pam{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.pam figure{margin:0}.pam img{width:100%;height:auto;display:block;border-radius:18px;border:1px solid var(--line)}.pam figcaption{font-size:15px;color:var(--muted);margin-top:6px}
-.sh{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.sh button{min-height:52px;border:2px solid var(--line);background:#fff;border-radius:14px;font:inherit;font-weight:700;padding:8px 10px;text-align:left;color:inherit;cursor:pointer}.sh button[aria-pressed=true]{border-color:var(--teal);background:var(--teal-l)}
+.btn{display:block;text-align:center;text-decoration:none;background:var(--teal);color:#fff;border:2.5px solid var(--ink);border-radius:12px;padding:15px 18px;font-weight:800;margin:14px 0}
+.pam{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0}.pam figure{margin:0}.pam img{width:100%;height:auto;display:block;border-radius:14px;border:2.5px solid var(--ink)}.pam figcaption{font-size:15px;color:var(--muted);margin-top:6px}
+.sh{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:10px 0}.sh button{min-height:52px;border:2.5px solid var(--line);background:#fff;border-radius:14px;font:inherit;font-weight:700;padding:8px 10px;text-align:left;color:inherit;cursor:pointer}.sh button[aria-pressed=true]{border-color:var(--teal);background:var(--teal-l)}
 label{display:block;font-weight:700;font-size:15px}select{display:block;width:100%;min-height:52px;margin-top:4px;border:2px solid var(--line);border-radius:14px;background:#fff;font:inherit;padding:8px 10px;color:inherit}
 #cm{margin-top:12px}#cm b{font-size:30px;color:var(--teal)}
 .lg{float:right;font-size:15px}.lg a{margin-left:10px}

@@ -32,8 +32,8 @@
     star2: 'M24 6l5 11 12 1-9 8 3 12-11-6-11 6 3-12-9-8 12-1z'
   });
   Object.assign(D.DOMAIN_STYLE, {
-    gramatika: { i: 'grammar', c: '#9C3D6B', t: '#F6E7EF' },
-    leximi: { i: 'abc', c: '#3D6FB6', t: '#E5EDF8' },
+    gramatika: { i: 'grammar', c: '#A32A4E', t: '#FFE0DB' },
+    leximi: { i: 'abc', c: '#1D3FBB', t: '#DCEFFF' },
     fjalori: { i: 'talk', c: '#2E7D4F', t: '#E4F2E8' },
     vetekujdesi: { i: 'hands', c: '#8A5A00', t: '#FBEFD9' }
   });
@@ -51,7 +51,7 @@
     ['molle', 'Ku është molla?', 'Ku janë mollët?'], ['top', 'Ku është topi?', 'Ku janë topat?'],
     ['gote', 'Ku është gota?', 'Ku janë gotat?'], ['luge', 'Ku është luga?', 'Ku janë lugët?'],
     ['liber', 'Ku është libri?', 'Ku janë librat?'], ['kepuce', 'Ku është këpuca?', 'Ku janë këpucët?'],
-    ['makine', 'Ku është makina?', 'Ku janë makinat?'], ['banane', 'Ku është banania?', 'Ku janë bananet?'],
+    ['makine', 'Ku është makina?', 'Ku janë makinat?'], ['banane', 'Ku është bananja?', 'Ku janë bananet?'],
     ['kuti', 'Ku është kutia?', 'Ku janë kutitë?']
   ];
   // Tingulli i fundit: fjala, ikona, tingulli

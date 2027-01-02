@@ -541,7 +541,7 @@ function vKatalogu() {
   return `${top}<div class="content stack"><div class="card stack" style="gap:10px"><div class="row"><span class="spacer"><b>${sum} lojëra</b><br><span class="muted small">${K.age ? esc(bandInfo(K.age).n) : 'Të gjitha moshat'} · ${LV[K.lvl]} · ${lang}</span></span><button class="btn btn-s" style="min-height:42px" data-a="katF" aria-expanded="${!!K.f}">${K.f ? 'Mbyll' : 'Ndrysho'}</button></div>
     ${K.f ? `<b class="small">Mosha</b>${chips('katAge', K.age || '', [['', 'Të gjitha'], ...D.BANDS.map((b) => [b.id, b.n])])}<b class="small">Vështirësia</b>${chips('katLvl', String(K.lvl), Object.entries(LV))}<b class="small">Gjuha</b>${chips('demoLang', gameLang(), window.HPH_I18N.LANGS)}` : ''}
     <p class="muted small">Asgjë që luani këtu nuk ruhet dhe nuk hyn në statistika.</p></div>
-    ${body}<h2>Pjesët e tjera të fëmijës</h2><div class="grid2"><button class="tile" style="background:#fff;min-height:120px;height:auto" data-a="demoRoutine"><span class="circ">${icon('calendar')}</span>Orari i ditës</button><button class="tile" style="background:#fff;min-height:120px;height:auto" data-a="katAac"><span class="circ">${icon('talkBoard')}</span>Fol me figura</button></div></div>`;
+    ${body}<h2>Pjesët e tjera të fëmijës</h2><div class="grid2"><button class="tile" style="background:#fff;min-height:120px;height:auto" data-a="demoRoutine"><span class="circ">${fotoT('ore-alarm')}</span>Orari i ditës</button><button class="tile" style="background:#fff;min-height:120px;height:auto" data-a="katAac"><span class="circ">${fotoT('po-pershendet')}</span>Fol me figura</button></div></div>`;
 }
 const katBar = () => S.game && !S.game.done ? `<div class="katbar"><button data-a="katNav" data-v="-1" ${S.game.idx ? '' : 'disabled'}>‹ Prapa</button><button data-a="katNew">Pyetje të tjera</button><button data-a="katNav" data-v="1">Kalo ›</button></div>` : '';
 function katHome() { S.game = null; S.view = 'katalogu'; render(); window.scrollTo(0, S.demo.y || 0); }
@@ -681,7 +681,7 @@ function tEcuria() {
   const c = S.child;
   const spBy = Object.fromEntries(S.sp.map((x) => [x.game_id, x]));
   const doms = S.domains.map((d) => {
-    const st = D.DOMAIN_STYLE[d.id] || { i: 'star', c: '#1F7A80', t: '#E3F1F1' };
+    const st = D.DOMAIN_STYLE[d.id] || { i: 'star', c: '#1D3FBB', t: '#DCEFFF' };
     const row = S.dp.find((x) => x.domain_id === d.id);
     const pct = row ? Number(row.avg_pct) : null;
     const [lab, cls] = statusOf(pct);
@@ -1016,7 +1016,7 @@ function vKid() {
     return kidTop('Orari i ditës') + nowNext() + `<div class="stack">${S.sched.map((x) => { const done = S.schedDone.includes(x.id); return `<button class="sched ${done ? 'done' : ''} ${now && now.id === x.id ? 'now' : ''}" data-a="sched" data-v="${x.id}" aria-pressed="${done}"><span class="sq">${sicon(x.icon)}</span><span class="spacer">${esc(x.label)}</span><span class="tick">${done ? icon('check') : ''}</span></button>`; }).join('') || '<p class="muted">Orari është bosh.</p>'}</div>`;
   }
   if (k.screen === 'hapat') {
-    return kidTop('Hapat') + `<div class="grid2">${Object.entries(D.SEQS).map(([id, s]) => `<button class="tile" style="background:#fff;height:200px" data-a="seq" data-v="${id}"><span class="circ" style="background:var(--sun-l);color:var(--sun-d)">${icon(s.i)}</span>${esc(s.title)}<span class="muted small">${s.steps.length} hapa</span></button>`).join('')}</div>`;
+    return kidTop('Hapat') + `<div class="grid2">${Object.entries(D.SEQS).map(([id, s]) => `<button class="tile" style="background:#fff;min-height:200px;gap:8px" data-a="seq" data-v="${id}"><span class="circ">${fotoT({ duart: 'duar-shkume', dhembet: 'furce', tualeti: 'leter-tualeti', veshja: 'maice' }[id])}</span>${esc(s.title)}<span class="muted small">${s.steps.length} hapa</span></button>`).join('')}</div>`;
   }
   if (k.screen === 'seq') {
     const s = D.SEQS[k.seq]; const st = s.steps[k.step];
@@ -1069,13 +1069,13 @@ function vKid() {
   }
   // kreu
   const now = nowItem();
-  const tiles = [['orari', 'Orari', 'calendar', 'var(--teal-l)', 'var(--teal)'], ['hapat', 'Hapat', 'steps', 'var(--sun-l)', 'var(--sun-d)'], ['lojera', 'Lojërat', 'cards', 'var(--blue-l)', 'var(--blue)'], ['shperblime', 'Shpërblimet', 'star', 'var(--pink-l)', 'var(--pink)']];
+  const tiles = [['orari', 'Orari', 'ore-alarm', '#FFD84D'], ['hapat', 'Hapat', 'po-ngjitet', '#9ADBFF'], ['lojera', 'Lojërat', 'kube', '#B5E48C'], ['shperblime', 'Shpërblimet', 'dhurate', '#FFB3A7']];
   return `<div class="kid-top"><h1 class="spacer">Përshëndetje${S.child.name ? ', ' + esc(S.child.name) : ''}!</h1>
       <button class="btn btn-g gate" style="min-height:44px;font-size:15px" data-gate="1" aria-label="Për prindin: mbaje shtypur 3 sekonda">${icon('lock')} Prindi<i></i></button></div>
     <div class="stack">
     ${nowNext(true)}
-    <div class="grid2 grid4">${tiles.map(([s, l, i, bg, fg]) => `<button class="tile" style="background:${bg}" data-a="kid" data-v="${s}"><span class="circ" style="color:${fg}">${icon(i)}</span>${l}</button>`).join('')}</div>
-    <button class="tile" style="background:#fff;height:96px;flex-direction:row;font-size:20px" data-a="kid" data-v="aac"><span class="circ" style="width:60px;height:60px;font-size:34px;background:var(--pink-l);color:var(--pink)">${icon('talkBoard')}</span>Fol me figura</button>
+    <div class="grid2 grid4">${tiles.map(([s, l, i, bg]) => `<button class="tile home" style="background:${bg}" data-a="kid" data-v="${s}"><span class="circ">${fotoT(i)}</span>${l}</button>`).join('')}</div>
+    <button class="tile home row1" data-a="kid" data-v="aac"><span class="circ">${fotoT('po-pershendet')}</span>Fol me figura</button>
     <div class="card"><p class="muted small" style="font-weight:800;margin-bottom:8px">Fytyrat e mia</p><div class="row" style="justify-content:space-between">${[0, 1, 2, 3, 4].map((n) => n < S.tokens ? smile('slotf') : '<div class="slot"></div>').join('')}</div></div>
     </div>`;
 }
@@ -1333,7 +1333,7 @@ const shopVoice = (it) => it.list.every((x) => VOICE.source(GT(x[1])));
 function sayShop(it) { if (S.child && S.child.sound_on === false || !shopVoice(it)) return false; VOICE.sayAll([...(VOICE.source(GT(it.prompt)) ? [GT(it.prompt)] : []), ...it.list.map((x) => GT(x[1]))]); return true; }
 function sayPrompt() { const it = S.game && S.game.items[S.game.idx]; if (!it) return; preloadNext(S.game); if (hasVid(it)) { playVid(); return; } if (it.type === 'shop' && it.phase === 'list') { sayShop(it); return; } speak(it.say || it.prompt); }
 /* ---------- gabimet në pajisje: dërgohen te administratori pa të dhëna personale ---------- */
-const APP_VER = 'hph-v63';
+const APP_VER = 'hph-v64';
 function watchErrors() {
   let sent = 0; const seen = new Set();
   const clean = (t, n) => String(t || '').replace(/[\w.+-]+@[\w-]+\.[\w.]+/g, '[email]').replace(/\b[0-9a-f]{8}-[0-9a-f-]{27}\b/gi, '[id]').slice(0, n);
@@ -1469,6 +1469,7 @@ for (const m of L.M) GEN[m.id] = (lvl, n) => { const mk = m.modes[S.pmode] ? S.p
 const PH = window.HPH_FOTO || {};
 // menuja: një foto për çdo lojë; pa foto mbetet ikona
 const TILE_PH = {'fjalet-para': 'njeri-mami', 'tregimi-im': 'njeri-femije', 'dyqani': 'market', 'p-objektet': 'molle', 'p-veprimet': 'po-vrapon', 'p-ngjyrat': 'ngjyra', 'p-konceptet': 'kuti', 'p-emocionet': 'emo-lumtur', 'p-kategorite': 'qen', 'p-dhomat': 'shtepi', 'p-profesionet': 'pune-mjeku', 'l-imitimi': 'ben-duartroket', 'l-imitimi-obj': 'luge', 'l-instruksionet': 'top-brenda', 'l-vemendja': 'sy', 'l-imitimi-verbal': 'goje', 'l-trupi': 'njeri-femije', 'l-funksioni': 'celes', 'l-bashke': 'corape', 'l-konceptet2': 'top-mbi', 'l-pojo': 'gisht-po', 'l-klasifiko': 'kosh', 'l-gabim': 'gabim-peshk-peme', 'l-lojerat': 'po-luan', 'l-nuk-shkon': 'emo-menduar', 'l-thuaj': 'llambe-tavani', 'l-vendet': 'shkolle', 'l-pyetjet': 'market', 'l-rreth-meje': 'njeri-djale', 'l-tregimet': 'liber-hapur', 'l-aktivitetet': 'sapun', 'l-pershkruaj': 'aparat-foto', 'l-peremrat': 'njeri-djem', 'l-kerkesat': 'zarf', 'l-vizuale': 'puzzle', 'l-motorika-fine': 'gersher', 'l-motorika-globale': 'po-kercen', 'l-vetekujdesi': 'po-lan-dhembet', 'me-trego': 'banane', 'pjeset-trupit': 'dore', 'madh-vogel': 'elefant', 'pak-shume': 'luleshtrydhe', 'loja-motit': 'diell', 'cka-nuk-shkon': 'peshk', 'zerat-kafsheve': 'lope', 'emerto': 'mikrofon', 'si-ndihet': 'emo-habitur', 'nje-shume': 'libra', 'radhit-hapat': 'po-mbathet', 'cfare-u-zhduk': 'kapele', 'ciftet-fjaleve': 'vesh', 'perserit': 'vesh', 'trego-historine': 'liber', 'tregoja-mamit': 'njeri-mami', 'kerko-me-figure': 'arush', 'ku-po-shikon': 'syze', 'prit-sinjalin': 'ore-alarm', 'bej-si-une': 'po-pershendet', 'bej-te-kunderten': 'ben-dore-lart', 'ndiq-vijen': 'laps', 'flluskat': 'duar-shkume', 'vendose-ne-kuti': 'kuti', 'rendit-dy-here': 'kube', 'cfare-eshte': 'dhurate', 'ploteso-fjaline': 'flete-shkrimi', 'kupto-tregimin': 'po-lexon', 'rimat': 'fizarmonike', 'rrokjet': 'po-kendon', 'shprehjet': 'po-telefonon', 'prek-e-shiko': 'top', 'imitim-objekte': 'gote', 'tingulli-pare': 'mi', 'tingulli-fundit': 'mace', 'shkronja-e-pare': 'libra', 'bashko-tingujt': 'puzzle'};
+const fotoT = (f) => `<img class="ph" draggable="false" src="foto/${f}.webp" alt="" decoding="async">`;
 const tilePic = (id, other) => id === 'ngjyros' ? HPH_ART.svg('flutura', HPH_ART.ART.flutura.c) : id === 'degjo-ngjyros' ? HPH_ART.svg('topi', '#D93A32') : TILE_PH[id] ? `<img class="ph" draggable="false" src="foto/${TILE_PH[id]}.webp" alt="" loading="lazy" decoding="async">` : other;
 const ph = (k, cls = '', st = '') => PH[k] && !PLAIN.on ? `<img class="ph ${cls}" draggable="false" src="foto/${PH[k]}.webp" alt="" decoding="async"${st ? ` style="${st}"` : ''}>` : '';
 // kur s'ka foto: figura me ngjyra në vend të vizatimit me vija
@@ -1619,7 +1620,7 @@ function vGame() {
     body = `<div class="card" style="padding:8px"><svg class="trace" viewBox="0 0 300 300" style="width:100%;touch-action:none;display:block" aria-label="Vija për ta ndjekur">
       <path d="${it.d}" fill="none" stroke="#D9D4C8" stroke-width="34" stroke-linecap="round" stroke-linejoin="round"/>
       <path d="${it.d}" fill="none" stroke="#fff" stroke-width="4" stroke-dasharray="6 10"/>
-      <polyline class="trail" points="" fill="none" stroke="#1F7A80" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
+      <polyline class="trail" points="" fill="none" stroke="#1D3FBB" stroke-width="14" stroke-linecap="round" stroke-linejoin="round"/>
       <circle class="startdot" r="16" fill="#2E7D4F"/></svg></div>`;
   } else {
     const steps = hasVid(it) && !g.vrec ? `<div class="vidbox"><video id="pvid" playsinline preload="auto"></video><button class="vidplay" aria-label="Shiko përsëri" data-a="vidPlay">${icon('play', 'fill')}</button></div>` : g.vrec ? '' : it.first ? `<button class="firstpic" data-a="firstSay" aria-label="${esc(it.prompt)}">${pic(it.i)}</button>` : filmOf(it) ? filmHtml(filmOf(it)) : it.vis ? `<div class="bigpic progpic">${vis(it.vis)}</div>` : it.vis === null ? '' : it.steps ? `<div class="opts" style="grid-template-columns:repeat(3,minmax(0,1fr))">${it.steps.map((st) => `<div class="opt" style="height:110px"><span style="font-size:60px;color:var(--teal)">${pic(st[1])}</span></div>`).join('')}</div>` : `<div class="bigpic" style="width:min(220px,60vw)">${pic(it.i)}</div>`;

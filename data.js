@@ -113,7 +113,7 @@
     { id: 'gote', n: 'Gota', acc: 'gotën', i: 'cup', cat: 'kuzhina' },
     { id: 'luge', n: 'Luga', acc: 'lugën', i: 'spoon', cat: 'kuzhina' },
     { id: 'molle', n: 'Molla', acc: 'mollën', i: 'apple', cat: 'ushqim' },
-    { id: 'banane', n: 'Banania', acc: 'bananen', i: 'banana', cat: 'ushqim' },
+    { id: 'banane', n: 'Bananja', acc: 'bananen', i: 'banana', cat: 'ushqim' },
     { id: 'portokall', n: 'Portokalli', acc: 'portokallin', i: 'orange', cat: 'ushqim' },
     { id: 'buke', n: 'Buka', acc: 'bukën', i: 'bread', cat: 'ushqim' },
     { id: 'akullore', n: 'Akullorja', acc: 'akulloren', i: 'icecream', cat: 'ushqim', weather: 'sun' },
@@ -177,7 +177,7 @@
     { t: 'Ne pimë ujë me…', a: 'gotë', i: 'cup' },
     { t: 'Në këmbë vishemi…', a: 'këpucë / çorape', i: 'shoe' },
     { t: 'Kur bie shi, marrim…', a: 'ombrellën', i: 'umbrella' },
-    { t: 'Molla është e kuqe; banania është…', a: 'e verdhë', i: 'banana' }
+    { t: 'Molla është e kuqe; bananja është…', a: 'e verdhë', i: 'banana' }
   ];
   const PAIRS = [
     { t: 'dhi – thi', note: 'DH dhe TH' },
@@ -224,18 +224,18 @@
 
   const DEFAULT_SCHEDULE = [
     ['Mëngjesi', 'sun'], ['Larja e dhëmbëve', 'brush'], ['Loja me topa', 'ball'],
-    ['Rruazat', 'beads'], ['Ushtrime', 'run'], ['Koha e lirë', 'blocks']
+    ['Libri', 'book'], ['Ushtrime', 'run'], ['Koha e lirë', 'blocks']
   ];
 
   const DOMAIN_STYLE = {
-    imitimi: { i: 'mirror', c: '#1F7A80', t: '#E3F1F1' },
-    kuptimi: { i: 'ear', c: '#3D6FB6', t: '#E5EDF8' },
-    konceptet: { i: 'shapes', c: '#1F7A80', t: '#E3F1F1' },
-    kategorite: { i: 'groups', c: '#9A5B00', t: '#FDF1D6' },
-    folurit: { i: 'talk', c: '#9C3D6B', t: '#F6E7EF' },
-    artikulimi: { i: 'mouthSound', c: '#3D6FB6', t: '#E5EDF8' },
-    emocionet: { i: 'face', c: '#9A5B00', t: '#FDF1D6' },
-    aac: { i: 'talkBoard', c: '#9C3D6B', t: '#F6E7EF' }
+    imitimi: { i: 'mirror', c: '#24703F', t: '#DFF3D3' },
+    kuptimi: { i: 'ear', c: '#1D3FBB', t: '#DCEFFF' },
+    konceptet: { i: 'shapes', c: '#24703F', t: '#DFF3D3' },
+    kategorite: { i: 'groups', c: '#8A4B00', t: '#FFF1B8' },
+    folurit: { i: 'talk', c: '#A32A4E', t: '#FFE0DB' },
+    artikulimi: { i: 'mouthSound', c: '#1D3FBB', t: '#DCEFFF' },
+    emocionet: { i: 'face', c: '#8A4B00', t: '#FFF1B8' },
+    aac: { i: 'talkBoard', c: '#A32A4E', t: '#FFE0DB' }
   };
 
   const PRACTICE_TIP = {
@@ -260,12 +260,12 @@
   I.flex = 'M8 14h14v14H8z M26 20a7 7 0 1 0 14 0a7 7 0 1 0 -14 0 M14 36l6 6 14-10';
   I.syll = 'M10 34V18a3 3 0 0 1 6 0v8 M16 22v-8a3 3 0 0 1 6 0v10 M22 18a3 3 0 0 1 6 0v8 M28 22a3 3 0 0 1 6 0v8c0 7-4 11-11 11h-2 M38 8v4 M42 12h-4';
   Object.assign(DOMAIN_STYLE, {
-    ekzekutive: { i: 'flex', c: '#1F7A80', t: '#E3F1F1' },
-    fonologjia: { i: 'syll', c: '#3D6FB6', t: '#E5EDF8' },
-    vemendja: { i: 'point', c: '#9A5B00', t: '#FDF1D6' },
-    kujtesa: { i: 'memory', c: '#9C3D6B', t: '#F6E7EF' },
-    motorika: { i: 'trace', c: '#1F7A80', t: '#E3F1F1' },
-    tregimi: { i: 'story', c: '#3D6FB6', t: '#E5EDF8' }
+    ekzekutive: { i: 'flex', c: '#24703F', t: '#DFF3D3' },
+    fonologjia: { i: 'syll', c: '#1D3FBB', t: '#DCEFFF' },
+    vemendja: { i: 'point', c: '#8A4B00', t: '#FFF1B8' },
+    kujtesa: { i: 'memory', c: '#A32A4E', t: '#FFE0DB' },
+    motorika: { i: 'trace', c: '#24703F', t: '#DFF3D3' },
+    tregimi: { i: 'story', c: '#1D3FBB', t: '#DCEFFF' }
   });
   Object.assign(PRACTICE_TIP, {
     ekzekutive: 'Luani "Bëj të kundërtën" dhe "Stop / Nisu" me muzikë.',

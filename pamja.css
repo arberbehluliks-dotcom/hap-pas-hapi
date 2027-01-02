@@ -1,0 +1,77 @@
+/* Pamja «Libri me foto»: faqe e bardhë, vijë e errët si në librat e parë të fëmijëve, foto në vend të ikonave.
+   Vendoset mbi app.css. Hiqet nga index.html për t'u kthyer te pamja e mëparshme. */
+@font-face{font-family:Andika;font-weight:400;font-display:swap;src:url(fonts/andika-400.woff2) format('woff2')}
+@font-face{font-family:Andika;font-weight:700;font-display:swap;src:url(fonts/andika-700.woff2) format('woff2')}
+:root{--bg:#FFFFFF;--card:#FFFFFF;--ink:#101828;--edge:#101828;--muted:#475467;--line:#C3CAD5;--soft:#EEF1F5;--teal:#1D3FBB;--teal-d:#142E8C;--teal-l:#E6ECFF;--sun:#FFC400;--sun-l:#FFF1B8;--sun-d:#6B4300;--blue:#0B6FA4;--blue-l:#DCEFFF;--pink:#A32A4E;--pink-l:#FFE0DB;--ok:#24703F;--ok-l:#DFF3D3;--radius:14px;--w:2.5px}
+body{font-family:Andika,system-ui,sans-serif;font-weight:400}
+h1{font-size:28px;line-height:1.2}
+
+/* vija e librit */
+.card,.tabbar,.tile,.nownext .now,.nownext .then,.now,.sched,.modebtn,.trialbar,.coach,.cta,.slots,.strip,.aac button,.poparea,.plan,.ear,dialog,.demo-band,.bigpic.reveal,.bigpic.progpic{border:var(--w) solid var(--edge);border-radius:14px;box-shadow:none}
+.opt,.dragobj{border:var(--w) solid var(--edge);border-radius:14px;box-shadow:none}
+.opt.hint{border:5px solid var(--sun)}.opt.picked,.drop.over{border:5px solid var(--teal)}
+.dragobj{border:4px dashed var(--teal)}
+.iconbtn,.say{border:var(--w) solid var(--edge);box-shadow:none}
+.bigpic:not(.progpic):not(.reveal){border:var(--w) solid var(--edge);box-shadow:none}
+.card .card,.sched .sq,.nn .sq{box-shadow:none}
+
+/* butonat dhe fushat */
+.btn{border-radius:12px;border:var(--w) solid var(--edge)}
+.btn-s,.btn-g{background:#fff;color:var(--ink);border:var(--w) solid var(--edge)}
+.btn-d{border:var(--w) solid #9B2C2C}
+.btn-big{border-radius:14px}
+.pill,.langchips button,.aactabs button,.admtabs button,.admf button{border-radius:10px}
+.pill,.langchips button,.aactabs button{border-color:var(--edge);color:var(--ink)}
+.pill.on,.langchips button.on,.aactabs button.on{background:var(--teal);border-color:var(--edge);color:#fff}
+input[type=text],input[type=email],input[type=password],input[type=date],input[type=number],select,input[data-usearch]{border:var(--w) solid var(--edge);border-radius:12px}
+input:focus,select:focus{border-color:var(--teal);box-shadow:0 0 0 3px var(--teal-l)}
+.top select{border-radius:12px}
+.tabs2{background:var(--soft);border:var(--w) solid var(--edge);border-radius:12px;padding:3px}
+.tabs2 button{border-radius:8px}.tabs2 button.on{box-shadow:none;background:var(--teal);color:#fff}
+.admtabs button,.admf button{background:var(--soft)}
+.admtabs button.on,.admf button.on{background:var(--teal)}
+.tabbar{border-radius:14px;padding:4px}.tabbar button{border-radius:9px}
+.day{border-radius:12px}.qans button{border-radius:10px}
+
+/* sipërfaqet neutrale (më parë bezhë) */
+.bar,.gbar{background:#DDE2EA}.stepdots i{background:#C3CAD5}.b-none{background:var(--soft)}.linkbox{background:var(--soft)}
+.zdot{background:#C3CAD5}.zdot.ok{background:var(--teal)}.slot{border-color:#98A2B3}.gamerow{border-top-color:var(--line)}
+.sched.done{background:var(--ok-l)}
+.trialbar,.coach,.card.story,.demo-note{background:var(--sun-l)}
+.trialbar.end{background:#FFE0DB;color:#7A1626}
+.demo-cta{border:var(--w) solid var(--edge);background:#DCEFFF}
+.nownext .then{background:#fff}
+.nownext .now,.sched.now{border-width:4px;border-color:var(--teal)}
+.ear{background:var(--sun-l)}.ear.on{background:var(--teal-l)}.ear.ok{background:var(--ok-l);border-color:var(--ok)}
+.safe{border-color:var(--edge)}
+.tokpill{border:var(--w) solid var(--edge);padding:6px 12px}
+.m-x .mv,.modechip.m-x{background:#24703F}
+.modebtn .mv,.cta,.kpis div,.kpis button{border-radius:10px}
+.aac .aac-v{background:#DFF3D3}.aac .aac-p{background:#FFF1B8}.aac .aac-f{background:#EFE3F8}.aac .aac-s{background:#FFE0DB}
+.aac button{border-radius:12px}
+.poparea{background:#DCEFFF}
+
+/* lojërat: çdo fushë që preket ka vijë */
+.pcard,.artsheet,.firstpic,.arttools button{border:var(--w) solid var(--edge);border-radius:14px;box-shadow:none}
+.pcard.ok{border:5px solid var(--sun)}.arttools button[aria-pressed=true]{border-color:var(--teal);background:var(--teal-l)}
+.tslot,.bslot{border-radius:12px;border-color:#98A2B3}.tslot.full,.bslot.full{border:var(--w) solid var(--edge)}.tale.big .tslot{border:var(--w) solid var(--edge);box-shadow:none}
+.xoturn span{border-radius:12px;border:var(--w) solid var(--line);opacity:1;color:var(--muted)}.xoturn span.on{border:4px solid var(--sun);color:var(--ink)}
+.artpal button{box-shadow:0 0 0 2px #98A2B3}
+.shtetet button{border:var(--w) solid var(--edge);border-radius:12px}.shtetet button.on{background:var(--sun-l);border-color:var(--teal)}
+/* mbishkrimi nën foto nuk e prek vijën */
+.opt:has(.emocap){padding:6px 6px 9px}.opt:has(.emocap) img.ph{max-height:66%}
+.aac.core button{min-height:104px}.aac button{padding:6px 4px 9px;gap:4px}.aac button img.ph{max-height:56px}.aac button:not(.fj) .ic{font-size:46px}
+
+/* kartat me foto */
+.kidh2{text-transform:none;letter-spacing:0;font-size:20px;font-weight:700;color:var(--ink)}
+.tile .circ{background:#fff}
+.tile.home{min-height:186px;gap:8px;font-size:22px}
+.tile.home .circ{width:112px;height:112px;border-radius:56px}
+.tile.home .circ img.ph{max-width:70%;max-height:70%;border-radius:0}
+.tile.home.row1{min-height:96px;flex-direction:row;gap:16px;background:#fff}
+.tile.home.row1 .circ{width:72px;height:72px}.tile.home.row1 .circ img.ph{max-width:100%;max-height:100%}
+.grid2>.tile:not(.home) .circ:has(img.ph){width:96px!important;height:96px!important;border-radius:12px!important}
+.grid2>.tile:not(.home) .circ:has(img.ph) img.ph{max-width:94%;max-height:94%}
+@media(max-width:359px){.kid-top h1{font-size:23px!important}.tile.home .circ{width:92px;height:92px}.tile.home{font-size:19px}}
+
+@media print{.card{border:1px solid #bbb!important}.bar,.gbar{print-color-adjust:exact;-webkit-print-color-adjust:exact}}

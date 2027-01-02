@@ -23,7 +23,7 @@ ABOUT = [('akulloren','ice cream','das Eis'), ('babin','Dad','Papa'), ('bananen'
 for sq, en, de in ABOUT: put(f'Thuaj 3 gjëra për {sq}.', f'Say 3 things about {en}.', f'Sag 3 Dinge über {de}.')
 put('shokun ose shoqen', 'your friend', 'deinen Freund oder deine Freundin'); put('vëllain ose motrën', 'your brother or sister', 'deinen Bruder oder deine Schwester')
 # --- dallime / ngjashmëri
-N = {'banania':('banana','Banane','die'), 'limoni':('lemon','Zitrone','die'), 'biçikleta':('bike','Fahrrad','das'), 'makina':('car','Auto','das'), 'dhia':('goat','Ziege','die'), 'bleta':('bee','Biene','die'),
+N = {'bananja':('banana','Banane','die'), 'limoni':('lemon','Zitrone','die'), 'biçikleta':('bike','Fahrrad','das'), 'makina':('car','Auto','das'), 'dhia':('goat','Ziege','die'), 'bleta':('bee','Biene','die'),
  'dita':('day','Tag','der'), 'nata':('night','Nacht','die'), 'gota':('cup','Becher','der'), 'shishja':('bottle','Flasche','die'), 'lëngu':('juice','Saft','der'), 'uji':('water','Wasser','das'),
  'maica':('T-shirt','T-Shirt','das'), 'jakna':('jacket','Jacke','die'), 'mami':('Mum','Mama','die'), 'babi':('Dad','Papa','der'), 'mandarina':('tangerine','Mandarine','die'), 'domatja':('tomato','Tomate','die'),
  'ngjyra':('crayon','Buntstift','der'), 'lapsi':('pencil','Bleistift','der'), 'peshku':('fish','Fisch','der'), 'balena':('whale','Wal','der'), 'elefanti':('elephant','Elefant','der'),
@@ -33,9 +33,9 @@ N = {'banania':('banana','Banane','die'), 'limoni':('lemon','Zitrone','die'), 'b
  'çorapet':('socks','Socken','die'), 'patikat':('trainers','Turnschuhe','die'), 'goma':('rubber','Radiergummi','der'), 'zogu':('bird','Vogel','der'), 'aeroplani':('aeroplane','Flugzeug','das')}
 def en_(k): e = N[k][0]; return e if e in ('Mum','Dad') else 'the ' + e
 def de_(k): e, d, a = N[k][1], N[k][1], N[k][2]; return e if e in ('Mama','Papa') else f'{a} {d}'
-DIFF = ['banania|limoni','biçikleta|makina','dhia|bleta','dita|nata','gota|shishja','lëngu|uji','maica|jakna','mami|babi','mandarina|domatja','ngjyra|lapsi','peshku|balena','peshku|elefanti',
+DIFF = ['bananja|limoni','biçikleta|makina','dhia|bleta','dita|nata','gota|shishja','lëngu|uji','maica|jakna','mami|babi','mandarina|domatja','ngjyra|lapsi','peshku|balena','peshku|elefanti',
  'piruni|luga','qeni|ujku','qershia|molla','qumështi|molla','tavolina|karrigia','telefoni|aparati fotografik','thika|gërshërët','torta|akullorja','ujku|ariu','çorapet|patikat']
-SAME = ['goma|lapsi','limoni|banania','makina|biçikleta','zogu|aeroplani','çorapet|maica']
+SAME = ['goma|lapsi','limoni|bananja','makina|biçikleta','zogu|aeroplani','çorapet|maica']
 for p in DIFF:
     a, b = p.split('|'); put(f'Çka kanë ndryshe {a} dhe {b}?', f'How are {en_(a)} and {en_(b)} different?', f'Worin unterscheiden sich {de_(a)} und {de_(b)}?')
     put(f'{a} – {b}', f'{N[a][0]} – {N[b][0]}', f'{N[a][1]} – {N[b][1]}')

@@ -3,7 +3,7 @@ T = {}
 def put(sq, en, de): T[sq] = (en, de)
 # --- p-objektet: emëror, kallëzore shqip, (en emri, de emri, de kallëzore me nyje)
 OBJ = [
- ('akullorja','akulloren','ice cream','Eis','das Eis'), ('banania','bananen','banana','Banane','die Banane'), ('buka','bukën','bread','Brot','das Brot'),
+ ('akullorja','akulloren','ice cream','Eis','das Eis'), ('bananja','bananen','banana','Banane','die Banane'), ('buka','bukën','bread','Brot','das Brot'),
  ('dardha','dardhën','pear','Birne','die Birne'), ('djathi','djathin','cheese','Käse','den Käse'), ('domatja','domaten','tomato','Tomate','die Tomate'),
  ('furça e dhëmbëve','furçën e dhëmbëve','toothbrush','Zahnbürste','die Zahnbürste'), ('gërshërët','gërshërët','scissors','Schere','die Schere'),
  ('kapela','kapelën','hat','Mütze','die Mütze'), ('karota','karotën','carrot','Karotte','die Karotte'), ('karrigia','karrigen','chair','Stuhl','den Stuhl'),
@@ -38,7 +38,7 @@ for cap, low, acc, en, de, enl, del_ in COL:
     put(f'A tha «{cap}»?', f'Did they say "{en}"?', f'Hat es „{de}" gesagt?'); put(f'Preke {acc}!', f'Touch {enl}!', f'Tippe auf {del_}!')
     put(cap, en, de); put(low, enl, del_)
 for sq, en, de in [('Cila ngjyrë është kjo?','What colour is this?','Welche Farbe ist das?'),
- ('Çfarë ngjyre ka banania?','What colour is a banana?','Welche Farbe hat eine Banane?'), ('Çfarë ngjyre ka bari?','What colour is grass?','Welche Farbe hat Gras?'),
+ ('Çfarë ngjyre ka bananja?','What colour is a banana?','Welche Farbe hat eine Banane?'), ('Çfarë ngjyre ka bari?','What colour is grass?','Welche Farbe hat Gras?'),
  ('Çfarë ngjyre ka bora?','What colour is snow?','Welche Farbe hat Schnee?'), ('Çfarë ngjyre ka domatja?','What colour is a tomato?','Welche Farbe hat eine Tomate?'),
  ('Çfarë ngjyre ka limoni?','What colour is a lemon?','Welche Farbe hat eine Zitrone?'), ('Çfarë ngjyre ka lulëkuqja?','What colour is a poppy?','Welche Farbe hat eine Mohnblume?'),
  ('Çfarë ngjyre ka portokalli?','What colour is an orange?','Welche Farbe hat eine Orange?'), ('Çfarë ngjyre ka qielli kur ka diell?','What colour is the sky when it is sunny?','Welche Farbe hat der Himmel, wenn die Sonne scheint?'),

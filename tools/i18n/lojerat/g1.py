@@ -1,7 +1,7 @@
 # Lojërat dhe ekranet e fëmijës: shqip → (anglisht, gjermanisht)
 W = {  # emri i sendit: (en me nyje, de në rasën kallëzore me nyje, en emri, de emri)
 'akullorja': ('the ice cream', 'das Eis', 'Ice cream', 'Eis'),
-'banania': ('the banana', 'die Banane', 'Banana', 'Banane'),
+'bananja': ('the banana', 'die Banane', 'Banana', 'Banane'),
 'buka': ('the bread', 'das Brot', 'Bread', 'Brot'),
 'gota': ('the cup', 'den Becher', 'Cup', 'Becher'),
 'kapela': ('the hat', 'die Mütze', 'Hat', 'Mütze'),
@@ -25,7 +25,7 @@ W = {  # emri i sendit: (en me nyje, de në rasën kallëzore me nyje, en emri, 
 'çorapet': ('the socks', 'die Socken', 'Socks', 'Socken'),
 }
 SHOW = {  # «Më trego …» → sendi
-'akulloren': 'akullorja', 'bananen': 'banania', 'bukën': 'buka', 'gotën': 'gota', 'kapelën': 'kapela', 'karrigen': 'karrigia', 'kubet': 'kubet', 'kutinë': 'kutia',
+'akulloren': 'akullorja', 'bananen': 'bananja', 'bukën': 'buka', 'gotën': 'gota', 'kapelën': 'kapela', 'karrigen': 'karrigia', 'kubet': 'kubet', 'kutinë': 'kutia',
 'këpucën': 'këpuca', 'librin': 'libri', 'lugën': 'luga', 'maicën': 'maica', 'makinën': 'makina', 'mollën': 'molla', 'ombrellën': 'ombrella', 'pantallonat': 'pantallonat',
 'pelerinën': 'pelerina', 'portokallin': 'portokalli', 'shtratin': 'shtrati', 'syzet': 'syzet e diellit', 'topin': 'topi', 'çizmet': 'çizmet e shiut', 'çorapet': 'çorapet',
 }

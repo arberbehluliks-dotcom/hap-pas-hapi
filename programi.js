@@ -6,7 +6,7 @@
 
   // [çelësi, emoji, emri, kallëzore, kategoria]
   const THINGS = [
-    ['molle', '🍎', 'molla', 'mollën', 'ushqim'], ['banane', '🍌', 'banania', 'bananen', 'ushqim'], ['buke', '🍞', 'buka', 'bukën', 'ushqim'],
+    ['molle', '🍎', 'molla', 'mollën', 'ushqim'], ['banane', '🍌', 'bananja', 'bananen', 'ushqim'], ['buke', '🍞', 'buka', 'bukën', 'ushqim'],
     ['qumesht', '🥛', 'qumështi', 'qumështin', 'pije'], ['veze', '🥚', 'veza', 'vezën', 'ushqim'], ['djath', '🧀', 'djathi', 'djathin', 'ushqim'],
     ['portokall', '🍊', 'portokalli', 'portokallin', 'ushqim'], ['dardhe', '🍐', 'dardha', 'dardhën', 'ushqim'], ['rrush', '🍇', 'rrushi', 'rrushin', 'ushqim'],
     ['karote', '🥕', 'karota', 'karotën', 'ushqim'], ['domate', '🍅', 'domatja', 'domaten', 'ushqim'], ['akullore', '🍦', 'akullorja', 'akulloren', 'ushqim'],
@@ -34,7 +34,7 @@
   ].map(([k, c, n, l]) => ({ k, c, n, l }));
   const COLOR_OF = [
     ['Çfarë ngjyre ka bari?', 'gjelber'], ['Çfarë ngjyre ka qielli kur ka diell?', 'kalter'], ['Çfarë ngjyre ka bora?', 'bardhe'],
-    ['Çfarë ngjyre ka banania?', 'verdhe'], ['Çfarë ngjyre ka domatja?', 'kuqe'], ['Çfarë ngjyre ka portokalli?', 'portokallte'],
+    ['Çfarë ngjyre ka bananja?', 'verdhe'], ['Çfarë ngjyre ka domatja?', 'kuqe'], ['Çfarë ngjyre ka portokalli?', 'portokallte'],
     ['Çfarë ngjyre ka çokollata?', 'kafte'], ['Çfarë ngjyre ka limoni?', 'verdhe'], ['Çfarë ngjyre ka lulëkuqja?', 'kuqe'], ['Çfarë ngjyre ka qumështi?', 'bardhe']
   ];
 

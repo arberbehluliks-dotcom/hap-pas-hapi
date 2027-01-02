@@ -1,5 +1,7 @@
 # Punët e hapura
 
+- Pamja «Libri me foto» (2.1.2027) rri në `pamja.css`, mbi `app.css`. Shkronja Andika (SIL, OFL) është në `fonts/`, jo nga Google Fonts.
+
 - [x] Standardet 0–6 (MASHT, 2011) dhe Kurrikula 0–6 (MASHTI, prill 2025) u lexuan më 1.1.2027 dhe u krahasuan me moshat e lojërave.
   - Standardet: https://mash.rks-gov.net/wp-content/uploads/2023/09/elds-report-alb-for-web-1.pdf
   - Kurrikula: https://mash.rks-gov.net/wp-content/uploads/2025/11/Kurikula_Edukimi0-6-FINAL_ALB-14Nov_compressed-2.pdf
